@@ -99,74 +99,58 @@ button.cz-closing-sources {
   width: 100%;
   background: transparent;
 }
-/* O cadeado ocupa o centro de uma miniatura com a mesma proporção do vídeo. */
+/* A miniatura reservada é a própria área de toque. */
 .vibe-wall .vibe-wall__clips > li .vibe-wall__clip--locked {
   grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  justify-items: center;
   width: 100%;
-  gap: 0;
-  border: 1px solid var(--line-strong);
-  background: var(--surface-1);
-  text-align: left;
-}
-.locked-clip-preview {
-  position: relative;
-  display: grid;
-  place-items: center;
   aspect-ratio: 16 / 9;
-  background:
-    radial-gradient(ellipse at center, var(--surface-2), transparent 72%),
-    repeating-linear-gradient(135deg, transparent 0 10px, var(--line) 10px 11px), var(--void);
-}
-.locked-clip-preview::before {
-  content: "";
-  position: absolute;
-  inset: var(--space-3);
-  border: 1px solid var(--line-strong);
-  pointer-events: none;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: radial-gradient(ellipse at top, var(--surface-2), transparent 80%), var(--surface-1);
+  text-align: center;
 }
 .locked-clip-emblem {
-  z-index: 1;
   display: grid;
   place-items: center;
-  width: 64px;
+  width: 52px;
   aspect-ratio: 1;
-  border: 1px solid var(--line-strong);
-  border-radius: 50%;
+  border-radius: 12px;
   background: var(--void);
   color: var(--bone);
-  box-shadow: 0 0 0 6px var(--surface-2);
 }
-.locked-clip-caption {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
-  border-top: var(--thread);
-}
-.locked-clip-caption > span {
+.locked-clip-copy {
   display: grid;
   gap: var(--space-1);
+  min-width: 0;
 }
-.locked-clip-caption strong {
-  font: 600 1rem/1.25 var(--font-tertiary);
+.locked-clip-copy strong {
+  font: 600 1rem/1.3 var(--font-tertiary);
+  text-wrap: balance;
 }
-.locked-clip-caption > span > span {
+.locked-clip-access {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
   color: var(--silver);
   font-size: 0.8125rem;
-  line-height: 1.3;
-}
-.locked-clip-caption > svg {
-  flex: none;
-  color: var(--silver);
+  line-height: 1.35;
 }
 .vibe-wall .vibe-wall__clips > li .vibe-wall__clip--locked:is(:hover, :focus-visible) {
-  border-color: var(--bone);
+  border-color: var(--silver);
 }
-.vibe-wall__clip--locked:is(:hover, :focus-visible) .locked-clip-emblem {
-  border-color: var(--bone);
-  background: var(--bone);
-  color: var(--void);
+.vibe-wall__clip--locked:is(:hover, :focus-visible) .locked-clip-access {
+  color: var(--bone);
+}
+@media (max-width: 767.98px) {
+  .vibe-wall .vibe-wall__clips > li:has(.vibe-wall__clip--locked) {
+    margin-inline: 0;
+  }
 }
 
 /* Noite e Dieta têm a cor do protocolo na moldura e no selo de acesso. */

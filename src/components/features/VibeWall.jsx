@@ -110,18 +110,15 @@ function LockedClip({ label }) {
       className="vibe-wall__clip vibe-wall__clip--locked is-locked"
       onClick={() => openPaywall("vibe")}
     >
-      <span className="locked-clip-preview" aria-hidden="true">
-        <span className="locked-clip-emblem">
-          <Icon name="cadeado" size={30} />
-        </span>
+      <span className="locked-clip-emblem" aria-hidden="true">
+        <Icon name="cadeado" size={28} />
       </span>
-      <span className="locked-clip-caption">
-        <span>
-          <strong>{label}</strong>
-          <span>No app completo</span>
-          <span className="sr-only">(bloqueado)</span>
+      <span className="locked-clip-copy">
+        <strong>{label}</strong>
+        <span className="locked-clip-access">
+          No app completo <Icon name="seta" size={14} />
         </span>
-        <Icon name="seta" size={20} />
+        <span className="sr-only">(bloqueado)</span>
       </span>
     </button>
   );
