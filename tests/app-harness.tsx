@@ -14,7 +14,7 @@ export const ADD_TO_CART = [
 ];
 
 /** Os títulos vêm da especificação, escritos à mão: não são lidos do código testado. */
-const DEFAULT_TITLE = "Chega de improviso. Desbloqueie o sistema completo.";
+const DEFAULT_TITLE = "Lithium completo";
 export const PAYWALL_TITLES = {
   week_2: "A Semana 1 é só o aquecimento. Desbloqueie a progressão real.",
   diet: "Bata sua proteína sem virar refém de marmita.",
@@ -71,7 +71,7 @@ export async function expectLock(
   const dialog = screen.getByRole("dialog", { name: PAYWALL_TITLES[feature] });
   expect(track.mock.calls).toEqual([["Demo_LockedFeatureClick", { feature }], ADD_TO_CART]);
   await click(within(dialog).getByRole("button", { name: "Fechar" }));
-  expect(screen.queryByRole("link", { name: /DESBLOQUEAR ACESSO COMPLETO/ })).toBeNull();
+  expect(screen.queryByRole("link", { name: /Comprar acesso vitalício/ })).toBeNull();
 }
 
 export const readStored = () =>

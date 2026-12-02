@@ -21,7 +21,7 @@ const getLockEvents = (track: ReturnType<typeof vi.fn>) =>
 async function clickAndClose(element: HTMLElement) {
   await act(async () => void fireEvent.click(element));
   const dialog = screen.getByRole("dialog");
-  expect(within(dialog).getByRole("link", { name: /DESBLOQUEAR ACESSO COMPLETO/ })).toBeTruthy();
+  expect(within(dialog).getByRole("link", { name: /Comprar acesso vitalício/ })).toBeTruthy();
   await act(
     async () => void fireEvent.click(within(dialog).getByRole("button", { name: "Fechar" })),
   );

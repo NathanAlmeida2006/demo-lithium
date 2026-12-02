@@ -207,19 +207,17 @@ describe("paywall content and events", () => {
 
     const dialog = within(screen.getByRole("dialog", { name: PAYWALL_TITLES.topbar_unlock }));
     expect(dialog.getAllByRole("listitem").map((item) => item.textContent)).toEqual([
-      "Treino completo (Fases 1 a 3) com progressão de carga estruturada",
-      "Protocolos práticos de Dieta, Sono e Plano de Retorno integrados",
-      "Acesso vitalício ao app sem mensalidade",
+      "Treino em 3 fases com progressão de carga",
+      "Protocolos de dieta e sono",
+      "Plano de retorno para retomar a rotina",
     ]);
-    expect(
-      dialog.getByText(
-        "Pagamento único via Pix (ou 3x de R$ 28,55) • Liberação na hora • Garantia de 7 dias",
-      ),
-    ).toBeTruthy();
-    expect(dialog.getAllByRole("link").map((link) => link.textContent)).toEqual([
-      "DESBLOQUEAR ACESSO COMPLETO — R$ 79,99",
-      "Ver todos os detalhes do método",
-      "Já sou membro → Entrar",
+    expect(dialog.getByText("R$ 79,99")).toBeTruthy();
+    expect(dialog.getByText("Ou 3x de R$ 28,55 no cartão")).toBeTruthy();
+    expect(dialog.getByText("Liberação na hora · Garantia de 7 dias")).toBeTruthy();
+    expect(dialog.getAllByRole("link").map((link) => link.textContent?.trim())).toEqual([
+      "Comprar acesso vitalício",
+      "Conhecer o método",
+      "Entrar como membro",
     ]);
     const [checkout, landing, member] = dialog.getAllByRole("link");
     expect(checkout.getAttribute("href")).toBe("https://pay.hotmart.com/Y108171272A");

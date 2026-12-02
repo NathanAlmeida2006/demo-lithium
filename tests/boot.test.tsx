@@ -18,7 +18,7 @@ it("saves the UTMs before the first render, so the paywall links carry them", as
   const getUrl = (name: RegExp) =>
     new URL(dialog.getByRole("link", { name }).getAttribute("href") ?? "");
 
-  const checkout = getUrl(/DESBLOQUEAR ACESSO COMPLETO/);
+  const checkout = getUrl(/Comprar acesso vitalício/);
   expect(checkout.origin + checkout.pathname).toBe("https://pay.hotmart.com/Y108171272A");
   expect(Object.fromEntries(checkout.searchParams)).toEqual({
     utm_source: "meta",
@@ -27,7 +27,7 @@ it("saves the UTMs before the first render, so the paywall links carry them", as
     src: "meta",
     sck: "ad1",
   });
-  expect(Object.fromEntries(getUrl(/Ver todos os detalhes/).searchParams)).toEqual({
+  expect(Object.fromEntries(getUrl(/Conhecer o método/).searchParams)).toEqual({
     utm_source: "meta",
     utm_content: "ad1",
     utm_campaign: "launch",

@@ -6,7 +6,7 @@ import { trackLandingClick } from "../lib/tracking.ts";
 import { buildHotmartUrl, buildLpUrl } from "../lib/utm.ts";
 import { closePaywall, usePaywallFeature } from "./paywall-store.ts";
 
-const DEFAULT_TITLE = "Chega de improviso. Desbloqueie o sistema completo.";
+const DEFAULT_TITLE = "Lithium completo";
 
 const TITLES: Record<PaywallFeature, string> = {
   week_2: "A Semana 1 é só o aquecimento. Desbloqueie a progressão real.",
@@ -21,9 +21,9 @@ const TITLES: Record<PaywallFeature, string> = {
 };
 
 const BENEFITS = [
-  "Treino completo (Fases 1 a 3) com progressão de carga estruturada",
-  "Protocolos práticos de Dieta, Sono e Plano de Retorno integrados",
-  "Acesso vitalício ao app sem mensalidade",
+  "Treino em 3 fases com progressão de carga",
+  "Protocolos de dieta e sono",
+  "Plano de retorno para retomar a rotina",
 ];
 
 /**
@@ -55,37 +55,48 @@ export function PaywallModal() {
     >
       {feature && (
         <>
-          <button
-            type="button"
-            className="button-icon paywall-close"
-            aria-label="Fechar"
-            onClick={() => dialogRef.current?.close()}
-          >
-            <Icon name="fechar" />
-          </button>
-          <h2 id={titleId} className="paywall-title">
-            {TITLES[feature]}
-          </h2>
-          <ul className="paywall-benefits">
-            {BENEFITS.map((benefit) => (
-              <li key={benefit}>
-                <Icon name="check" size={18} />
-                {benefit}
-              </li>
-            ))}
-          </ul>
-          <a className="button primary paywall-cta" data-seta="nenhuma" href={links.checkout}>
-            DESBLOQUEAR ACESSO COMPLETO — R$ 79,99
-          </a>
-          <p className="paywall-terms">
-            Pagamento único via Pix (ou 3x de R$ 28,55) • Liberação na hora • Garantia de 7 dias
-          </p>
-          <footer className="paywall-links">
-            <a href={links.landing} onClick={trackLandingClick}>
-              Ver todos os detalhes do método
-            </a>
-            <a href={APP_URL}>Já sou membro → Entrar</a>
-          </footer>
+          <header className="paywall-header">
+            <button
+              type="button"
+              className="button-icon paywall-close"
+              aria-label="Fechar"
+              onClick={() => dialogRef.current?.close()}
+            >
+              <Icon name="fechar" size={20} />
+            </button>
+            <p className="paywall-access">Acesso vitalício</p>
+            <h2 id={titleId} className="paywall-title">
+              {TITLES[feature]}
+            </h2>
+          </header>
+          <div className="paywall-body">
+            <ul className="paywall-benefits">
+              {BENEFITS.map((benefit) => (
+                <li key={benefit}>
+                  <Icon name="check" size={16} />
+                  {benefit}
+                </li>
+              ))}
+            </ul>
+            <div className="paywall-offer">
+              <div>
+                <p className="paywall-price">
+                  <strong>R$ 79,99</strong> no Pix
+                </p>
+                <p className="paywall-installments">Ou 3x de R$ 28,55 no cartão</p>
+              </div>
+              <a className="button primary paywall-cta" href={links.checkout}>
+                Comprar acesso vitalício <Icon name="seta" size={18} />
+              </a>
+              <p className="paywall-terms">Liberação na hora · Garantia de 7 dias</p>
+            </div>
+            <footer className="paywall-links">
+              <a href={links.landing} onClick={trackLandingClick}>
+                Conhecer o método
+              </a>
+              <a href={APP_URL}>Entrar como membro</a>
+            </footer>
+          </div>
         </>
       )}
     </dialog>

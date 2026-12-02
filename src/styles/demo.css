@@ -216,73 +216,149 @@ html:has(.paywall[open]) {
   overflow: hidden;
 }
 .paywall {
-  border-radius: var(--radius-dialog);
-  width: min(560px, calc(100% - 16px));
-  max-height: calc(100dvh - 16px);
+  --paywall-inset-top: max(12px, env(safe-area-inset-top));
+  --paywall-inset-bottom: max(12px, env(safe-area-inset-bottom));
+  --paywall-padding: clamp(16px, 5vw, 28px);
+  inset-block: var(--paywall-inset-top) var(--paywall-inset-bottom);
+  width: min(480px, calc(100% - 24px));
+  max-height: calc(100dvh - var(--paywall-inset-top) - var(--paywall-inset-bottom));
   margin: auto;
-  padding: var(--space-5);
+  padding: 0;
   border: 1px solid var(--line-strong);
-  border-top: 3px solid var(--crimson);
-  background: var(--void);
+  border-radius: var(--radius-dialog);
+  background: var(--surface-1);
   color: var(--bone);
   overflow-y: auto;
   overscroll-behavior: contain;
 }
-.paywall[open] {
-  display: grid;
-  gap: var(--space-4);
-  animation: panel-rise var(--motion-slow) var(--ease-expo);
+@media (prefers-reduced-motion: no-preference) {
+  .paywall[open] {
+    animation: panel-rise var(--motion-slow) var(--ease-expo);
+  }
 }
 .paywall::backdrop {
   background: var(--background-modal);
+  backdrop-filter: blur(4px);
+}
+.paywall-header {
+  position: relative;
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-5) var(--paywall-padding);
+  padding-inline-end: calc(var(--paywall-padding) + 48px);
+  border-bottom: var(--thread);
+  background:
+    radial-gradient(
+      ellipse at 12% 0%,
+      color-mix(in srgb, var(--crimson) 32%, transparent),
+      transparent 80%
+    ),
+    var(--void);
 }
 .paywall-close {
-  justify-self: end;
-  margin: calc(-1 * var(--space-3)) calc(-1 * var(--space-3)) 0 0;
+  position: absolute;
+  inset-block-start: var(--space-3);
+  inset-inline-end: var(--space-3);
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-1);
+}
+.paywall-access {
+  font-size: 0.8125rem;
+  font-weight: 650;
+  color: var(--bone);
 }
 .paywall-title {
-  font-size: 28px;
-  font-weight: 800;
+  font: 800 clamp(2rem, 8vw, 2.75rem)/1.05 var(--font-secondary);
   text-wrap: balance;
+}
+.paywall-body {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--paywall-padding) var(--space-3);
 }
 .paywall-benefits {
   display: grid;
-  gap: var(--space-3);
+  gap: var(--space-2);
   margin: 0;
   padding: 0;
   list-style: none;
+  font-size: 0.875rem;
 }
 .paywall-benefits li {
   display: flex;
-  gap: var(--space-3);
+  align-items: flex-start;
+  gap: var(--space-2);
 }
 .paywall-benefits svg {
+  margin-top: 2px;
+  color: var(--success);
+}
+.paywall-offer {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: var(--thread);
+  border-radius: var(--radius-card);
+  background: var(--void);
+}
+.paywall-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--space-2);
+  color: var(--silver);
+  font-size: 0.875rem;
+}
+.paywall-price strong {
+  color: var(--bone);
+  font: 800 clamp(2rem, 8vw, 2.5rem)/1 var(--font-secondary);
+}
+.paywall-installments,
+.paywall-terms {
+  color: var(--silver);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+.paywall-installments {
   margin-top: var(--space-1);
-  color: var(--crimson);
 }
 .button.primary.paywall-cta {
-  min-height: 64px;
-  font-size: var(--copy-medium);
+  justify-content: space-between;
+  min-height: 52px;
+  padding-inline: var(--space-3);
   background: var(--crimson);
   border-color: var(--crimson);
   color: var(--on-crimson);
+  font: 700 0.9375rem/1.25 var(--font-tertiary);
+  letter-spacing: normal;
+  text-transform: none;
+  text-align: left;
+}
+.button.primary.paywall-cta:hover {
+  background: color-mix(in srgb, var(--crimson) 84%, #000);
 }
 .paywall-terms {
-  color: var(--silver);
-  font-size: var(--copy-small);
   text-align: center;
+  text-wrap: balance;
 }
 .paywall-links {
-  display: grid;
-  justify-items: center;
-  padding-top: var(--space-2);
-  border-top: var(--thread);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  column-gap: var(--space-3);
+  margin-top: calc(-1 * var(--space-2));
   color: var(--silver);
-  font-size: var(--copy-small);
+  font-size: 0.8125rem;
 }
 .paywall-links a {
   display: flex;
   align-items: center;
   min-height: 44px;
   text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.paywall-links a:is(:hover, :focus-visible) {
+  color: var(--bone);
 }
