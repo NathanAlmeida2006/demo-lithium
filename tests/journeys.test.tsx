@@ -291,9 +291,8 @@ describe("workout A", () => {
     await click(screen.getByRole("button", { name: "Como executar" }));
     const guide = within(screen.getByRole("dialog", { name: "Leg press 45°" }));
     expect(guide.getByRole("img", { name: /posição início/ })).toBeTruthy();
-    await click(guide.getByRole("button", { name: "Fim" }));
     expect(guide.getByRole("img", { name: /posição fim/ })).toBeTruthy();
-    expect(guide.queryByRole("img", { name: /posição início/ })).toBeNull();
+    expect(guide.queryByRole("button", { name: /^(Início|Fim)$/ })).toBeNull();
     await click(guide.getByRole("button", { name: "Fechar" }));
     expect(window.location.hash).toBe("#/anotar/treino");
     await logNextSet(1);

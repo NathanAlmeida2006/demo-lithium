@@ -275,7 +275,7 @@
   background: radial-gradient(circle, var(--highlight) 0 28%, transparent 30%) 0 0 / 5cqw 5cqw;
   mask-image: linear-gradient(160deg, #000 0%, transparent 62%);
 }
-/* Com a imagem do exercício o quadro leva o mesmo `Quadro` da tela de execução (FotoExercicio.jsx): as duas posições empilhadas, trocando com desfoque
+/* Com a imagem do exercício o quadro leva o mesmo `Quadro` da tela de execução (FotoExercicio.jsx): as duas posições empilhadas, com transição de opacidade
    (keyframes e animação em exercises.css), e perde o ponto e o triângulo de vídeo. Aqui a figura só preenche o quadro. */
 .cz-frame .exercise-photo {
   display: grid;

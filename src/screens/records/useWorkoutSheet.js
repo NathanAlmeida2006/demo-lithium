@@ -111,7 +111,6 @@ export function useWorkoutSheet({ userData, recordId, day }) {
   // Um exercício aberto por vez: o que o leitor tocou, ou o da vez. -1 é todos fechados.
   const openIndex = sheet ? (expanded ?? getCurrentExerciseIndex(sheet, record)) : -1;
 
-  // O exercício aberto entra na tela depois de a ficha mudar de altura.
   // O desfazer em curso, pela renderização que o pediu: o segundo toque antes de a tela renovar não tira outra série
   // nem, se a primeira era a única, esbarra no registro que já saiu.
   const undoing = useRef(/** @type {WorkoutRecord|undefined|null} */ (null));
@@ -138,34 +137,8 @@ export function useWorkoutSheet({ userData, recordId, day }) {
     if (Math.abs(offset) > 1) window.scrollBy({ top: offset, behavior: "instant" });
   }, [hasSets]);
   useEffect(() => {
-    let cancelled = false;
-    const frame = requestAnimationFrame(() => {
-      const exercises = document.querySelectorAll(".log-list > .log-exercise");
-      const target = exercises[openIndex];
-      if (!target) return;
-
-      // Mede o alvo quando os cartões terminam de mudar de altura.
-      const transitions = Array.from(
-        document.querySelectorAll(".log-exercise-panel, .log-exercise-overview"),
-      )
-        .flatMap((panel) => panel.getAnimations?.() ?? [])
-        .filter(
-          (animation) =>
-            "transitionProperty" in animation &&
-            animation.transitionProperty === "grid-template-rows",
-        );
-      if (!transitions.length) {
-        scrollToTarget(target);
-        return;
-      }
-      void Promise.allSettled(transitions.map((animation) => animation.finished)).then(() => {
-        if (!cancelled && target.isConnected) scrollToTarget(target);
-      });
-    });
-    return () => {
-      cancelled = true;
-      cancelAnimationFrame(frame);
-    };
+    const target = document.querySelector(".log-list")?.children[openIndex];
+    if (target) return scrollToTarget(target);
   }, [openIndex]);
 
   /** @param {SheetExercise} exercise */

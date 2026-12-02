@@ -137,7 +137,7 @@
 .execute-grid .exercise-photo {
   aspect-ratio: 1 / 1;
 }
-/* Com imagem, a foto é a execução: a posição inicial e a final empilhadas, uma dissolvendo na outra com desfoque. Movimento reduzido: lado a lado, com legenda. */
+/* Com imagem, a foto é a execução: a posição inicial e a final empilhadas, com transição de opacidade. Movimento reduzido: lado a lado, com legenda. */
 .execute-grid .exercise-photo:not([data-imagens="0"]) {
   border-radius: var(--radius-card);
   display: grid;
@@ -187,9 +187,12 @@
   width: min(880px, calc(100% - 16px), calc(100dvh - 96px));
 }
 .exercise-photo-wide {
-  margin: 0;
+  display: grid;
+  overflow: hidden;
+  border-radius: var(--radius-detail);
+  background: #eee;
 }
-.exercise-photo figcaption {
+.exercise-photo-caption {
   display: none;
   position: absolute;
   top: var(--space-2);
@@ -201,41 +204,31 @@
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
+.exercise-photo[data-imagens="2"] {
+  display: grid;
+}
 .exercise-photo[data-imagens="2"] > div {
   grid-area: 1 / 1;
-  animation: photo-start 4s ease-in-out infinite;
 }
-.exercise-photo[data-imagens="2"] > div:last-child {
-  animation-name: photo-end;
-}
-/* Troca suave: a posição final entra por cima da inicial, que fica sempre opaca por baixo (sem vazio no meio) e só amolece um pouco. */
-@keyframes photo-start {
-  0%,
-  25%,
-  95%,
-  100% {
-    filter: blur(0);
-  }
-  45%,
-  75% {
-    filter: blur(2px);
+/* Só a posição final muda de opacidade. A inicial fica visível enquanto a outra entra e sai. */
+@media (prefers-reduced-motion: no-preference) {
+  .exercise-photo[data-imagens="2"] > div:last-child {
+    animation: exercise-pose-loop 4s ease-in-out infinite;
   }
 }
-@keyframes photo-end {
+@keyframes exercise-pose-loop {
   0%,
   25%,
   100% {
     opacity: 0;
-    filter: blur(3px);
   }
   45%,
   75% {
     opacity: 1;
-    filter: blur(0);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .execute-grid .exercise-photo[data-imagens="2"] {
+  .exercise-photo[data-imagens="2"] {
     grid-auto-flow: column;
     grid-auto-columns: minmax(0, 1fr);
     gap: 1px;
@@ -243,9 +236,8 @@
   }
   .exercise-photo[data-imagens="2"] > div {
     grid-area: auto;
-    animation: none;
   }
-  .exercise-photo[data-imagens="2"] figcaption {
+  .exercise-photo[data-imagens="2"] .exercise-photo-caption {
     display: block;
   }
 }
@@ -353,40 +345,11 @@
   border-radius: var(--radius-card);
   background: #eee;
 }
-.workout-execution-photo[data-imagens] > div {
-  grid-area: 1 / 1;
-  animation: none;
-  opacity: 1;
-  transition: opacity var(--motion-slow) var(--ease-default);
-}
-.workout-execution-photo[data-imagens] > div[data-active="false"] {
-  opacity: 0;
-}
 .workout-execution .workout-execution-photo img {
   height: clamp(160px, 50dvh, 520px);
   padding: var(--space-2);
   aspect-ratio: auto;
   object-fit: contain;
-}
-.workout-execution-photo[data-imagens] figcaption {
-  display: none;
-}
-.workout-execution-positions {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-2);
-}
-.workout-execution-positions button {
-  min-height: 44px;
-  border: var(--thread);
-  border-radius: var(--radius-control);
-  background: var(--surface-2);
-  color: var(--silver);
-}
-.workout-execution-positions button[aria-pressed="true"] {
-  border-color: var(--accent-interface);
-  background: var(--void);
-  color: var(--bone);
 }
 .workout-execution-empty {
   padding: var(--space-5);
@@ -414,7 +377,9 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .workout-execution-photo[data-imagens] > div {
-    transition: none !important;
+  .workout-execution .workout-execution-photo[data-imagens="2"] img {
+    height: auto;
+    max-height: 50dvh;
+    aspect-ratio: 1;
   }
 }

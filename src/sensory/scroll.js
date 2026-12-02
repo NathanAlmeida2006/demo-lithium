@@ -64,30 +64,52 @@ export function startLenis() {
 }
 
 /**
- * Acompanha a mudança de exercício com uma rolagem curta. Respeita movimento reduzido.
- * @param {Element} target - Elemento que a rolagem deve alcançar.
+ * Leva o exercício à tela enquanto os cartões mudam de altura.
+ * @param {Element} target - Cartão que acabou de abrir.
+ * @returns {() => void} Cancela a rolagem quando outro cartão abre ou a tela sai.
  */
 export function scrollToTarget(target) {
-  // Cabe na tela: fica no meio. Mais alto que ela: o topo aparece, com folga.
-  const { height, top } = target.getBoundingClientRect();
   const barHeight = document.querySelector(".demo-bar")?.getBoundingClientRect().height ?? 0;
-  const offset =
-    height < window.innerHeight * 0.6 ? -(window.innerHeight - height) / 2 : -24 - barHeight;
-  const destination = window.scrollY + top + offset;
-  const immediate = isMotionReduced();
-  // O próximo cartão pode alterar a altura da página no mesmo quadro.
-  if (instance) {
-    instance.resize();
-    instance.scrollTo(destination, {
-      force: true,
-      immediate,
-      duration: getDuration("--motion-celebration") / 1000,
-      easing: (progress) => 1 - (1 - progress) ** 3,
-    });
-    wake();
-  } else {
-    window.scrollTo({ top: destination, behavior: immediate ? "instant" : "smooth" });
-  }
+  const inset = Math.max(barHeight + 24, window.innerHeight * 0.18);
+  const duration = isMotionReduced() ? 0 : getDuration("--motion-celebration");
+  const input = new window.AbortController();
+  let frame = 0;
+  let firstFrame = 0;
+  let initialTop = 0;
+
+  const stop = () => {
+    cancelAnimationFrame(frame);
+    input.abort();
+  };
+  /** @param {number} now */
+  const follow = (now) => {
+    if (!target.isConnected) {
+      stop();
+      return;
+    }
+    if (!firstFrame) {
+      firstFrame = now;
+      initialTop = target.getBoundingClientRect().top;
+      if (instance?.isScrolling === "smooth") {
+        instance.scrollTo(window.scrollY, { immediate: true, force: true });
+      }
+    }
+    const progress = duration ? Math.min(1, (now - firstFrame) / duration) : 1;
+    const eased = progress * progress * (3 - 2 * progress);
+    const desiredTop = initialTop + (inset - initialTop) * eased;
+    const offset = target.getBoundingClientRect().top - desiredTop;
+    // A posição real acompanha o recolhimento do cartão anterior no mesmo quadro.
+    if (Math.abs(offset) > 0.5)
+      window.scrollTo({ top: window.scrollY + offset, behavior: "instant" });
+    if (progress < 1) frame = requestAnimationFrame(follow);
+    else stop();
+  };
+
+  const options = { passive: true, signal: input.signal };
+  window.addEventListener("wheel", stop, options);
+  window.addEventListener("touchmove", stop, options);
+  frame = requestAnimationFrame(follow);
+  return stop;
 }
 
 /**
