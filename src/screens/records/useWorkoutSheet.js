@@ -5,7 +5,7 @@ import { useDraft } from "../../components/ui/useDraft.js";
 import { useContent } from "../../components/ui/useContent.js";
 import { getLoggedSets } from "../../domain/indicators.js";
 import { getLocalTimeZone } from "../../domain/calendar.js";
-import { findSeriesProblem } from "../../domain/records.js";
+import { findSeriesProblem, WORKOUT_SET_LIMIT_ERROR } from "../../domain/records.js";
 import {
   PROTOCOL,
   getLoggedExercise,
@@ -15,12 +15,10 @@ import {
   getCurrentExerciseIndex,
   getCurrentPhase,
   getWorkoutSheet,
-  markTechnique,
   getProposedSet,
   getNextWorkout,
   swapMovement,
   getSetUnit,
-  hasRule12,
 } from "../../domain/workout.js";
 import { buildLink } from "../../components/ui/format.js";
 import { scrollToTarget } from "../../sensory/scroll.js";
@@ -113,10 +111,7 @@ export function useWorkoutSheet({ userData, recordId, day }) {
   // Um exercício aberto por vez: o que o leitor tocou, ou o da vez. -1 é todos fechados.
   const openIndex = sheet ? (expanded ?? getCurrentExerciseIndex(sheet, record)) : -1;
 
-  // O exercício aberto vem à tela sozinho, ao abrir o treino e a cada troca. Quem acabou de fechar um exercício de
-  // repetições para antes na pergunta da Regra do 12 dele (`rule12Index` guarda qual), com o seguinte logo
-  // abaixo. No quadro seguinte: a troca de rota leva a tela ao topo depois dos efeitos daqui (`App`).
-  const rule12Index = useRef(-1);
+  // O exercício aberto entra na tela depois de a ficha mudar de altura.
   // O desfazer em curso, pela renderização que o pediu: o segundo toque antes de a tela renovar não tira outra série
   // nem, se a primeira era a única, esbarra no registro que já saiu.
   const undoing = useRef(/** @type {WorkoutRecord|undefined|null} */ (null));
@@ -146,9 +141,7 @@ export function useWorkoutSheet({ userData, recordId, day }) {
     let cancelled = false;
     const frame = requestAnimationFrame(() => {
       const exercises = document.querySelectorAll(".log-list > .log-exercise");
-      const target =
-        exercises[rule12Index.current]?.querySelector(".log-rule12") || exercises[openIndex];
-      rule12Index.current = -1;
+      const target = exercises[openIndex];
       if (!target) return;
 
       // Mede o alvo quando os cartões terminam de mudar de altura.
@@ -192,7 +185,9 @@ export function useWorkoutSheet({ userData, recordId, day }) {
     return updateRecord(
       current,
       /** @type {(record: StoredRecord) => typeof REMOVE|void} */ (recipe),
-    ).catch((reason) => setError(reason.message));
+    ).catch((reason) => {
+      if (reason.message !== WORKOUT_SET_LIMIT_ERROR) setError(reason.message);
+    });
   };
 
   /**
@@ -267,7 +262,7 @@ export function useWorkoutSheet({ userData, recordId, day }) {
       doneSetsOf(exercise).length,
     );
     if (problem) {
-      setError(problem);
+      if (problem !== WORKOUT_SET_LIMIT_ERROR) setError(problem);
       return;
     }
     const set = load == null ? { reps } : { load, reps };
@@ -292,9 +287,6 @@ export function useWorkoutSheet({ userData, recordId, day }) {
       }),
     )
       .then((saved) => {
-        // Fechou o exercício: gravada a série, o da vez assume, e a rolagem passa antes pela Regra do 12, que só
-        // existe depois da gravação. Com série ainda por fazer, o exercício que o leitor abriu (o aparelho da vez
-        // estava ocupado, por exemplo) continua aberto.
         if (!saved) {
           firstSetAnchor.current = null;
           return;
@@ -302,10 +294,7 @@ export function useWorkoutSheet({ userData, recordId, day }) {
         trackFirstInteraction();
         setSubstituting(null);
         setRest({ exerciseId: exercise.exerciseId, startedAt: Date.now() });
-        if (!closed) return;
-        if (hasRule12(exercise))
-          rule12Index.current = /** @type {WorkoutSheet} */ (sheet).exercises.indexOf(exercise);
-        setExpanded(null);
+        if (closed) setExpanded(null);
       })
       .finally(() => {
         confirming.current = false;
@@ -391,8 +380,6 @@ export function useWorkoutSheet({ userData, recordId, day }) {
     /** @param {HTMLButtonElement} button */
     confirm: (button) => confirmSet(exercise, button),
     undo: () => undoSet(exercise),
-    /** @param {boolean} isMarked */
-    setTechnique: (isMarked) => writeRecord((entry) => markTechnique(entry, exercise, isMarked)),
     /** @param {Movement} movement */
     substitute: (movement) => substitute(exercise, movement),
     toggleSubstitution: () =>

@@ -295,6 +295,7 @@ export const MIN_WEIGHT = 20;
 const MAX_WEIGHT = 400;
 const MAX_LOAD = 1000;
 export const MAX_WORKOUT_SETS = 12;
+export const WORKOUT_SET_LIMIT_ERROR = "Limite de " + MAX_WORKOUT_SETS + " séries atingido";
 /** Limite usado para abrir e importar treinos anotados antes do novo teto. */
 const MAX_STORED_WORKOUT_SETS = 20;
 const MIN_MEASURE = 10;
@@ -323,12 +324,7 @@ const LOAD_MESSAGE =
  */
 export function findSeriesProblem({ load, reps }, unit, doneCount = 0) {
   const isSeconds = unit === "s";
-  if (doneCount >= MAX_WORKOUT_SETS)
-    return (
-      "Um exercício vai até " +
-      MAX_WORKOUT_SETS +
-      " séries. Para anotar outra, desfaça uma das que estão lá."
-    );
+  if (doneCount >= MAX_WORKOUT_SETS) return WORKOUT_SET_LIMIT_ERROR;
   const isMinutes = unit === "min";
   if (reps == null)
     return isSeconds

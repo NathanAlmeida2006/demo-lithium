@@ -3,6 +3,7 @@ import { pluralize } from "../../components/ui/format.js";
 import { Icon } from "../../components/ui/Icon.jsx";
 import { Rule12Practice } from "./Rule12Practice.jsx";
 import { ExerciseEntry } from "./ExerciseEntry.jsx";
+import { WorkoutGuidance } from "./WorkoutGuidance.jsx";
 import { ContentState } from "../../components/ui/ModuleText.jsx";
 import { LogHeader } from "../../components/ui/LogHeader.jsx";
 import { DotField } from "../../components/ui/DotField.jsx";
@@ -19,17 +20,13 @@ import { LockedButton } from "../../demo/LockedButton.tsx";
 /** Só o Treino A e a Fase 1 são liberados; o resto aparece com cadeado. */
 const LOCKED_SHEETS = ["B", "C", "D"];
 const LOCKED_PHASES = ["2 · Construir", "3 · Consolidar"];
-/** @param {string} text */
-const sentences = (text) => text.split(/(?<=\.)\s+/).filter(Boolean);
 
 /**
  * Anotar o treino: a ficha da vez abre pronta e cada série é um toque. Tela de
  * rota, e não diálogo, porque um treino dura mais de uma hora: o voltar do
  * aparelho funciona, e o rascunho sobrevive a fechar o app no meio.
  *
- * Nada aqui decide pelo leitor. A carga que aparece é a da última vez, a
- * sugestão da Regra do 12 só nasce depois que ele confirma a técnica, e o
- * registro salvo é a fotografia do que ele confirmou, nunca o plano relido.
+ * A carga que aparece é a da última vez, e o registro guarda os valores confirmados na ficha.
  * @param {object} props
  * @param {UserData} props.userData - Documento do leitor.
  * @param {string} [props.recordId] - Id do treino a abrir; sem ele, o rascunho do dia.
@@ -73,9 +70,6 @@ export function WorkoutLogScreen({ userData, recordId, day = getLocalDate() }) {
   );
   const plannedCount = sheet.exercises.reduce((count, exercise) => count + exercise.planned, 0);
   const isDone = record?.state === "finished";
-  const phaseRules = sentences(sheet.phase.rule);
-  const goal = phaseRules.find((sentence) => sentence.startsWith("Objetivo:"));
-  const goalText = goal?.slice("Objetivo:".length).trim();
 
   return (
     <section className="log record-internal workout-internal">
@@ -114,37 +108,7 @@ export function WorkoutLogScreen({ userData, recordId, day = getLocalDate() }) {
 
       <div className="note-envelope workout-content">
         <div className="workout-prep">
-          <details className="workout-guidance">
-            <summary>
-              <span className="workout-guidance-heading">
-                Como treinar nesta fase
-                <small>
-                  Fase {phase} · {sheet.phase.name}
-                </small>
-              </span>
-              <span className="workout-guidance-toggle" aria-hidden="true">
-                <Icon name="descer" size={18} />
-              </span>
-            </summary>
-            <div className="workout-guidance-body">
-              <p className="workout-guidance-weeks">
-                Semanas {sheet.phase.weeks.begin} a {sheet.phase.weeks.end}
-              </p>
-              {goalText && (
-                <p className="workout-guidance-goal">
-                  <strong>Objetivo</strong>
-                  {goalText[0].toUpperCase() + goalText.slice(1)}
-                </p>
-              )}
-              <ul>
-                {phaseRules
-                  .filter((sentence) => sentence !== goal)
-                  .map((sentence) => (
-                    <li key={sentence}>{sentence}</li>
-                  ))}
-              </ul>
-            </div>
-          </details>
+          <WorkoutGuidance phase={sheet.phase} />
           <div className="workout-progress">
             <p role="status">
               {isDone
@@ -270,7 +234,9 @@ function FinishedWorkout({ userData, record }) {
       <section className="panel log-end">
         <p className="overtitle">TREINO ANOTADO</p>
         <h2>Está tudo guardado.</h2>
-        <p className="copy-secondary">Você pode voltar aqui e corrigir qualquer série.</p>
+        <p className="copy-secondary workout-correction">
+          Você pode voltar aqui e corrigir qualquer série.
+        </p>
         <a className="button primary" href="#/hoje">
           Voltar para hoje
           <Icon name="seta" />

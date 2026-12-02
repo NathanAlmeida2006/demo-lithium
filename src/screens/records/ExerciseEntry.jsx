@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { getSetUnit, hasRule12 } from "../../domain/workout.js";
-import { MAX_WORKOUT_SETS } from "../../domain/records.js";
+import { MAX_WORKOUT_SETS, WORKOUT_SET_LIMIT_ERROR } from "../../domain/records.js";
 import { NumberStepper } from "../../components/ui/NumberStepper.jsx";
 import { padTwoDigits, formatNumber, pluralize } from "../../components/ui/format.js";
 import { Icon } from "../../components/ui/Icon.jsx";
@@ -45,8 +45,7 @@ export function ExerciseEntry({
   actions,
 }) {
   const [isExecutionOpen, setIsExecutionOpen] = useState(false);
-  const { open, adjust, input, confirm, undo, setTechnique, substitute, toggleSubstitution } =
-    actions;
+  const { open, adjust, input, confirm, undo, substitute, toggleSubstitution } = actions;
   const remaining = exercise.planned - doneSets.length;
   const atSetLimit = doneSets.length >= MAX_WORKOUT_SETS;
   const sets = Array.from(
@@ -126,7 +125,7 @@ export function ExerciseEntry({
                 >
                   <Icon name="check" />
                   {atSetLimit
-                    ? "Limite de " + MAX_WORKOUT_SETS + " séries atingido"
+                    ? WORKOUT_SET_LIMIT_ERROR
                     : remaining > 0
                       ? "Série " + (doneSets.length + 1) + " de " + exercise.planned + " feita"
                       : "Anotar mais uma série"}
@@ -215,15 +214,8 @@ export function ExerciseEntry({
         </div>
       </div>
 
-      {/* A Regra do 12 fica no exercício terminado, mesmo depois que o próximo entra sozinho: a
-          pergunta é sobre as séries que acabaram de sair, e some junto com elas se forem desfeitas. */}
-      {remaining <= 0 && hasRule12(exercise) && (
-        <Rule12
-          exercise={exercise}
-          doneSets={doneSets}
-          isMarked={logged?.technique === true}
-          onTechnique={setTechnique}
-        />
+      {remaining <= 0 && logged?.technique === true && hasRule12(exercise) && (
+        <Rule12 exercise={exercise} doneSets={doneSets} />
       )}
     </li>
   );

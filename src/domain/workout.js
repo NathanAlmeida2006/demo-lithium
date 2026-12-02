@@ -317,6 +317,7 @@ export function logSet(
     record.exercises.push(exerciseEntry);
   }
   exerciseEntry.sets = [...series, set];
+  delete exerciseEntry.technique;
   if (isWorkoutComplete(sheet, record)) record.state = "finished";
 }
 

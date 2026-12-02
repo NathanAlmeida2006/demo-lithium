@@ -116,7 +116,7 @@ describe("locked areas", () => {
 });
 
 describe("workout and weight", () => {
-  it("logs sets with the example load and finishes with the Rule of 12", async () => {
+  it("logs sets with the example load and opens the next exercise", async () => {
     const { track } = renderAt("#/anotar/treino");
     await findTitle(/Treino A/);
     expect(screen.getByRole("textbox", { name: "Carga (kg)" })).toHaveProperty("value", "12");
@@ -127,7 +127,9 @@ describe("workout and weight", () => {
     await act(
       async () => void fireEvent.click(screen.getByRole("button", { name: "Série 2 de 2 feita" })),
     );
-    expect(await screen.findByRole("checkbox", { name: /saíram com técnica/ })).toBeTruthy();
+    expect(await screen.findByText("2 séries anotadas de 12")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Série 1 de 2 feita" })).toBeTruthy();
+    expect(screen.queryByRole("checkbox", { name: /saíram com técnica/ })).toBeNull();
     expect(track.mock.calls.filter(([event]) => event === "Demo_FirstInteraction")).toHaveLength(1);
   }, 10000);
 

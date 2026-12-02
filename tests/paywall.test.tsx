@@ -3,6 +3,7 @@ import "./setup-dom.ts";
 import { act, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { closePaywall } from "../src/demo/paywall-store.ts";
+import { getLocalDate } from "../src/domain/calendar.js";
 import {
   ADD_TO_CART,
   PAYWALL_TITLES,
@@ -155,11 +156,18 @@ describe("every lock opens the paywall of its feature", () => {
     20000,
   );
 
-  it("'Reler a Regra do 12' is a kit lock after the technique checkbox", async () => {
+  it("'Reler a Regra do 12' is a kit lock on a previously confirmed exercise", async () => {
+    const workout = buildWorkout("old-mark", getLocalDate(), "draft", [
+      { load: 12, reps: 12 },
+      { load: 12, reps: 12 },
+    ]);
+    seedRecords([
+      {
+        ...workout,
+        exercises: workout.exercises.map((exercise) => ({ ...exercise, technique: true })),
+      },
+    ]);
     const { track } = renderApp("#/anotar/treino");
-    await logNextSet(1);
-    await logNextSet(2);
-    await click(await screen.findByRole("checkbox", { name: /saíram com técnica/ }));
     expect(await screen.findByText(/Regra do 12: na próxima sessão, sobe/)).toBeTruthy();
     await expectLock(screen.getByRole("button", { name: /Reler a Regra do 12/ }), "kit", track);
   }, 15000);
