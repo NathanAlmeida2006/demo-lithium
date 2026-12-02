@@ -1,5 +1,5 @@
 import { parseDecimal } from "../../domain/numbers.js";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { REMOVE, updateRecord } from "../../data/infra/repository.ts";
 import { useDraft } from "../../components/ui/useDraft.js";
 import { useContent } from "../../components/ui/useContent.js";
@@ -122,15 +122,57 @@ export function useWorkoutSheet({ userData, recordId, day }) {
   const undoing = useRef(/** @type {WorkoutRecord|undefined|null} */ (null));
   // A confirmação em curso: o segundo toque antes de a gravação voltar não grava a mesma série outra vez.
   const confirming = useRef(false);
+  const firstSetAnchor = useRef(
+    /** @type {{button: HTMLButtonElement, top: number, scrollY: number}|null} */ (null),
+  );
+  const hasSets = Boolean(record?.exercises.length);
+  useLayoutEffect(() => {
+    if (!hasSets) return;
+    const anchor = firstSetAnchor.current;
+    firstSetAnchor.current = null;
+    if (
+      !anchor?.button.isConnected ||
+      !anchor.button.closest('[data-aberto="true"]') ||
+      Math.abs(window.scrollY - anchor.scrollY) > 2
+    )
+      return;
+
+    // A primeira série recolhe os seletores acima da ficha. Compensa antes de pintar o quadro.
+    const currentTop = anchor.button.getBoundingClientRect().top;
+    const offset = currentTop - anchor.top;
+    if (Math.abs(offset) > 1) window.scrollBy({ top: offset, behavior: "instant" });
+  }, [hasSets]);
   useEffect(() => {
+    let cancelled = false;
     const frame = requestAnimationFrame(() => {
       const exercises = document.querySelectorAll(".log-list > .log-exercise");
       const target =
         exercises[rule12Index.current]?.querySelector(".log-rule12") || exercises[openIndex];
       rule12Index.current = -1;
-      if (target) scrollToTarget(target);
+      if (!target) return;
+
+      // Mede o alvo quando os cartões terminam de mudar de altura.
+      const transitions = Array.from(
+        document.querySelectorAll(".log-exercise-panel, .log-exercise-overview"),
+      )
+        .flatMap((panel) => panel.getAnimations?.() ?? [])
+        .filter(
+          (animation) =>
+            "transitionProperty" in animation &&
+            animation.transitionProperty === "grid-template-rows",
+        );
+      if (!transitions.length) {
+        scrollToTarget(target);
+        return;
+      }
+      void Promise.allSettled(transitions.map((animation) => animation.finished)).then(() => {
+        if (!cancelled && target.isConnected) scrollToTarget(target);
+      });
     });
-    return () => cancelAnimationFrame(frame);
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(frame);
+    };
   }, [openIndex]);
 
   /** @param {SheetExercise} exercise */
@@ -210,8 +252,11 @@ export function useWorkoutSheet({ userData, recordId, day }) {
       };
     });
 
-  /** @param {SheetExercise} exercise */
-  function confirmSet(exercise) {
+  /**
+   * @param {SheetExercise} exercise
+   * @param {HTMLButtonElement} button
+   */
+  function confirmSet(exercise, button) {
     if (confirming.current) return;
     const movement = movementOf(exercise);
     const { load, reps } = proposal(exercise);
@@ -226,7 +271,14 @@ export function useWorkoutSheet({ userData, recordId, day }) {
       return;
     }
     const set = load == null ? { reps } : { load, reps };
-    const closed = doneSetsOf(exercise).length + 1 >= exercise.planned;
+    const closed = doneSetsOf(exercise).length + 1 === exercise.planned;
+    if (!hasSets && !closed) {
+      firstSetAnchor.current = {
+        button,
+        top: button.getBoundingClientRect().top,
+        scrollY: window.scrollY,
+      };
+    }
     confirming.current = true;
     writeRecord((entry) =>
       logSet(entry, {
@@ -243,7 +295,10 @@ export function useWorkoutSheet({ userData, recordId, day }) {
         // Fechou o exercício: gravada a série, o da vez assume, e a rolagem passa antes pela Regra do 12, que só
         // existe depois da gravação. Com série ainda por fazer, o exercício que o leitor abriu (o aparelho da vez
         // estava ocupado, por exemplo) continua aberto.
-        if (!saved) return;
+        if (!saved) {
+          firstSetAnchor.current = null;
+          return;
+        }
         trackFirstInteraction();
         setSubstituting(null);
         setRest({ exerciseId: exercise.exerciseId, startedAt: Date.now() });
@@ -333,7 +388,8 @@ export function useWorkoutSheet({ userData, recordId, day }) {
       trackFirstInteraction();
       typeValue(exercise, field, text);
     },
-    confirm: () => confirmSet(exercise),
+    /** @param {HTMLButtonElement} button */
+    confirm: (button) => confirmSet(exercise, button),
     undo: () => undoSet(exercise),
     /** @param {boolean} isMarked */
     setTechnique: (isMarked) => writeRecord((entry) => markTechnique(entry, exercise, isMarked)),

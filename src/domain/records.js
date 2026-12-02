@@ -294,7 +294,9 @@ const MEALS = [
 export const MIN_WEIGHT = 20;
 const MAX_WEIGHT = 400;
 const MAX_LOAD = 1000;
-const SETS_PER_EXERCISE = 20;
+export const MAX_WORKOUT_SETS = 12;
+/** Limite usado para abrir e importar treinos anotados antes do novo teto. */
+const MAX_STORED_WORKOUT_SETS = 20;
 const MIN_MEASURE = 10;
 const MAX_MEASURE = 300;
 const EXERCISES_PER_WORKOUT = 40;
@@ -321,10 +323,10 @@ const LOAD_MESSAGE =
  */
 export function findSeriesProblem({ load, reps }, unit, doneCount = 0) {
   const isSeconds = unit === "s";
-  if (doneCount >= SETS_PER_EXERCISE)
+  if (doneCount >= MAX_WORKOUT_SETS)
     return (
       "Um exercício vai até " +
-      SETS_PER_EXERCISE +
+      MAX_WORKOUT_SETS +
       " séries. Para anotar outra, desfaça uma das que estão lá."
     );
   const isMinutes = unit === "min";
@@ -393,7 +395,7 @@ const RULES_BY_TYPE = {
       const series = perSet ?? [{ load: exercise.load, reps: exercise.reps }];
       if (
         !isIdentified ||
-        !isIntegerBetween(perSet ? series.length : exercise.sets, 1, SETS_PER_EXERCISE) ||
+        !isIntegerBetween(perSet ? series.length : exercise.sets, 1, MAX_STORED_WORKOUT_SETS) ||
         series.some((set) => !isBetween(asObject(set).reps, 1, MAX_STORED_REPS))
       ) {
         refuse("Faltou a carga ou as repetições de alguma série. Na prancha, são os segundos.");

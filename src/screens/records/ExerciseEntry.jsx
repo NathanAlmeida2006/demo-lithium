@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { getSetUnit, hasRule12 } from "../../domain/workout.js";
+import { MAX_WORKOUT_SETS } from "../../domain/records.js";
 import { NumberStepper } from "../../components/ui/NumberStepper.jsx";
 import { padTwoDigits, formatNumber, pluralize } from "../../components/ui/format.js";
 import { Icon } from "../../components/ui/Icon.jsx";
@@ -47,6 +48,11 @@ export function ExerciseEntry({
   const { open, adjust, input, confirm, undo, setTechnique, substitute, toggleSubstitution } =
     actions;
   const remaining = exercise.planned - doneSets.length;
+  const atSetLimit = doneSets.length >= MAX_WORKOUT_SETS;
+  const sets = Array.from(
+    { length: Math.max(exercise.planned, doneSets.length) },
+    (_, index) => doneSets[index],
+  );
   const state = remaining <= 0 ? "feito" : isOpen ? "agora" : "espera";
   const unit = getSetUnit(exercise);
   const isMinutes = unit === "min";
@@ -64,6 +70,9 @@ export function ExerciseEntry({
           <span className="copy-secondary">
             {pluralize(exercise.planned, "série", "séries")} · {rangeText}
           </span>
+          <span className="sr-only">
+            {pluralize(doneSets.length, "série anotada", "séries anotadas")}
+          </span>
         </span>
         <span className="exercise-state">
           {remaining <= 0 ? "Feito" : isOpen ? "Em foco" : "Abrir"}
@@ -75,124 +84,147 @@ export function ExerciseEntry({
         </span>
       </button>
 
-      <div className="exercise-grid">
-        <div className="exercise-record">
-          {isOpen && (
-            <div className="log-body">
-              <div className="log-settings">
-                <NumberStepper
-                  label={isMinutes ? "Minutos" : unit === "s" ? "Segundos" : "Repetições"}
-                  hint={"meta " + exercise.range.min + " a " + exercise.range.max}
-                  value={proposal.reps}
-                  step={1}
-                  min={1}
-                  onAdjust={(delta) => adjust("reps", delta, 1)}
-                  onType={(text) => input("reps", text)}
-                />
-                <NumberStepper
-                  label="Carga (kg)"
-                  value={/** @type {number|null} */ (proposal.load)}
-                  step={LOAD_STEP}
-                  min={0}
-                  emptyText="sem carga"
-                  onAdjust={(delta) => adjust("load", delta, 0)}
-                  onType={(text) => input("load", text)}
-                />
-              </div>
-              <button className="button primary log-confirm" data-seta="nenhuma" onClick={confirm}>
-                <Icon name="check" />
-                {remaining > 0
-                  ? "Série " + (doneSets.length + 1) + " de " + exercise.planned + " feita"
-                  : "Anotar mais uma série"}
-              </button>
-              {restStartedAt && exercise.rest && (
-                <RestTimer since={restStartedAt} rest={exercise.rest} />
-              )}
-              {doneSets.length > 0 && (
-                <button className="button-copy" onClick={undo}>
-                  Desfazer a última série
-                </button>
-              )}
-              <div className="log-support">
+      <div className="log-exercise-overview" aria-hidden="true">
+        <div>
+          <div className="log-exercise-bars">
+            {sets.map((set, index) => (
+              <span key={index} data-feita={Boolean(set)} />
+            ))}
+          </div>
+        </div>
+      </div>
+      <div className="log-exercise-panel" inert={!isOpen} aria-hidden={!isOpen}>
+        <div>
+          <div className="exercise-grid">
+            <div className="exercise-record">
+              <div className="log-body">
+                <div className="log-settings">
+                  <NumberStepper
+                    label={isMinutes ? "Minutos" : unit === "s" ? "Segundos" : "Repetições"}
+                    hint={"meta " + exercise.range.min + " a " + exercise.range.max}
+                    value={proposal.reps}
+                    step={1}
+                    min={1}
+                    onAdjust={(delta) => adjust("reps", delta, 1)}
+                    onType={(text) => input("reps", text)}
+                  />
+                  <NumberStepper
+                    label="Carga (kg)"
+                    value={/** @type {number|null} */ (proposal.load)}
+                    step={LOAD_STEP}
+                    min={0}
+                    emptyText="sem carga"
+                    onAdjust={(delta) => adjust("load", delta, 0)}
+                    onType={(text) => input("load", text)}
+                  />
+                </div>
                 <button
-                  type="button"
-                  className="button secondary"
+                  className="button primary log-confirm"
                   data-seta="nenhuma"
-                  aria-haspopup="dialog"
-                  onClick={() => setIsExecutionOpen(true)}
+                  onClick={(event) => confirm(event.currentTarget)}
+                  disabled={atSetLimit}
                 >
-                  Como executar
+                  <Icon name="check" />
+                  {atSetLimit
+                    ? "Limite de " + MAX_WORKOUT_SETS + " séries atingido"
+                    : remaining > 0
+                      ? "Série " + (doneSets.length + 1) + " de " + exercise.planned + " feita"
+                      : "Anotar mais uma série"}
                 </button>
-                {exercise.substitutes.length > 0 && (
+                {restStartedAt && exercise.rest && (
+                  <div className="log-series-reveal">
+                    <div>
+                      <RestTimer since={restStartedAt} rest={exercise.rest} />
+                    </div>
+                  </div>
+                )}
+                {doneSets.length > 0 && (
+                  <div className="log-series-reveal">
+                    <div>
+                      <button className="button-copy" onClick={undo}>
+                        Desfazer a última série
+                      </button>
+                    </div>
+                  </div>
+                )}
+                <div className="log-support">
                   <button
                     type="button"
                     className="button secondary"
                     data-seta="nenhuma"
-                    onClick={toggleSubstitution}
-                    aria-expanded={isSubstituting}
+                    aria-haspopup="dialog"
+                    onClick={() => setIsExecutionOpen(true)}
                   >
-                    Aparelho ocupado?
+                    Como executar
                   </button>
+                  {exercise.substitutes.length > 0 && (
+                    <button
+                      type="button"
+                      className="button secondary"
+                      data-seta="nenhuma"
+                      onClick={toggleSubstitution}
+                      aria-expanded={isSubstituting}
+                    >
+                      Aparelho ocupado?
+                    </button>
+                  )}
+                </div>
+                {isOpen && isExecutionOpen && (
+                  <WorkoutExecution
+                    key={movement.exerciseId}
+                    movement={movement}
+                    guide={guide}
+                    onClose={() => setIsExecutionOpen(false)}
+                  />
+                )}
+                {isSubstituting && (
+                  <ul className="log-substitutes" aria-label={"Substituir " + movement.name}>
+                    {options.map((option) => (
+                      <li key={option.exerciseId}>
+                        <button
+                          className="button secondary"
+                          data-seta="nenhuma"
+                          aria-pressed={option.exerciseId === movement.exerciseId}
+                          onClick={() => substitute(option)}
+                        >
+                          {option.name}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
                 )}
               </div>
-              {isExecutionOpen && (
-                <WorkoutExecution
-                  key={movement.exerciseId}
-                  movement={movement}
-                  guide={guide}
-                  onClose={() => setIsExecutionOpen(false)}
-                />
-              )}
-              {isSubstituting && (
-                <ul className="log-substitutes" aria-label={"Substituir " + movement.name}>
-                  {options.map((option) => (
-                    <li key={option.exerciseId}>
-                      <button
-                        className="button secondary"
-                        data-seta="nenhuma"
-                        aria-pressed={option.exerciseId === movement.exerciseId}
-                        onClick={() => substitute(option)}
-                      >
-                        {option.name}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
+              <ol className="log-sets" aria-label={"Séries de " + movement.name}>
+                {sets.map((set, index) => (
+                  <li key={index} data-feita={Boolean(set)} data-vez={index === doneSets.length}>
+                    <span className="set-label">Série {index + 1}</span>
+                    {set ? (
+                      <span>
+                        {set.reps} {unit}
+                        {set.load != null && <> · {formatNumber(set.load, 2)} kg</>}
+                        <Icon name="check" size={14} />
+                      </span>
+                    ) : (
+                      <span className="set-pending">Por anotar</span>
+                    )}
+                  </li>
+                ))}
+              </ol>
             </div>
-          )}
-          <ol className="log-sets" aria-label={"Séries de " + movement.name}>
-            {Array.from({ length: Math.max(exercise.planned, doneSets.length) }, (_, index) => {
-              const set = doneSets[index];
-              return (
-                <li key={index} data-feita={Boolean(set)} data-vez={index === doneSets.length}>
-                  <span className="set-label">Série {index + 1}</span>
-                  {set ? (
-                    <span>
-                      {set.reps} {unit}
-                      {set.load != null && <> · {formatNumber(set.load, 2)} kg</>}
-                      <Icon name="check" size={14} />
-                    </span>
-                  ) : (
-                    <span className="set-pending">Por anotar</span>
-                  )}
-                </li>
-              );
-            })}
-          </ol>
-
-          {/* A Regra do 12 fica no exercício terminado, mesmo depois que o próximo entra sozinho: a
-          pergunta é sobre as séries que acabaram de sair, e some junto com elas se forem desfeitas. */}
-          {remaining <= 0 && hasRule12(exercise) && (
-            <Rule12
-              exercise={exercise}
-              doneSets={doneSets}
-              isMarked={logged?.technique === true}
-              onTechnique={setTechnique}
-            />
-          )}
+          </div>
         </div>
       </div>
+
+      {/* A Regra do 12 fica no exercício terminado, mesmo depois que o próximo entra sozinho: a
+          pergunta é sobre as séries que acabaram de sair, e some junto com elas se forem desfeitas. */}
+      {remaining <= 0 && hasRule12(exercise) && (
+        <Rule12
+          exercise={exercise}
+          doneSets={doneSets}
+          isMarked={logged?.technique === true}
+          onTechnique={setTechnique}
+        />
+      )}
     </li>
   );
 }

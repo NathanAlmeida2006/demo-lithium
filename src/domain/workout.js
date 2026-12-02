@@ -8,6 +8,7 @@
  */
 import { getProgramWeeks, getLoggedSets, filterByType } from "./indicators.js";
 import { isSameMovement } from "./rule12.js";
+import { findSeriesProblem } from "./records.js";
 
 /**
  * @typedef {import("./records.js").UserRecord} UserRecord
@@ -298,9 +299,13 @@ export function logSet(
   record,
   { ficha: sheet, exercicio: exercise, movement, serie: set, letra: letter, phase },
 ) {
+  let exerciseEntry = getLoggedExercise(record, exercise);
+  const series = getLoggedSets(exerciseEntry);
+  const problem = findSeriesProblem(set, getSetUnit(exercise), series.length);
+  if (problem) throw new Error(problem);
+
   record.workout = letter;
   record.planRef = { protocol: PROTOCOL, phase };
-  let exerciseEntry = getLoggedExercise(record, exercise);
   if (!exerciseEntry) {
     exerciseEntry = {
       exerciseId: movement.exerciseId,
@@ -311,7 +316,7 @@ export function logSet(
     if (movement !== exercise) exerciseEntry.originId = exercise.exerciseId;
     record.exercises.push(exerciseEntry);
   }
-  exerciseEntry.sets = [...getLoggedSets(exerciseEntry), set];
+  exerciseEntry.sets = [...series, set];
   if (isWorkoutComplete(sheet, record)) record.state = "finished";
 }
 

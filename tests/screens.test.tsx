@@ -119,7 +119,7 @@ describe("workout and weight", () => {
   it("logs sets with the example load and finishes with the Rule of 12", async () => {
     const { track } = renderAt("#/anotar/treino");
     await findTitle(/Treino A/);
-    expect(screen.getByLabelText("Carga (kg)")).toHaveProperty("value", "12");
+    expect(screen.getByRole("textbox", { name: "Carga (kg)" })).toHaveProperty("value", "12");
     await act(
       async () => void fireEvent.click(screen.getByRole("button", { name: "Série 1 de 2 feita" })),
     );

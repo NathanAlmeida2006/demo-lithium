@@ -125,7 +125,10 @@ describe("Demo_FirstInteraction", () => {
     ["reps button", () => click(screen.getByRole("button", { name: "Diminuir repetições" }))],
     [
       "typed load",
-      () => fireEvent.change(screen.getByLabelText("Carga (kg)"), { target: { value: "14" } }),
+      () =>
+        fireEvent.change(screen.getByRole("textbox", { name: "Carga (kg)" }), {
+          target: { value: "14" },
+        }),
     ],
     ["logged set", () => logNextSet(1)],
   ];

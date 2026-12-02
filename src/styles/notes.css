@@ -287,8 +287,9 @@ main:has(> .record-internal) {
 }
 .workout-guidance {
   border: var(--thread);
+  overflow: clip;
   border-radius: var(--radius-card);
-  background: var(--surface-1);
+  background: var(--void);
   transition: border-color var(--motion-base);
 }
 .workout-guidance[open],
@@ -303,10 +304,12 @@ main:has(> .record-internal) {
   min-height: 72px;
   padding: var(--space-3) var(--space-4);
   border-radius: inherit;
-  background: color-mix(in srgb, var(--accent-interface) 6%, var(--surface-1));
   color: var(--bone);
   cursor: pointer;
   list-style: none;
+}
+.workout-guidance summary:focus-visible {
+  outline-offset: -4px;
 }
 .workout-guidance summary::-webkit-details-marker {
   display: none;
@@ -366,7 +369,7 @@ main:has(> .record-internal) {
 }
 .workout-guidance-goal {
   padding: var(--space-3);
-  border-inline-start: 2px solid var(--accent-interface);
+  border: var(--thread);
   border-radius: var(--radius-control);
   background: var(--surface-2);
   color: var(--bone);
@@ -514,55 +517,57 @@ main:has(> .record-internal) {
 .workout-internal .log-heading:hover .exercise-media {
   filter: none;
 }
-.exercise-grid {
+.log-exercise-panel,
+.log-exercise-overview,
+.log-series-reveal {
   display: grid;
-  gap: var(--space-4);
-  padding: 0;
+  grid-template-rows: 1fr;
 }
-.log-exercise[data-aberto="true"] .exercise-grid {
-  padding: 0 var(--space-3) var(--space-4);
+.log-exercise-panel > div,
+.log-exercise-overview > div,
+.log-series-reveal > div {
+  min-height: 0;
+  overflow: clip;
 }
-.exercise-record {
-  min-width: 0;
+.log-exercise-panel {
+  grid-template-rows: 0fr;
+  opacity: 0;
 }
-/* As séries: fechado, barrinhas que enchem; aberto, uma ficha por série, com a da vez em destaque. */
-.workout-internal .log-sets {
+.log-exercise[data-aberto="true"] .log-exercise-panel {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.log-exercise[data-aberto="true"] .log-exercise-overview {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+.log-exercise-bars {
   display: flex;
-  gap: var(--space-2);
-  padding: 0;
-}
-.log-exercise[data-aberto="false"] .log-sets {
   gap: 6px;
   padding: 0 var(--space-3) var(--space-4) calc(var(--space-3) + 72px + var(--space-4));
 }
-.log-exercise[data-aberto="false"] .log-sets li {
+.log-exercise-bars span {
   flex: 1;
   max-width: 48px;
   height: 6px;
-  padding: 0;
-  border: 0;
+  border-radius: var(--radius-detail);
   background: var(--line-strong);
-  font-size: 0;
-  overflow: hidden;
 }
-/* O texto da série continua para o leitor de tela, fora da vista. */
-.workout-internal .log-exercise[data-aberto="false"] .log-sets li {
-  position: relative;
-}
-.workout-internal .log-exercise[data-aberto="false"] .log-sets li > * {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-}
-.log-exercise[data-aberto="false"] .log-sets li[data-feita="true"] {
+.log-exercise-bars span[data-feita="true"] {
   background: var(--accent-interface);
+}
+.exercise-grid {
+  padding: 0 var(--space-3) var(--space-4);
+}
+.workout-internal .log-sets {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 6rem), 1fr));
+  gap: var(--space-2);
+  margin-block-start: var(--space-4);
+  padding: 0;
 }
 .workout-internal .log-sets li {
   border-radius: var(--radius-detail);
-  flex: 1;
   min-width: 0;
   display: grid;
   gap: var(--space-1);
@@ -603,9 +608,8 @@ main:has(> .record-internal) {
 }
 .workout-internal .log-body {
   padding: 0;
-  gap: var(--space-4);
+  gap: 0;
   margin-top: 0;
-  animation: workout-enter var(--motion-slow) var(--ease-default);
 }
 /* Os controles: o número grande no meio, a meta da faixa ao lado do nome, e dois botões de passo que cabem no polegar. */
 .workout-internal .log-settings {
@@ -648,11 +652,33 @@ main:has(> .record-internal) {
 .workout-internal .log-confirm {
   min-height: 56px;
 }
-.workout-internal :is(.log-rest, .log-substitutes, .log-rule12) {
+.workout-internal :is(.log-substitutes, .log-rule12) {
   animation: workout-enter var(--motion-slow) var(--ease-default);
 }
-.log-exercise[data-aberto="true"] .log-sets {
+.workout-internal :is(.log-confirm, .log-support, .log-substitutes),
+.log-series-reveal > div > * {
   margin-block-start: var(--space-4);
+}
+.log-series-reveal .button-copy {
+  width: 100%;
+  outline-offset: -3px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .log-exercise-panel,
+  .log-exercise-overview {
+    transition:
+      grid-template-rows var(--motion-slow) ease-in-out,
+      opacity var(--motion-slow) var(--ease-default);
+  }
+  .log-series-reveal {
+    animation: workout-series-reveal var(--motion-celebration) ease-in-out;
+  }
+}
+@keyframes workout-series-reveal {
+  from {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
 }
 .workout-internal .log-confirm:active {
   transform: scale(0.985);
@@ -757,20 +783,20 @@ main:has(> .record-internal) {
     letter-spacing: 0.08em;
     text-transform: uppercase;
   }
-  .log-exercise[data-aberto="true"] .exercise-grid {
+  .exercise-grid {
     padding: 0 var(--space-5) var(--space-5);
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .workout-internal [class*="exercicio-"],
   .workout-internal .log-sets li,
-  .workout-internal :is(.log-body, .log-rest, .log-substitutes, .log-rule12, .exercise-state > svg),
+  .workout-internal :is(.log-substitutes, .log-rule12, .exercise-state > svg),
   .workout-internal .log-rest svg {
     animation: none;
   }
 }
 .workout-internal .log-rule12 {
-  margin-top: var(--space-4);
+  margin: 0 var(--space-3) var(--space-4);
   padding: 0;
 }
 .workout-internal .log-rest,

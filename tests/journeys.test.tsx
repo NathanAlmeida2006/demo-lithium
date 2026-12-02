@@ -207,7 +207,10 @@ describe("workout A", () => {
     for (const [index, [name, load, guide]] of EXERCISES.entries()) {
       // O primeiro já abre sozinho.
       if (index > 0) await click(getHeading(name));
-      expect(screen.getByLabelText("Carga (kg)"), name).toHaveProperty("value", load);
+      expect(screen.getByRole("textbox", { name: "Carga (kg)" }), name).toHaveProperty(
+        "value",
+        load,
+      );
       await click(screen.getByRole("button", { name: "Como executar" }));
       const guideDialog = screen.getByRole("dialog", { name });
       expect(guideDialog.hasAttribute("data-fullscreen")).toBe(true);
@@ -221,7 +224,9 @@ describe("workout A", () => {
       ).toBe(`#/kit/hipertrofia/${guide}`);
       await click(within(guideDialog).getByRole("button", { name: "Fechar" }));
     }
-    expect(screen.getByLabelText("Carga (kg)").getAttribute("placeholder")).toBe("sem carga");
+    expect(screen.getByRole("textbox", { name: "Carga (kg)" }).getAttribute("placeholder")).toBe(
+      "sem carga",
+    );
   }, 15000);
 
   it("moves Today from start to continue to review, and stays on A afterwards", async () => {
@@ -282,7 +287,7 @@ describe("workout A", () => {
     const options = within(screen.getByRole("list", { name: "Substituir Agachamento goblet" }));
     await click(options.getByRole("button", { name: "Leg press 45°" }));
     // Sem histórico no substituto, não há carga de exemplo emprestada.
-    expect(screen.getByLabelText("Carga (kg)")).toHaveProperty("value", "");
+    expect(screen.getByRole("textbox", { name: "Carga (kg)" })).toHaveProperty("value", "");
     await click(screen.getByRole("button", { name: "Como executar" }));
     const guide = within(screen.getByRole("dialog", { name: "Leg press 45°" }));
     expect(guide.getByRole("img", { name: /posição início/ })).toBeTruthy();
@@ -308,7 +313,7 @@ describe("workout A", () => {
     renderApp("#/anotar/treino");
     await findTitle("Treino A");
     // A carga da última vez vale mais que a de exemplo.
-    expect(screen.getByLabelText("Carga (kg)")).toHaveProperty("value", "14");
+    expect(screen.getByRole("textbox", { name: "Carga (kg)" })).toHaveProperty("value", "14");
     await logNextSet(1);
     await logNextSet(2);
     await click(screen.getByRole("button", { name: "Encerrar treino aqui" }));
