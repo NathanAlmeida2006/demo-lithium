@@ -110,7 +110,7 @@ button.cz-closing-sources {
   gap: var(--space-3);
   padding: var(--space-4);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--radius-card);
   background: radial-gradient(ellipse at top, var(--surface-2), transparent 80%), var(--surface-1);
   text-align: center;
 }
@@ -147,11 +147,6 @@ button.cz-closing-sources {
 }
 .vibe-wall__clip--locked:is(:hover, :focus-visible) .locked-clip-access {
   color: var(--bone);
-}
-@media (max-width: 767.98px) {
-  .vibe-wall .vibe-wall__clips > li:has(.vibe-wall__clip--locked) {
-    margin-inline: 0;
-  }
 }
 
 /* Noite e Dieta têm a cor do protocolo na moldura e no selo de acesso. */

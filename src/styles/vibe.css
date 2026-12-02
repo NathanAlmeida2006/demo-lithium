@@ -244,6 +244,7 @@
   grid-column: 1 / -1;
   margin-bottom: var(--space-2);
   overflow: hidden;
+  border-radius: var(--radius-card);
   aspect-ratio: 16 / 9;
   background: var(--surface-1);
 }
@@ -381,21 +382,7 @@
     transform: none;
   }
 }
-@media (max-width: 767.98px) {
-  .vibe-wall .vibe-wall__clips > li {
-    margin-inline: calc(var(--breath-side) * -1);
-  }
-  .vibe-wall .vibe-wall__clips > li .vibe-wall__clip {
-    padding-inline: var(--breath-side);
-  }
-  .vibe-wall .vibe-wall__cover-box {
-    margin-inline: calc(var(--breath-side) * -1);
-  }
-}
 @media (min-width: 768px) {
-  .vibe-wall .vibe-wall__cover-box {
-    border-radius: 12px;
-  }
   .vibe-wall .vibe-wall__clips > li:nth-child(n) {
     margin-top: 0;
   }
