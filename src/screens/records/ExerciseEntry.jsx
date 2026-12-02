@@ -1,10 +1,12 @@
-import { PROTOCOL, getSetUnit, hasRule12 } from "../../domain/workout.js";
+import { useState } from "react";
+import { getSetUnit, hasRule12 } from "../../domain/workout.js";
 import { NumberStepper } from "../../components/ui/NumberStepper.jsx";
 import { padTwoDigits, formatNumber, pluralize } from "../../components/ui/format.js";
 import { Icon } from "../../components/ui/Icon.jsx";
 import { MovementMedia } from "../../components/features/MovementMedia.jsx";
 import { RestTimer } from "./RestTimer.jsx";
 import { Rule12 } from "./Rule12.jsx";
+import { WorkoutExecution } from "./WorkoutExecution.jsx";
 
 /** O ajuste da carga é granularidade da tela, não o menor salto do protocolo, que a academia define. */
 const LOAD_STEP = 1;
@@ -41,6 +43,7 @@ export function ExerciseEntry({
   isSubstituting,
   actions,
 }) {
+  const [isExecutionOpen, setIsExecutionOpen] = useState(false);
   const { open, adjust, input, confirm, undo, setTechnique, substitute, toggleSubstitution } =
     actions;
   const remaining = exercise.planned - doneSets.length;
@@ -76,9 +79,6 @@ export function ExerciseEntry({
         <div className="exercise-record">
           {isOpen && (
             <div className="log-body">
-              {restStartedAt && exercise.rest && (
-                <RestTimer since={restStartedAt} rest={exercise.rest} />
-              )}
               <div className="log-settings">
                 <NumberStepper
                   label={isMinutes ? "Minutos" : unit === "s" ? "Segundos" : "Repetições"}
@@ -105,6 +105,9 @@ export function ExerciseEntry({
                   ? "Série " + (doneSets.length + 1) + " de " + exercise.planned + " feita"
                   : "Anotar mais uma série"}
               </button>
+              {restStartedAt && exercise.rest && (
+                <RestTimer since={restStartedAt} rest={exercise.rest} />
+              )}
               {doneSets.length > 0 && (
                 <button className="button-copy" onClick={undo}>
                   Desfazer a última série
@@ -121,15 +124,25 @@ export function ExerciseEntry({
                     Aparelho ocupado?
                   </button>
                 )}
-                <a className="button-copy" href={"#/kit/" + PROTOCOL + "/" + guide}>
+                <button
+                  type="button"
+                  className="button secondary log-execution-trigger"
+                  data-seta="nenhuma"
+                  aria-haspopup="dialog"
+                  onClick={() => setIsExecutionOpen(true)}
+                >
+                  <Icon name="alvo" size={16} />
                   Como executar
-                  <Icon name="seta" size={16} />
-                </a>
+                </button>
               </div>
-              <details className="exercise-preview" key={movement.exerciseId}>
-                <summary>Ver imagem do exercício</summary>
-                <MovementMedia guide={guide} exerciseId={movement.exerciseId} isHero />
-              </details>
+              {isExecutionOpen && (
+                <WorkoutExecution
+                  key={movement.exerciseId}
+                  movement={movement}
+                  guide={guide}
+                  onClose={() => setIsExecutionOpen(false)}
+                />
+              )}
               {isSubstituting && (
                 <ul className="log-substitutes" aria-label={"Substituir " + movement.name}>
                   {options.map((option) => (

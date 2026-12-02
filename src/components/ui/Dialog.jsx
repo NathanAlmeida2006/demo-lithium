@@ -10,9 +10,10 @@ import { isMotionReduced } from "../../sensory/tokens.js";
  * @param {string} props.title - Título no cabeçalho; é o nome acessível do diálogo.
  * @param {import("react").ReactNode} props.children - Corpo do diálogo, rolável abaixo do cabeçalho.
  * @param {() => void} props.onClose - Chamado quando o diálogo deve fechar (X, Esc ou voltar do Android).
+ * @param {boolean} [props.isFullscreen=false] - Ocupa toda a área visível do aplicativo.
  * @returns {import("react").JSX.Element} O diálogo.
  */
-export function Dialog({ title, children, onClose }) {
+export function Dialog({ title, children, onClose, isFullscreen = false }) {
   const ref = useRef(/** @type {HTMLDialogElement|null} */ (null));
   // Id próprio: um diálogo aberto de dentro de outro não pode emprestar o título do de baixo.
   const titleId = useId();
@@ -61,6 +62,7 @@ export function Dialog({ title, children, onClose }) {
       ref={ref}
       data-lenis-prevent
       className="dialog-app"
+      data-fullscreen={isFullscreen || undefined}
       data-saindo={isLeaving || undefined}
       onCancel={handleCancel}
       onClose={handleNativeClose}

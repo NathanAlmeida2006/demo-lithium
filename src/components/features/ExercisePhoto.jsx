@@ -10,14 +10,19 @@ const CAPTIONS = ["Início", "Fim"];
  * @param {object} props
  * @param {string[]} props.images - Endereços das posições, na ordem inicial, final.
  * @param {import("../../domain/workout.js").Movement} props.movement - Movimento do conteúdo (`exerciseId`, `name`), para o `alt` e o `data-exercicio`.
+ * @param {number} [props.activePosition] - Posição visível quando o leitor controla a imagem.
  * @param {string} [props.className] - Classe do `figure`.
  * @returns {import("react").JSX.Element} A figura com as posições.
  */
-export function PhotoFrame({ images, movement, className }) {
+export function PhotoFrame({ images, movement, className, activePosition }) {
   return (
     <figure className={className} data-exercicio={movement.exerciseId} data-imagens={images.length}>
       {images.map((src, i) => (
-        <div key={src}>
+        <div
+          key={src}
+          data-active={activePosition === undefined ? undefined : activePosition === i}
+          aria-hidden={activePosition !== undefined && activePosition !== i ? true : undefined}
+        >
           <SeamlessImage
             src={src}
             alt={

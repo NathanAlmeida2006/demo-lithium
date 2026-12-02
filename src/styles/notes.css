@@ -151,7 +151,7 @@ main:has(> .record-internal) {
   border: 1px solid var(--danger);
   border-left-width: 3px;
   background: var(--surface-1);
-  animation: body-enter var(--motion-slow) var(--ease-expo) both;
+  animation: workout-enter var(--motion-slow) var(--ease-default);
 }
 .remove-confirm > svg {
   margin-top: 2px;
@@ -329,7 +329,7 @@ main:has(> .record-internal) {
   display: grid;
   gap: var(--space-3);
   border-top: var(--thread);
-  animation: body-enter var(--motion-slow) var(--ease-expo) both;
+  animation: workout-enter var(--motion-slow) var(--ease-default);
 }
 .workout-guidance li {
   position: relative;
@@ -383,7 +383,7 @@ main:has(> .record-internal) {
 .workout-condition {
   margin-bottom: var(--space-5);
 }
-/* Cada exercício é um cartão: fechado, uma linha com a foto e as barrinhas das séries; aberto, o vídeo, as séries e os controles. */
+/* O cartão recolhido mostra o resumo. Aberto, traz o registro e o atalho de execução. */
 .workout-internal .log-list {
   gap: var(--space-3);
 }
@@ -457,7 +457,7 @@ main:has(> .record-internal) {
   padding: 8px;
   background: var(--accent-interface);
   color: var(--on-accent);
-  animation: stamp var(--motion-celebration) var(--ease-expo) both;
+  animation: workout-feedback var(--motion-slow) var(--ease-default);
 }
 .workout-internal .log-exercise[data-estado="agora"] .exercise-state > span {
   border-color: var(--accent-interface);
@@ -502,59 +502,6 @@ main:has(> .record-internal) {
 }
 .exercise-record {
   min-width: 0;
-}
-.exercise-media-hero {
-  width: 100%;
-  aspect-ratio: 16 / 10;
-  border: var(--thread);
-  animation: media-enter var(--motion-slow) var(--ease-expo) both;
-}
-/* O herói com imagem do exercício: a figura inteira (contain) sobre o cinza das imagens, e a posição final aparece e some por cima da inicial. */
-.exercise-media[data-imagem="true"] {
-  background: #eee;
-}
-.exercise-media[data-imagem="true"] img {
-  object-fit: contain;
-}
-.exercise-media[data-imagem="true"]:not(.exercise-media-hero) img {
-  object-fit: cover;
-}
-.exercise-media-hero[data-imagem="true"] {
-  aspect-ratio: 4 / 3;
-}
-.exercise-media-end {
-  opacity: 0;
-  animation: media-swap 3.2s ease-in-out infinite;
-}
-@keyframes media-swap {
-  0%,
-  35% {
-    opacity: 0;
-  }
-  50%,
-  85% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .exercise-media-end {
-    animation: none;
-  }
-}
-.exercise-media-standard {
-  position: absolute;
-  z-index: 1;
-  top: var(--space-3);
-  left: var(--space-3);
-  padding: 0 var(--space-2);
-  background: var(--accent-interface);
-  color: var(--on-accent);
-  font: 700 12px/1.8 var(--font-secondary);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
 }
 /* As séries: fechado, barrinhas que enchem; aberto, uma ficha por série, com a da vez em destaque. */
 .workout-internal .log-sets {
@@ -617,7 +564,7 @@ main:has(> .record-internal) {
 }
 .workout-internal .log-sets li[data-feita="true"] {
   border-color: var(--accent-interface);
-  animation: stamp var(--motion-celebration) var(--ease-expo) both;
+  animation: workout-feedback var(--motion-slow) var(--ease-default);
 }
 .workout-internal .log-sets li[data-feita="true"] svg {
   color: var(--accent-interface);
@@ -636,7 +583,7 @@ main:has(> .record-internal) {
   padding: 0;
   gap: var(--space-4);
   margin-top: 0;
-  animation: body-enter var(--motion-slow) var(--ease-expo) both;
+  animation: workout-enter var(--motion-slow) var(--ease-default);
 }
 /* Os controles: o número grande no meio, a meta da faixa ao lado do nome, e dois botões de passo que cabem no polegar. */
 .workout-internal .log-settings {
@@ -679,17 +626,14 @@ main:has(> .record-internal) {
 .workout-internal .log-confirm {
   min-height: 56px;
 }
-.exercise-preview {
-  color: var(--silver);
-}
-.exercise-preview summary {
-  cursor: pointer;
+.workout-internal .log-execution-trigger {
   min-height: 44px;
-  padding-block: var(--space-3);
+  gap: var(--space-2);
+  padding-inline: var(--space-3);
+  font-size: 14px;
 }
-.exercise-preview .exercise-media-hero {
-  max-inline-size: 24rem;
-  margin-block-start: var(--space-2);
+.workout-internal :is(.log-rest, .log-substitutes, .log-rule12) {
+  animation: workout-enter var(--motion-slow) var(--ease-default);
 }
 .log-exercise[data-aberto="true"] .log-sets {
   margin-block-start: var(--space-4);
@@ -757,18 +701,15 @@ main:has(> .record-internal) {
     border-color: var(--accent-interface);
   }
 }
-@keyframes media-enter {
+@keyframes workout-enter {
   from {
-    clip-path: inset(0 0 100% 0);
-  }
-  to {
-    clip-path: inset(0);
+    opacity: 0.45;
+    transform: translateY(6px);
   }
 }
-@keyframes body-enter {
+@keyframes workout-feedback {
   from {
-    opacity: 0;
-    transform: translateY(8px);
+    opacity: 0.65;
   }
 }
 @keyframes pulse-ring {
@@ -789,7 +730,7 @@ main:has(> .record-internal) {
 @media (prefers-reduced-motion: reduce) {
   .workout-internal [class*="exercicio-"],
   .workout-internal .log-sets li,
-  .workout-internal .log-body,
+  .workout-internal :is(.log-body, .log-rest, .log-substitutes, .log-rule12, .exercise-state > svg),
   .workout-internal .log-rest svg {
     animation: none;
   }

@@ -15,16 +15,10 @@ import { buildLink } from "../../components/ui/format.js";
 import { Icon } from "../../components/ui/Icon.jsx";
 import { Model3D } from "../../components/features/Model3D.jsx";
 import { Footer } from "../../components/ui/Footer.jsx";
-import { InlineText, ContentState } from "../../components/ui/ModuleText.jsx";
-import { CommonMistake, ExecutionSteps } from "../../components/ui/ExecutionSteps.jsx";
+import { ContentState } from "../../components/ui/ModuleText.jsx";
+import { ExerciseInstructions } from "../../components/features/ExerciseInstructions.jsx";
 
 /** @typedef {typeof import("../../content/hipertrofia.json")} Hipertrofia */
-/**
- * Um módulo do protocolo, só com o que esta tela lê: o guia de cada exercício
- * (`execucoes`, por id), com passos, erro comum e conserto.
- * @typedef {{id: string, executions?: Record<string, {steps?: {title: string, text: string}[], error?: string|null, fix?: string|null}>}} Modulo
- */
-
 const PILLAR = "hipertrofia";
 const LABELS = /** @type {Record<string, string>} */ ({
   primary: "Na ficha",
@@ -283,14 +277,6 @@ function Patterns() {
  * @param {ReturnType<typeof useContent>} props.loadState - O conteúdo do protocolo e a situação de carregamento.
  */
 function Execution({ category, movement, role, loadState }) {
-  const guide = /** @type {{sessions: {modules: Modulo[]}[]}|null} */ (loadState.content)?.sessions
-    .flatMap((session) => session.modules)
-    .find((moduleItem) => moduleItem.id === category.guide);
-  const {
-    steps: steps = [],
-    error: error = null,
-    fix: correction = null,
-  } = guide?.executions?.[movement.exerciseId] ?? {};
   return (
     <section className="ruler-block execute">
       <DotField variant="estelar" />
@@ -320,29 +306,11 @@ function Execution({ category, movement, role, loadState }) {
               </h1>
               {role && <p className="m-0 text-silver text-[16px]">{role.text}</p>}
             </header>
-            {steps.length > 0 && (
-              <ExecutionSteps
-                label="Como fazer"
-                steps={steps.map((step, i) => ({
-                  stepKey: i,
-                  title: step.title,
-                  text: <InlineText text={step.text} />,
-                }))}
-              />
-            )}
-            {error && (
-              <CommonMistake>
-                <p className="overtitle">(erro comum)</p>
-                <p>
-                  <InlineText text={error} />
-                </p>
-                {correction && (
-                  <p className="text-silver">
-                    <strong>Corrija:</strong> <InlineText text={correction} />
-                  </p>
-                )}
-              </CommonMistake>
-            )}
+            <ExerciseInstructions
+              content={loadState.content}
+              guideId={category.guide}
+              exerciseId={movement.exerciseId}
+            />
           </div>
         </div>
         <ContentState loadState={loadState} />

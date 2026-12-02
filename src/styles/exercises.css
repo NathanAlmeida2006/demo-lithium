@@ -92,11 +92,24 @@
   height: auto;
   grid-area: 1 / 1;
 }
-/* A posição final sobre a inicial, alternando como no herói do treino (`media-swap`); cada cartão com a sua defasagem (`--i`), para a lista não piscar toda junta. */
+/* As posições alternam com uma defasagem por cartão. */
 .exercise-card-end {
   opacity: 0;
   animation: media-swap 3.2s ease-in-out infinite;
   animation-delay: calc(var(--i, 0) * -0.45s);
+}
+@keyframes media-swap {
+  0%,
+  35% {
+    opacity: 0;
+  }
+  50%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
 }
 .exercise-card-open svg {
   transition: transform var(--motion-fast) var(--ease-cut-2);
@@ -300,5 +313,108 @@
   }
   .exercise-card-end {
     animation: none;
+  }
+}
+
+/* A execução da ficha fica em um diálogo de tela inteira, com a volta sempre à mão. */
+.dialog-app[data-fullscreen] {
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+}
+.dialog-app[data-fullscreen] .dialog-head {
+  padding-top: max(var(--space-3), env(safe-area-inset-top));
+  padding-inline: max(var(--space-4), env(safe-area-inset-left))
+    max(var(--space-4), env(safe-area-inset-right));
+}
+.dialog-app[data-fullscreen] .dialog-head h2 {
+  margin: 0;
+  font: 750 clamp(1.5rem, 6vw, 2rem)/1.1 var(--font-secondary);
+  overflow-wrap: anywhere;
+}
+.workout-execution {
+  display: grid;
+  gap: var(--space-5);
+  align-items: start;
+  width: min(100%, 1080px);
+  margin-inline: auto;
+  padding: var(--space-4) max(var(--space-4), env(safe-area-inset-right))
+    max(var(--space-5), env(safe-area-inset-bottom)) max(var(--space-4), env(safe-area-inset-left));
+}
+.workout-execution-media,
+.workout-execution-instructions {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.workout-execution-photo {
+  display: grid;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  background: #eee;
+}
+.workout-execution-photo[data-imagens] > div {
+  grid-area: 1 / 1;
+  animation: none;
+  opacity: 1;
+  transition: opacity var(--motion-slow) var(--ease-default);
+}
+.workout-execution-photo[data-imagens] > div[data-active="false"] {
+  opacity: 0;
+}
+.workout-execution .workout-execution-photo img {
+  height: clamp(160px, 54dvh, 520px);
+  aspect-ratio: auto;
+  object-fit: contain;
+}
+.workout-execution-photo[data-imagens] figcaption {
+  display: none;
+}
+.workout-execution-positions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+.workout-execution-positions button {
+  min-height: 44px;
+  border: var(--thread);
+  border-radius: var(--radius-control);
+  background: var(--surface-2);
+  color: var(--silver);
+}
+.workout-execution-positions button[aria-pressed="true"] {
+  border-color: var(--accent-interface);
+  background: var(--void);
+  color: var(--bone);
+}
+.workout-execution-empty {
+  padding: var(--space-5);
+  border: var(--thread);
+  border-radius: var(--radius-card);
+  background: var(--surface-2);
+}
+.workout-execution .exercise-guide {
+  min-width: 0;
+}
+.workout-execution .exercise-guide h3 {
+  margin-block-end: var(--space-3);
+  font: 700 1.375rem/1.15 var(--font-secondary);
+}
+.workout-execution-instructions > .button {
+  justify-self: start;
+}
+@media (min-width: 768px) {
+  .workout-execution {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .workout-execution-photo[data-imagens] > div {
+    transition: none !important;
   }
 }

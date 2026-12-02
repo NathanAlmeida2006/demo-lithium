@@ -147,7 +147,7 @@ export function WorkoutLogScreen({ userData, recordId, day = getLocalDate() }) {
               </ul>
             </details>
             <div className="workout-progress">
-              <p>
+              <p role="status">
                 {isDone
                   ? "Ficha concluída"
                   : doneCount

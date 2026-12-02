@@ -1,4 +1,5 @@
 import Lenis from "lenis";
+import { getDuration, isMotionReduced } from "./tokens.js";
 
 /**
  * Lenis, com os defaults do estúdio que o escreveu: `lerp 0.1`, `anchors:
@@ -63,23 +64,30 @@ export function startLenis() {
 }
 
 /**
- * Topo sem suavizar, na troca de tela. Pelo Lenis quando ele existe: um
- * `window.scrollTo` no meio de uma inércia de roda seria desfeito no quadro
- * seguinte, com o Lenis voltando ao alvo antigo.
+ * Acompanha a mudança de exercício com uma rolagem curta. Respeita movimento reduzido.
  * @param {Element} target - Elemento que a rolagem deve alcançar.
  */
 export function scrollToTarget(target) {
   // Cabe na tela: fica no meio. Mais alto que ela: o topo aparece, com folga.
-  const height = target.getBoundingClientRect().height;
+  const { height, top } = target.getBoundingClientRect();
   const barHeight = document.querySelector(".demo-bar")?.getBoundingClientRect().height ?? 0;
   const offset =
     height < window.innerHeight * 0.6 ? -(window.innerHeight - height) / 2 : -24 - barHeight;
-  // O Lenis remede a página 250 ms depois de ela crescer: medida velha, e o alvo recém-montado cairia além do fim.
+  const destination = window.scrollY + top + offset;
+  const immediate = isMotionReduced();
+  // O próximo cartão pode alterar a altura da página no mesmo quadro.
   if (instance) {
     instance.resize();
-    instance.scrollTo(/** @type {HTMLElement} */ (target), { offset, force: true });
+    instance.scrollTo(destination, {
+      force: true,
+      immediate,
+      duration: getDuration("--motion-celebration") / 1000,
+      easing: (progress) => 1 - (1 - progress) ** 3,
+    });
     wake();
-  } else target.scrollIntoView({ block: height < window.innerHeight * 0.6 ? "center" : "start" });
+  } else {
+    window.scrollTo({ top: destination, behavior: immediate ? "instant" : "smooth" });
+  }
 }
 
 /**

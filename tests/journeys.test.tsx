@@ -208,7 +208,19 @@ describe("workout A", () => {
       // O primeiro já abre sozinho.
       if (index > 0) await click(getHeading(name));
       expect(screen.getByLabelText("Carga (kg)"), name).toHaveProperty("value", load);
-      expect(getHref(/Como executar/), name).toBe(`#/kit/hipertrofia/${guide}`);
+      await click(screen.getByRole("button", { name: "Como executar" }));
+      const guideDialog = screen.getByRole("dialog", { name });
+      expect(guideDialog.hasAttribute("data-fullscreen")).toBe(true);
+      if (index === 0)
+        expect(
+          within(guideDialog).getByRole("heading", { name: "Guia do padrão · Agachar" }),
+        ).toBeTruthy();
+      expect(
+        within(guideDialog)
+          .getByRole("link", { name: "Guia completo do movimento" })
+          .getAttribute("href"),
+      ).toBe(`#/kit/hipertrofia/${guide}`);
+      await click(within(guideDialog).getByRole("button", { name: "Fechar" }));
     }
     expect(screen.getByLabelText("Carga (kg)").getAttribute("placeholder")).toBe("sem carga");
   }, 15000);
@@ -272,7 +284,14 @@ describe("workout A", () => {
     await click(options.getByRole("button", { name: "Leg press 45°" }));
     // Sem histórico no substituto, não há carga de exemplo emprestada.
     expect(screen.getByLabelText("Carga (kg)")).toHaveProperty("value", "");
-    expect(getHref(/Como executar/)).toBe("#/kit/hipertrofia/modulo-02-agachar");
+    await click(screen.getByRole("button", { name: "Como executar" }));
+    const guide = within(screen.getByRole("dialog", { name: "Leg press 45°" }));
+    expect(guide.getByRole("img", { name: /posição início/ })).toBeTruthy();
+    await click(guide.getByRole("button", { name: "Fim" }));
+    expect(guide.getByRole("img", { name: /posição fim/ })).toBeTruthy();
+    expect(guide.queryByRole("img", { name: /posição início/ })).toBeNull();
+    await click(guide.getByRole("button", { name: "Fechar" }));
+    expect(window.location.hash).toBe("#/anotar/treino");
     await logNextSet(1);
     expect(readStored()?.records[0].exercises?.[0]).toMatchObject({
       exerciseId: "leg-press-45",

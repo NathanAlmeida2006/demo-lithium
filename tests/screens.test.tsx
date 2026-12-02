@@ -2,7 +2,7 @@
 import "./setup-dom.ts";
 import { act, fireEvent, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { renderApp } from "./app-harness.tsx";
+import { click, renderApp } from "./app-harness.tsx";
 
 function renderAt(hash: string) {
   const errors = vi.spyOn(console, "error");
@@ -97,9 +97,11 @@ describe("locked areas", () => {
       await clickAndClose(screen.getByRole("button", { name }));
     expect(getLockEvents(track)).toEqual(Array(5).fill("week_2"));
     expect(screen.getByText("Cargas de exemplo: ajuste à sua força")).toBeTruthy();
-    expect(screen.getByRole("link", { name: /Como executar/ }).getAttribute("href")).toBe(
-      "#/kit/hipertrofia/modulo-02-agachar",
-    );
+    await click(screen.getByRole("button", { name: "Como executar" }));
+    const execution = within(screen.getByRole("dialog", { name: "Agachamento goblet" }));
+    expect(
+      execution.getByRole("link", { name: "Guia completo do movimento" }).getAttribute("href"),
+    ).toBe("#/kit/hipertrofia/modulo-02-agachar");
   });
 
   it("has no data entry on the EU tabs", async () => {
