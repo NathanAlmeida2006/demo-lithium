@@ -499,15 +499,16 @@ export function animateScreen(main, { delay = 0 } = {}) {
     }
 
   for (const el of query("main > .back-app")) reveal(el, { delay: delay + 60, isImmediate: true });
-  raiseTitle(main.querySelector("h1"), { delay: delay + 120 });
+  const title = main.querySelector("h1");
+  if (!title?.closest(".record-screen")) raiseTitle(title, { delay: delay + 120 });
   for (const [i, el] of [...query(".tabs-pillars")].entries()) {
     reveal(el, { delay: delay + 320 + i * 60, isImmediate: true });
   }
 
   revealInCascade(query(CARDS_SELECTORS), { delay: delay + 260 });
   revealInCascade(query(".roadmap-step"), { delay: delay + 200 });
-  // Histórico e consultas do Registro ficam legíveis desde a entrada, inclusive
-  // ao filtrar ou expandir a lista. Só o título participa da revelação da aba.
+  // O cabeçalho e os atalhos do Registro entram juntos pelo CSS. As linhas do
+  // histórico e das consultas ficam legíveis ao entrar, filtrar ou expandir.
   revealInCascade(
     [...query(ROWS_SELECTOR)].filter(
       (el) => !el.closest(".record-screen, .record-internal, .kit-screen"),
