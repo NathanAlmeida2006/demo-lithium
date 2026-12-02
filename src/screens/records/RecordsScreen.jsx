@@ -77,7 +77,7 @@ export function RecordsScreen({ userData, onOpenRecord, onEdit }) {
   return (
     <div className="today-screen record-screen">
       <section className="record-startup" aria-labelledby="registro-titulo">
-        <DotField variant="capa" />
+        <DotField variant="estelar" />
         <div className="record-envelope">
           <header className="note-heading">
             <p className="overtitle">

@@ -1750,15 +1750,17 @@ main:has(> .today-screen) {
     font-size: clamp(56px, 20vw, 120px);
   }
 }
+/* O título da Hoje, um pouco acima do cartaz padrão. */
 .today-screen--start .today-display {
-  font-size: clamp(2.75rem, 10vw, 6.5rem);
-  line-height: 1;
-  overflow-wrap: anywhere;
+  font-size: clamp(75px, 28.2vw, 251px);
 }
 .today-screen--start .today-center .overtitle {
-  font: 500 0.875rem/1.4 var(--font-tertiary);
-  letter-spacing: normal;
-  text-transform: none;
+  font-size: 13.2px;
+}
+@media (max-height: 700px) {
+  .today-screen--start .today-display {
+    font-size: clamp(59px, 20.9vw, 125px);
+  }
 }
 .today-line {
   display: block;

@@ -11,6 +11,9 @@
 .ruler-block.exercises-list {
   padding-top: var(--space-2);
 }
+.record-startup.exercises-list {
+  padding-bottom: var(--space-8);
+}
 .exercises-list .back-app {
   margin-bottom: var(--space-2);
 }

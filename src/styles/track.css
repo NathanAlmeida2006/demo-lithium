@@ -1,7 +1,6 @@
 /* Trilha e sessão na capa curta de Registro/Kit e na grade da troca de régua.
    O mapa continua em ziguezague; os nós ganham a anatomia dos cartões de Hoje,
    com folga larga entre eles (24/09/2026): o mapa se lê de relance, sem aperto. */
-.track-screen .note-cover > .note-envelope,
 .celebration > .note-envelope {
   padding-top: var(--space-6);
 }
@@ -31,7 +30,11 @@
   line-height: 1.7;
 }
 .track-screen .map-panel {
-  padding-top: var(--space-6);
+  padding-top: 0;
+  border-top: 0;
+}
+.map-panel > .note-envelope {
+  padding-block: var(--space-6) var(--space-7);
 }
 /* ---- O mapa: uma trilha de verdade (redesenho de 21/10/2026) ----------------
    Fio à esquerda com um marco por sessão: contínuo no trecho já andado, tracejado no que falta. O número é a ordem
@@ -330,8 +333,8 @@
   align-self: center;
 }
 @media (max-width: 767px) {
-  .track-screen .ruler-block {
-    padding-block: var(--space-5) var(--space-7);
+  .track-screen .map-panel {
+    padding-bottom: var(--space-7);
   }
   .track-screen .ruler-head {
     margin-bottom: var(--space-4);

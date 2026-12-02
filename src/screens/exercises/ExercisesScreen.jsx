@@ -230,8 +230,8 @@ function PatternSwitcher({ current }) {
 function Patterns() {
   return (
     <div className="today-screen exercises-screen [@media(max-width:767px)]:flex-[1_0_auto]">
-      <section className="record-startup" aria-labelledby="exercicios-titulo">
-        <DotField variant="capa" />
+      <section className="record-startup exercises-list" aria-labelledby="exercicios-titulo">
+        <DotField variant="estelar" />
         <div className="record-envelope">
           <header className="note-heading">
             <p className="overtitle">(execução)</p>
@@ -241,11 +241,11 @@ function Patterns() {
             <p className="copy-secondary">O jeito certo de executar.</p>
           </header>
         </div>
-      </section>
-      <section className="ruler-block exercises-list" aria-label="Padrões de movimento">
-        <DotField variant="estelar" />
         <div className="w-full max-w-[1080px] mx-auto px-(--breath-side)">
-          <ul className="exercise-cards list-none m-0 p-0 grid grid-cols-[repeat(2,minmax(0,1fr))] gap-4 [@media(max-width:767px)]:grid-cols-[minmax(0,1fr)] [@media(max-width:767px)]:gap-3">
+          <ul
+            aria-label="Padrões de movimento"
+            className="exercise-cards list-none m-0 p-0 grid grid-cols-[repeat(2,minmax(0,1fr))] gap-4 [@media(max-width:767px)]:grid-cols-[minmax(0,1fr)] [@media(max-width:767px)]:gap-3"
+          >
             {EXERCISE_CATEGORIES.map((pattern, i) => (
               <ExerciseCard
                 key={pattern.id}

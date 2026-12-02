@@ -45,9 +45,9 @@ export function TrackScreen({ userData, pillar }) {
   const [model] = useState(() => TRACK_MODELS[Math.floor(Math.random() * TRACK_MODELS.length)]);
   return (
     <div className="today-screen track-screen">
-      <header className="note-cover">
-        <DotField variant="capa" />
-        <div className="note-envelope">
+      <section className="ruler-block map-panel" aria-label={"Mapa de " + track.name}>
+        <DotField variant="estelar" />
+        <header className="note-envelope">
           <div className="note-heading">
             <p className="overtitle">(protocolos)</p>
             <h1 tabIndex={-1}>Trilha.</h1>
@@ -71,10 +71,7 @@ export function TrackScreen({ userData, pillar }) {
                 <Icon name="seta" />
               </a>
             ))}
-        </div>
-      </header>
-      <section className="ruler-block map-panel" aria-label={"Mapa de " + track.name}>
-        <DotField variant="estelar" />
+        </header>
         <div className="ruler-grid">
           <div className="min-w-0 lg:col-[5/-1]">
             <ol className="roadmap">

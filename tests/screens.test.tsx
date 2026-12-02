@@ -29,7 +29,7 @@ async function clickAndClose(element: HTMLElement) {
 
 describe("released screens render without errors", () => {
   it.each([
-    ["", /^Treino A$/],
+    ["", /^Projeto Lithium$/],
     ["#/trilha/hipertrofia", /Trilha/],
     ["#/trilha/dieta", /Trilha/],
     ["#/trilha/sono", /Trilha/],

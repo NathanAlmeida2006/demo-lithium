@@ -8,7 +8,7 @@ import { filterByType } from "./indicators.js";
 /**
  * @param {import("./records.js").UserData} userData - Documento do leitor.
  * @param {Date} [now=new Date()] - Hora de referência.
- * @returns {{target: string[], label: string, pillar: string, title: string, isDraft?: boolean}} Botão principal da Hoje.
+ * @returns {{target: string[], label: string, pillar: string, isDraft?: boolean}} Botão principal da Hoje.
  */
 export function getTodayAction(userData, now = new Date()) {
   const today = getLocalDate(now);
@@ -23,13 +23,11 @@ export function getTodayAction(userData, now = new Date()) {
     return {
       pillar: "hipertrofia",
       label: "Começar o Treino A",
-      title: "Treino A",
       target: ["anotar", "treino"],
     };
   const isDraft = "state" in workout && workout.state === "draft";
   return {
     pillar: "hipertrofia",
-    title: "Treino " + workout.workout,
     isDraft,
     label: isDraft ? "Retomar treino" : "Ver o treino de hoje",
     target: ["anotar", "treino", workout.id],

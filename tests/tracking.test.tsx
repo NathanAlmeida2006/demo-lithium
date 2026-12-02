@@ -37,23 +37,23 @@ async function reloadApp() {
 describe("ViewContent", () => {
   it("is sent once per tab session, through StrictMode and a reload", async () => {
     const { track, unmount } = renderApp("");
-    await findTitle(/^Treino A$/);
+    await findTitle(/^Projeto Lithium$/);
     expect(track.mock.calls).toEqual([["ViewContent", { content_name: "demo_app" }]]);
     unmount();
     await reloadApp();
-    await findTitle(/^Treino A$/);
+    await findTitle(/^Projeto Lithium$/);
     expect(eventNames(track)).toEqual(["ViewContent"]);
   });
 
   it("is not marked as sent in production while Zaraz is missing", async () => {
     vi.stubEnv("DEV", false);
     const first = await reloadApp();
-    await findTitle(/^Treino A$/);
+    await findTitle(/^Projeto Lithium$/);
     first.unmount();
     const track = vi.fn();
     window.zaraz = { track };
     await reloadApp();
-    await findTitle(/^Treino A$/);
+    await findTitle(/^Projeto Lithium$/);
     expect(eventNames(track)).toEqual(["ViewContent"]);
   });
 });

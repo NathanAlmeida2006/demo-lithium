@@ -23,7 +23,7 @@ import { openPaywall } from "../../demo/paywall-store.ts";
  * mesmo `action.pillar` para acentuar o shell inteiro, não só o botão.
  * @param {object} props
  * @param {import("../../domain/records.js").UserData} props.userData - Documento do leitor.
- * @param {{target: string[], label: string, pillar: string, title: string, isDraft?: boolean}} props.action - Ação principal da Home, calculada pelo `App`.
+ * @param {{target: string[], label: string, pillar: string, isDraft?: boolean}} props.action - Ação principal da Home, calculada pelo `App`.
  * @param {string} props.theme - Pilar que dá o tema e o modelo 3D da Home.
  * @returns {import("react").JSX.Element} A Home: o cartaz com a ação principal e os três gestos do dia.
  */
@@ -40,7 +40,7 @@ export function TodayScreen({ userData, action, theme }) {
     >
       <PosterPanel
         kicker={todayLabel}
-        titleLines={[action.title]}
+        titleLines={["Projeto", "Lithium"]}
         action={
           <a className="button primary" href={buildLink(...action.target)}>
             {action.label}

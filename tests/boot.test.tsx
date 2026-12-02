@@ -12,7 +12,7 @@ it("saves the UTMs before the first render, so the paywall links carry them", as
   document.body.append(root);
 
   await act(async () => void (await import("../src/main.tsx")));
-  await findTitle(/^Treino A$/);
+  await findTitle(/^Projeto Lithium$/);
   await click(screen.getByRole("button", { name: "DESBLOQUEAR" }));
   const dialog = within(screen.getByRole("dialog"));
   const getUrl = (name: RegExp) =>

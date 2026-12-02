@@ -47,7 +47,7 @@ it("shows the demo to a visitor who has cookies, without reading them or leaving
   const startUrl = window.location.href;
 
   await act(async () => void (await import("../src/main.tsx")));
-  await findTitle(/^Treino A$/);
+  await findTitle(/^Projeto Lithium$/);
 
   expect(screen.getByText("MODO DEMO")).toBeTruthy();
   expect(window.location.href).toBe(startUrl);

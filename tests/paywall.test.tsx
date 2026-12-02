@@ -188,7 +188,7 @@ describe("paywall content and events", () => {
   // O Paywall deixa o Esc com a ação padrão do `<dialog>`, que o jsdom não executa: aqui só o `close` que ela gera.
   it("closes on a native close", async () => {
     renderApp("");
-    await findTitle(/^Treino A$/);
+    await findTitle(/^Projeto Lithium$/);
     await click(screen.getByRole("button", { name: "DESBLOQUEAR" }));
     const dialog = screen.getByRole<HTMLDialogElement>("dialog", {
       name: PAYWALL_TITLES.topbar_unlock,
@@ -199,7 +199,7 @@ describe("paywall content and events", () => {
 
   it("shows the offer, two footer links and no e-mail field", async () => {
     const { track } = renderApp("");
-    await findTitle(/^Treino A$/);
+    await findTitle(/^Projeto Lithium$/);
     track.mockClear();
     await click(screen.getByRole("button", { name: "DESBLOQUEAR" }));
     // A barra não é uma trava: só o AddToCart.

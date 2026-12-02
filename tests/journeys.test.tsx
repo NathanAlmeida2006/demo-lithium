@@ -26,7 +26,7 @@ const getHref = (name: RegExp | string) => screen.getByRole("link", { name }).ge
 describe("shell", () => {
   it("opens on Today with the five tabs and no gate before the app", async () => {
     const { container } = renderApp("");
-    await findTitle(/^Treino A$/);
+    await findTitle(/^Projeto Lithium$/);
     const tabs = within(screen.getByRole("navigation", { name: "Navegação principal" }));
     expect(tabs.getAllByRole("link").map((link) => link.textContent)).toEqual([
       "Hoje",
@@ -134,7 +134,7 @@ describe("trails", () => {
     "%s: 00 and 01 complete without prerequisite, then session 02 is offered",
     async (pillar, trackName, feature) => {
       const { track } = renderApp("");
-      await findTitle(/^Treino A$/);
+      await findTitle(/^Projeto Lithium$/);
 
       // A 01 antes da 00: não há pré-requisito.
       await completeSessionAt(pillar, "s01-primeira-vitoria");
@@ -168,7 +168,7 @@ describe("trails", () => {
     "%s: a locked session URL offers the paywall and renders no content",
     async (pillar, _trackName, feature, lockedIds) => {
       const { track } = renderApp("");
-      await findTitle(/^Treino A$/);
+      await findTitle(/^Projeto Lithium$/);
       for (const id of lockedIds) {
         await goTo(`#/trilha/${pillar}/${id}`);
         expect(screen.getByText("Essa sessão faz parte do app completo.")).toBeTruthy();
@@ -215,7 +215,7 @@ describe("workout A", () => {
 
   it("moves Today from start to continue to review, and stays on A afterwards", async () => {
     renderApp("");
-    await findTitle(/^Treino A$/);
+    await findTitle(/^Projeto Lithium$/);
     await goTo("#/anotar/treino");
     await logNextSet(1);
     const draftId = readStored()?.records[0].id;
@@ -250,7 +250,7 @@ describe("workout A", () => {
     const today = getLocalDate();
     seedRecords([buildWorkout("done-today", today, "finished", [{ load: 12, reps: 12 }])]);
     renderApp("");
-    await findTitle(/^Treino A$/);
+    await findTitle(/^Projeto Lithium$/);
     expect(getHref("Ver o treino de hoje")).toBe("#/anotar/treino/done-today");
 
     // Segundo treino do dia, pelo cartão da Hoje, deixado em rascunho.
