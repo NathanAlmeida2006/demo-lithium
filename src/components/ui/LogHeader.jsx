@@ -27,7 +27,7 @@ export function LogHeader({
   const when = <time dateTime={date}>{formatDate(date)}</time>;
   return (
     <header className="log-head note-cover">
-      <DotField variant="capa" />
+      {!isWorkout && <DotField variant="capa" />}
       <div className="note-envelope">
         <div className="note-navigation">
           <a className="back-app" href={isWorkout ? "#/hoje" : "#/registros"}>

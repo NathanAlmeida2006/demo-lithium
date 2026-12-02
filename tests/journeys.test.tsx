@@ -211,10 +211,9 @@ describe("workout A", () => {
       await click(screen.getByRole("button", { name: "Como executar" }));
       const guideDialog = screen.getByRole("dialog", { name });
       expect(guideDialog.hasAttribute("data-fullscreen")).toBe(true);
-      if (index === 0)
-        expect(
-          within(guideDialog).getByRole("heading", { name: "Guia do padrão · Agachar" }),
-        ).toBeTruthy();
+      const cue = within(guideDialog).getByRole("paragraph").textContent ?? "";
+      expect(cue).toMatch(/^[^.!?]+\.$/);
+      expect(cue.length).toBeLessThan(105);
       expect(
         within(guideDialog)
           .getByRole("link", { name: "Guia completo do movimento" })

@@ -114,9 +114,19 @@ export function ExerciseEntry({
                 </button>
               )}
               <div className="log-support">
+                <button
+                  type="button"
+                  className="button secondary"
+                  data-seta="nenhuma"
+                  aria-haspopup="dialog"
+                  onClick={() => setIsExecutionOpen(true)}
+                >
+                  Como executar
+                </button>
                 {exercise.substitutes.length > 0 && (
                   <button
-                    className="button-copy"
+                    type="button"
+                    className="button secondary"
                     data-seta="nenhuma"
                     onClick={toggleSubstitution}
                     aria-expanded={isSubstituting}
@@ -124,16 +134,6 @@ export function ExerciseEntry({
                     Aparelho ocupado?
                   </button>
                 )}
-                <button
-                  type="button"
-                  className="button secondary log-execution-trigger"
-                  data-seta="nenhuma"
-                  aria-haspopup="dialog"
-                  onClick={() => setIsExecutionOpen(true)}
-                >
-                  <Icon name="alvo" size={16} />
-                  Como executar
-                </button>
               </div>
               {isExecutionOpen && (
                 <WorkoutExecution

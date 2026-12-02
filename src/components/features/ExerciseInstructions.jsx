@@ -1,15 +1,15 @@
 import { CommonMistake, ExecutionSteps } from "../ui/ExecutionSteps.jsx";
-import { InlineText, ModuleText } from "../ui/ModuleText.jsx";
+import { InlineText } from "../ui/ModuleText.jsx";
 
 /**
- * @typedef {{id: string, title?: string, text?: string, executions?: Record<string, {steps?: {title: string, text: string}[], error?: string|null, fix?: string|null}>}} ExerciseGuide
+ * @typedef {{id: string, executions?: Record<string, {steps?: {title: string, text: string}[], error?: string|null, fix?: string|null}>}} ExerciseGuide
  */
 
 /**
- * As orientações do exercício vêm do mesmo guia para a ficha e para a aba Exercícios.
- * @param {{content: object|null, guideId: string, exerciseId: string, showPatternGuide?: boolean}} props
+ * Os passos detalhados da aba Exercícios vêm do guia do padrão.
+ * @param {{content: object|null, guideId: string, exerciseId: string}} props
  */
-export function ExerciseInstructions({ content, guideId, exerciseId, showPatternGuide = false }) {
+export function ExerciseInstructions({ content, guideId, exerciseId }) {
   const guide = /** @type {{sessions: {modules: ExerciseGuide[]}[]}|null} */ (content)?.sessions
     .flatMap((session) => session.modules)
     .find((moduleItem) => moduleItem.id === guideId);
@@ -27,19 +27,6 @@ export function ExerciseInstructions({ content, guideId, exerciseId, showPattern
           }))}
         />
       )}
-      {showPatternGuide &&
-        content &&
-        steps.length === 0 &&
-        (guide?.text ? (
-          <section className="exercise-guide">
-            <h3>Guia do padrão{guide.title ? " · " + guide.title : ""}</h3>
-            <ModuleText text={guide.text} />
-          </section>
-        ) : (
-          <p className="copy-secondary">
-            Confira o guia completo para ver as orientações do padrão.
-          </p>
-        ))}
       {error && (
         <CommonMistake>
           <p className="overtitle">(erro comum)</p>

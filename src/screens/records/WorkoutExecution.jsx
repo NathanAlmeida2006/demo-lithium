@@ -1,12 +1,10 @@
 import { useState } from "react";
 import { getExerciseImages } from "../../content/exercises.js";
+import { getWorkoutCue } from "../../content/workout-cues.js";
 import { PROTOCOL } from "../../domain/workout.js";
 import { PhotoFrame } from "../../components/features/ExercisePhoto.jsx";
-import { ExerciseInstructions } from "../../components/features/ExerciseInstructions.jsx";
 import { Dialog } from "../../components/ui/Dialog.jsx";
 import { Icon } from "../../components/ui/Icon.jsx";
-import { useContent } from "../../components/ui/useContent.js";
-import { ContentState } from "../../components/ui/ModuleText.jsx";
 
 const POSITIONS = ["Início", "Fim"];
 
@@ -14,11 +12,11 @@ const POSITIONS = ["Início", "Fim"];
 export function WorkoutExecution({ movement, guide, onClose }) {
   const [position, setPosition] = useState(0);
   const images = getExerciseImages(movement.exerciseId);
-  const loadState = useContent(PROTOCOL);
 
   return (
     <Dialog title={movement.name} onClose={onClose} isFullscreen>
       <div className="workout-execution">
+        <p className="workout-execution-cue">{getWorkoutCue(movement.exerciseId)}</p>
         <div className="workout-execution-media">
           {images.length > 0 ? (
             <PhotoFrame
@@ -51,18 +49,12 @@ export function WorkoutExecution({ movement, guide, onClose }) {
             </div>
           )}
         </div>
-        <div className="workout-execution-instructions">
-          <ExerciseInstructions
-            content={loadState.content}
-            guideId={guide}
-            exerciseId={movement.exerciseId}
-            showPatternGuide
-          />
-          <ContentState loadState={loadState} />
-          <a className="button secondary" href={"#/kit/" + PROTOCOL + "/" + guide}>
-            Guia completo do movimento <Icon name="seta" size={16} />
-          </a>
-        </div>
+        <a
+          className="button secondary workout-execution-guide"
+          href={"#/kit/" + PROTOCOL + "/" + guide}
+        >
+          Guia completo do movimento <Icon name="seta" size={16} />
+        </a>
       </div>
     </Dialog>
   );

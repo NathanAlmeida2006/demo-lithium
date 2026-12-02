@@ -189,10 +189,6 @@
 .exercise-photo-wide {
   margin: 0;
 }
-/* O leg press 45 é uma imagem em pé (3:4) num quadro quadrado: com `contain` sobravam faixas nas laterais. Com `cover` ela preenche o quadro (um zoom que corta só o chão e o teto vazios). */
-.exercise-photo[data-exercicio="leg-press-45"] img {
-  object-fit: cover;
-}
 .exercise-photo figcaption {
   display: none;
   position: absolute;
@@ -346,8 +342,7 @@
   padding: var(--space-4) max(var(--space-4), env(safe-area-inset-right))
     max(var(--space-5), env(safe-area-inset-bottom)) max(var(--space-4), env(safe-area-inset-left));
 }
-.workout-execution-media,
-.workout-execution-instructions {
+.workout-execution-media {
   display: grid;
   gap: var(--space-3);
   min-width: 0;
@@ -368,7 +363,8 @@
   opacity: 0;
 }
 .workout-execution .workout-execution-photo img {
-  height: clamp(160px, 54dvh, 520px);
+  height: clamp(160px, 50dvh, 520px);
+  padding: var(--space-2);
   aspect-ratio: auto;
   object-fit: contain;
 }
@@ -398,19 +394,23 @@
   border-radius: var(--radius-card);
   background: var(--surface-2);
 }
-.workout-execution .exercise-guide {
-  min-width: 0;
+.workout-execution-cue {
+  padding-inline-start: var(--space-3);
+  border-inline-start: 2px solid var(--accent-interface);
+  font-size: 1rem;
+  line-height: 1.45;
 }
-.workout-execution .exercise-guide h3 {
-  margin-block-end: var(--space-3);
-  font: 700 1.375rem/1.15 var(--font-secondary);
-}
-.workout-execution-instructions > .button {
+.workout-execution-guide {
   justify-self: start;
 }
 @media (min-width: 768px) {
   .workout-execution {
     grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+  .workout-execution-media {
+    grid-column: 1;
+    grid-row: 1 / span 2;
   }
 }
 @media (prefers-reduced-motion: reduce) {

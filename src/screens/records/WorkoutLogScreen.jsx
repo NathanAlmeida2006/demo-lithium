@@ -83,6 +83,7 @@ export function WorkoutLogScreen({ userData, recordId, day = getLocalDate() }) {
   return (
     <>
       <section className="log record-internal workout-internal">
+        <DotField variant="estelar" />
         {/* Depois da 1ª série a ficha e a fase ficam fixas: a escolha e a explicação recolhem, e a fase sobe para o sobretítulo. */}
         <LogHeader
           type={"ficha de treino" + (isFixed ? " · fase " + phase : "")}
@@ -115,7 +116,6 @@ export function WorkoutLogScreen({ userData, recordId, day = getLocalDate() }) {
           )}
         </LogHeader>
 
-        <DotField variant="estelar" />
         <div className="note-envelope workout-content">
           <div className="workout-prep">
             <details className="workout-guidance">
