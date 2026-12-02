@@ -34,6 +34,7 @@ const CORNERS = [
  * @param {[string|number, string][]} [props.rawFigures] - Pares `[número, legenda]` mostrados no terço de baixo.
  * @param {string} [props.id="painel-titulo"] - Id do título, para o `aria-labelledby`; só muda se o painel se repetir.
  * @param {"h1"|"h2"} [props.titleAs="h1"] - Elemento do título: `h1` só num painel por página.
+ * @param {boolean} [props.isTabEntry=false] - Usa a entrada simples das abas na capa.
  * @param {string} [props.model] - Caminho de um `.glb` flutuando atrás do título.
  * @returns {import("react").JSX.Element} O painel de cartaz.
  */
@@ -46,20 +47,26 @@ export function PosterPanel({
   id = "painel-titulo",
   titleAs: Title = "h1",
   model,
+  isTabEntry = false,
 }) {
   const root = useRef(/** @type {HTMLElement|null} */ (null));
   const title = titleLines.join(" ");
 
   useEffect(() => {
+    if (isTabEntry) return;
     drawStroke(root.current?.querySelectorAll(".today-frame path"), {
       isImmediate: true,
       delay: 120,
     });
     typeLetters(root.current?.querySelectorAll(".today-letter"), { delay: 320 });
-  }, [title]);
+  }, [title, isTabEntry]);
 
   return (
-    <section className="today-panel grain" aria-labelledby={id} ref={root}>
+    <section
+      className={isTabEntry ? "today-panel grain tab-entry" : "today-panel grain"}
+      aria-labelledby={id}
+      ref={root}
+    >
       <CoverBackground />
       {model && (
         <Model3D file={model} label="" hasBackground={false} className="today-panel-model" />

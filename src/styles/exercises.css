@@ -56,7 +56,7 @@
     transform: none;
   }
 }
-.exercise-cards li {
+:where(.exercises-list:not(.tab-entry)) .exercise-cards li {
   animation: card-enter 420ms var(--ease-default) backwards;
   animation-delay: calc(var(--i) * 70ms);
 }

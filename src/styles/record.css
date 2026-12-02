@@ -13,18 +13,6 @@
   margin-inline: auto;
   padding: var(--space-7) var(--breath-side);
 }
-@media (prefers-reduced-motion: no-preference) {
-  .record-screen .record-envelope {
-    animation: record-entry var(--motion-slow) var(--ease-default);
-  }
-
-  @keyframes record-entry {
-    from {
-      opacity: 0.45;
-      transform: translateY(8px);
-    }
-  }
-}
 .record-action {
   border-radius: var(--radius-card);
   display: flex;

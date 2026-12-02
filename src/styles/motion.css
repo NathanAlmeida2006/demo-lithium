@@ -191,6 +191,20 @@
   border-color: var(--line-strong);
 }
 
+/* Cabeçalhos e ações das abas entram juntos, sem atraso. */
+@media (prefers-reduced-motion: no-preference) {
+  .tab-entry {
+    animation: tab-entry var(--motion-slow) var(--ease-default);
+  }
+
+  @keyframes tab-entry {
+    from {
+      opacity: 0.45;
+      transform: translateY(8px);
+    }
+  }
+}
+
 /* ---- TEMPLATE 18 · Painel de consulta ----------------------------------
    Painel e movimento de layout: contínuo, na duracao de painel. */
 .dialog-app[open] {

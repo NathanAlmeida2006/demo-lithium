@@ -230,7 +230,10 @@ function PatternSwitcher({ current }) {
 function Patterns() {
   return (
     <div className="today-screen exercises-screen [@media(max-width:767px)]:flex-[1_0_auto]">
-      <section className="record-startup exercises-list" aria-labelledby="exercicios-titulo">
+      <section
+        className="record-startup exercises-list tab-entry"
+        aria-labelledby="exercicios-titulo"
+      >
         <DotField variant="estelar" />
         <div className="record-envelope">
           <header className="note-heading">

@@ -78,7 +78,7 @@ export function RecordsScreen({ userData, onOpenRecord, onEdit }) {
     <div className="today-screen record-screen">
       <section className="record-startup" aria-labelledby="registro-titulo">
         <DotField variant="estelar" />
-        <div className="record-envelope">
+        <div className="record-envelope tab-entry">
           <header className="note-heading">
             <p className="overtitle">
               {getNoon(today).toLocaleDateString("pt-BR", {

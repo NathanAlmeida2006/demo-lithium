@@ -47,7 +47,7 @@ export function TrackScreen({ userData, pillar }) {
     <div className="today-screen track-screen">
       <section className="ruler-block map-panel" aria-label={"Mapa de " + track.name}>
         <DotField variant="estelar" />
-        <header className="note-envelope">
+        <header className="note-envelope tab-entry">
           <div className="note-heading">
             <p className="overtitle">(protocolos)</p>
             <h1 tabIndex={-1}>Trilha.</h1>

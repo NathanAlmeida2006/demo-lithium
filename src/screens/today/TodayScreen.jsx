@@ -39,6 +39,7 @@ export function TodayScreen({ userData, action, theme }) {
       data-treino-em-andamento={action.isDraft || undefined}
     >
       <PosterPanel
+        isTabEntry
         kicker={todayLabel}
         titleLines={["Projeto", "Lithium"]}
         action={

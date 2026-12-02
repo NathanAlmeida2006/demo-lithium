@@ -68,6 +68,7 @@ function WeekTab() {
         id="eu-titulo"
         kicker="semana"
         titleLines={["Semana"]}
+        isTabEntry
         model={TAB_MODELS.semana}
       />
       <Block label="a semana">
