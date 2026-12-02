@@ -471,17 +471,16 @@ main:has(> .record-internal) {
 }
 /* A foto: a do padrão de movimento do exercício. Esmaecida enquanto espera, em cor quando é a vez, em cinza quando feito. */
 .exercise-media {
-  border-radius: var(--radius-detail);
-  position: relative;
   display: block;
   overflow: hidden;
+  border-radius: var(--radius-detail);
   background: #eee;
 }
 .exercise-media img {
-  position: absolute;
-  inset: 0;
+  display: block;
   width: 100%;
   height: 100%;
+  border-radius: calc(var(--radius-detail) - var(--hairline));
   object-fit: contain;
   padding: 4px;
 }
@@ -489,15 +488,15 @@ main:has(> .record-internal) {
   width: 72px;
   height: 72px;
   border: var(--thread);
-}
-.log-exercise[data-estado="espera"] .exercise-media img {
-  filter: saturate(0.55) brightness(0.75);
   transition: filter var(--motion-slow);
 }
-.log-exercise[data-estado="feito"] .exercise-media img {
+.log-exercise[data-estado="espera"] .exercise-media {
+  filter: saturate(0.55) brightness(0.75);
+}
+.log-exercise[data-estado="feito"] .exercise-media {
   filter: grayscale(1) brightness(0.5);
 }
-.workout-internal .log-heading:hover .exercise-media img {
+.workout-internal .log-heading:hover .exercise-media {
   filter: none;
 }
 .exercise-grid {
@@ -668,19 +667,21 @@ main:has(> .record-internal) {
 }
 /* O descanso: um anel que esvazia no ritmo do relógio, acima dos controles, onde o olho está depois de marcar a série. */
 .workout-internal .log-rest {
-  grid-template-columns: 56px 1fr;
-  grid-template-rows: auto auto;
+  grid-template-columns: 40px minmax(0, 1fr);
   align-items: center;
-  column-gap: var(--space-4);
-  row-gap: 2px;
+  gap: var(--space-1) var(--space-3);
   padding: var(--space-3);
   border-left-width: 3px;
 }
 .workout-internal .log-rest .rest-ring {
-  grid-row: 1 / 3;
-  width: 56px;
-  height: 56px;
+  width: 40px;
+  height: 40px;
   transform: rotate(-90deg);
+}
+.rest-guidance {
+  grid-column: 1 / -1;
+  font-size: clamp(0.75rem, 3.125vw, 0.875rem);
+  white-space: nowrap;
 }
 .rest-ring circle {
   fill: none;

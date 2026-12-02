@@ -4,8 +4,11 @@ import { padTwoDigits } from "../../components/ui/format.js";
 /** @param {number} seconds */
 const formatClock = (seconds) => Math.floor(seconds / 60) + ":" + padTwoDigits(seconds % 60);
 /** @param {{min: number, max: number, unit: string}} range - Faixa de descanso prescrita. */
-const restWindow = (range) =>
-  (range.min === range.max ? range.min : range.min + " a " + range.max) + " " + range.unit;
+function restWindow({ min, max, unit }) {
+  const duration = min === max ? String(min) : min + " a " + max;
+  const label = unit === "minutes" ? "minuto" : "segundo";
+  return duration + " " + label + (max === 1 ? "" : "s");
+}
 
 /** Circunferência do anel do descanso, em unidades do SVG (raio 22). */
 const RING_CIRCUMFERENCE = 2 * Math.PI * 22;
@@ -40,7 +43,9 @@ export function RestTimer({ since, rest }) {
         />
       </svg>
       <strong>{remaining ? "Descanso · " + formatClock(remaining) : "Descanso cumprido"}</strong>
-      <span className="copy-secondary">A ficha pede {restWindow(rest)} entre as séries.</span>
+      <span className="copy-secondary rest-guidance">
+        A ficha pede {restWindow(rest)} entre as séries.
+      </span>
     </p>
   );
 }
