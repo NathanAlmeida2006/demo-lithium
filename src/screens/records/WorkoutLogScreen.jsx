@@ -190,7 +190,7 @@ function Choice({ plan, letter, phase, onChoose }) {
   return (
     <div className="log-choice">
       <p className="workout-choice-label">Ficha de treino</p>
-      <div className="tabs-data" role="group" aria-label="Qual treino">
+      <div className="tabs-data workout-choice-sheets" role="group" aria-label="Qual treino">
         <button aria-pressed={letter === "A"} onClick={() => onChoose({ workout: "A" })}>
           Treino A
         </button>

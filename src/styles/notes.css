@@ -260,16 +260,29 @@ main:has(> .record-internal) {
 }
 .workout-internal .log-choice .tabs-data {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-2);
 }
-.workout-internal .log-choice .tabs-data:last-child {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+.workout-internal .log-choice .workout-choice-sheets {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
-.workout-internal .tabs-data button {
-  padding-inline: var(--space-2);
-  font: 600 16px/1.3 var(--font-secondary);
+.workout-internal .log-choice .tabs-data button {
+  display: grid;
+  grid-auto-flow: column;
+  place-content: center;
+  place-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+  min-height: var(--target);
+  padding: var(--space-1);
+  font: 600 16px/1.2 var(--font-secondary);
   background: var(--surface-1);
+}
+@media (max-width: 479px) {
+  .workout-internal .log-choice .tabs-data .choice-locked {
+    grid-auto-flow: row;
+    gap: 2px;
+  }
 }
 .workout-internal .tabs-data button[aria-pressed="true"] {
   background: var(--accent-interface);
@@ -415,6 +428,10 @@ main:has(> .record-internal) {
 }
 /* O cartão recolhido mostra o resumo. Aberto, traz o registro e o atalho de execução. */
 .workout-internal .log-list {
+  --workout-thumbnail: clamp(52px, 16vw, 72px);
+  --workout-heading-gap: var(--space-2);
+  --workout-state-width: 36px;
+  --workout-name-lines: 2;
   gap: var(--space-3);
 }
 .workout-internal .log-exercise {
@@ -434,9 +451,9 @@ main:has(> .record-internal) {
 }
 .workout-internal .log-heading {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: var(--workout-thumbnail) minmax(0, 1fr) var(--workout-state-width);
   align-items: center;
-  gap: var(--space-4);
+  gap: var(--workout-heading-gap);
   min-height: 96px;
   padding: var(--space-3);
 }
@@ -455,13 +472,14 @@ main:has(> .record-internal) {
   color: var(--accent-interface);
 }
 .workout-internal .log-heading strong {
-  font: 700 22px/1.1 var(--font-secondary);
+  min-height: calc(var(--workout-name-lines) * 1lh);
+  font: 700 clamp(19px, 5vw, 22px) / 1.1 var(--font-secondary);
   letter-spacing: 0.01em;
-  text-wrap: balance;
+  text-wrap: pretty;
 }
 .workout-internal .log-heading .copy-secondary {
   margin: 0;
-  font-size: 14px;
+  font-size: clamp(12px, 3.333vw, 14px);
 }
 /* Só o símbolo à mostra no celular; o texto continua para quem lê com leitor de tela e aparece em tela larga. */
 .workout-internal .log-heading .exercise-state {
@@ -508,8 +526,8 @@ main:has(> .record-internal) {
   padding: 4px;
 }
 .workout-internal .log-heading .exercise-media {
-  width: 72px;
-  height: 72px;
+  width: var(--workout-thumbnail);
+  height: var(--workout-thumbnail);
   border: var(--thread);
   transition: filter var(--motion-slow);
 }
@@ -553,7 +571,8 @@ main:has(> .record-internal) {
 .log-exercise-bars {
   display: flex;
   gap: 6px;
-  padding: 0 var(--space-3) var(--space-4) calc(var(--space-3) + 72px + var(--space-4));
+  padding: 0 var(--space-3) var(--space-4)
+    calc(var(--space-3) + var(--workout-thumbnail) + var(--workout-heading-gap));
 }
 .log-exercise-bars span {
   flex: 1;
@@ -570,7 +589,7 @@ main:has(> .record-internal) {
 }
 .workout-internal .log-sets {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 6rem), 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-2);
   margin-block-start: var(--space-4);
   padding: 0;
@@ -709,9 +728,6 @@ main:has(> .record-internal) {
   text-transform: none;
   overflow-wrap: anywhere;
 }
-.workout-internal .log-support .button:only-child {
-  grid-column: 1 / -1;
-}
 .workout-internal .log-support .button[aria-expanded="true"] {
   border-color: var(--accent-interface);
   background: var(--surface-2);
@@ -787,7 +803,16 @@ main:has(> .record-internal) {
     transform: rotate(-90deg) scale(1.12);
   }
 }
+@media (max-width: 639px) {
+  .workout-internal .log-sets li {
+    padding-inline: var(--space-2);
+  }
+}
 @media (min-width: 640px) {
+  .workout-internal .log-list {
+    --workout-heading-gap: var(--space-4);
+    --workout-state-width: 60px;
+  }
   .workout-internal .log-heading .exercise-state {
     font-size: 12px;
     letter-spacing: 0.08em;
@@ -828,6 +853,9 @@ main:has(> .record-internal) {
   .note-grid {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
     gap: var(--space-7);
+  }
+  .workout-internal .log-list {
+    --workout-name-lines: 1;
   }
   .workout-prep {
     grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
@@ -919,6 +947,9 @@ main:has(> .record-internal) {
   }
 }
 @media (max-width: 359px) {
+  .workout-internal .log-list {
+    --workout-name-lines: 3;
+  }
   .workout-internal .log-settings {
     grid-template-columns: minmax(0, 1fr);
   }
