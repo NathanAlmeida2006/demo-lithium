@@ -285,91 +285,106 @@ main:has(> .record-internal) {
   align-items: start;
   margin-bottom: var(--space-6);
 }
-/* Como treinar nesta fase: um cartão que abre, e a regra em frases curtas, uma por linha. */
 .workout-guidance {
-  border-radius: var(--radius-card);
   border: var(--thread);
+  border-radius: var(--radius-card);
   background: var(--surface-1);
   transition: border-color var(--motion-base);
 }
-.workout-guidance[open] {
+.workout-guidance[open],
+.workout-guidance:focus-within {
   border-color: var(--line-strong);
 }
 .workout-guidance summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-4);
-  min-height: 64px;
+  gap: var(--space-3);
+  min-height: 72px;
   padding: var(--space-3) var(--space-4);
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--accent-interface) 6%, var(--surface-1));
   color: var(--bone);
+  cursor: pointer;
   list-style: none;
 }
 .workout-guidance summary::-webkit-details-marker {
   display: none;
 }
-.workout-guidance summary > svg {
-  flex: none;
-  color: var(--silver);
-  transition: transform var(--motion-base) var(--ease-expo);
-}
-.workout-guidance[open] summary > svg {
-  transform: rotate(180deg);
-  color: var(--accent-interface);
+.workout-guidance[open] summary {
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
 }
 .workout-guidance-heading {
   display: grid;
-  gap: 2px;
-  font: 700 20px/1.1 var(--font-secondary);
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
+  gap: 4px;
+  font: 700 22px/1.1 var(--font-secondary);
 }
 .workout-guidance-heading small {
-  color: var(--accent-interface);
-  font: 700 13px/1.4 var(--font-secondary);
-  letter-spacing: 0.14em;
+  color: var(--silver);
+  font: 600 13px/1.4 var(--font-tertiary);
 }
-.workout-guidance ul {
-  list-style: none;
-  margin: 0;
-  padding: var(--space-2) var(--space-4) var(--space-4);
+.workout-guidance-toggle {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-control);
+  background: var(--surface-2);
+  color: var(--bone);
+  transition: border-color var(--motion-base);
+}
+.workout-guidance summary:is(:hover, :focus-visible) .workout-guidance-toggle,
+.workout-guidance[open] .workout-guidance-toggle {
+  border-color: var(--accent-interface);
+}
+.workout-guidance-toggle svg {
+  transition: transform var(--motion-base) var(--ease-default);
+}
+.workout-guidance[open] .workout-guidance-toggle svg {
+  transform: rotate(180deg);
+}
+.workout-guidance-body {
   display: grid;
   gap: var(--space-3);
+  padding: var(--space-4);
   border-top: var(--thread);
+  font-size: var(--min-body);
+  line-height: 1.55;
   animation: workout-enter var(--motion-slow) var(--ease-default);
 }
-.workout-guidance li {
-  position: relative;
-  padding-left: var(--space-5);
+.workout-guidance-weeks {
+  justify-self: start;
+  padding: 3px var(--space-2);
+  border: var(--thread);
+  border-radius: 999px;
   color: var(--silver);
-  max-width: 65ch;
+  font-size: 12px;
+  font-weight: 600;
 }
-.workout-guidance li::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0.6em;
-  width: 8px;
-  height: 8px;
-  background: var(--line-strong);
-}
-.workout-guidance li[data-objetivo="true"] {
-  margin-top: var(--space-2);
-  padding: var(--space-3) var(--space-4);
-  border-left: 3px solid var(--accent-interface);
-  background: var(--void);
+.workout-guidance-goal {
+  padding: var(--space-3);
+  border-inline-start: 2px solid var(--accent-interface);
+  border-radius: var(--radius-control);
+  background: var(--surface-2);
   color: var(--bone);
 }
-.workout-guidance li[data-objetivo="true"]::before {
-  content: none;
-}
-.workout-guidance li strong {
+.workout-guidance-goal strong {
   display: block;
   margin-bottom: 2px;
+}
+.workout-guidance ul {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding-inline-start: var(--space-4);
+  list-style: disc;
+  color: var(--silver);
+}
+.workout-guidance li::marker {
   color: var(--accent-interface);
-  font: 700 13px/1.4 var(--font-secondary);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
 }
 .workout-progress {
   padding-top: var(--space-3);

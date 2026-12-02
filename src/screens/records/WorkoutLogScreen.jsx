@@ -8,7 +8,6 @@ import { LogHeader } from "../../components/ui/LogHeader.jsx";
 import { DotField } from "../../components/ui/DotField.jsx";
 import { useWorkoutSheet } from "./useWorkoutSheet.js";
 import { RemoveRecord } from "./Closing.jsx";
-import { Footer } from "../../components/ui/Footer.jsx";
 import { LockedButton } from "../../demo/LockedButton.tsx";
 
 /** @typedef {import("../../domain/records.js").UserData} UserData */
@@ -20,11 +19,6 @@ import { LockedButton } from "../../demo/LockedButton.tsx";
 /** Só o Treino A e a Fase 1 são liberados; o resto aparece com cadeado. */
 const LOCKED_SHEETS = ["B", "C", "D"];
 const LOCKED_PHASES = ["2 · Construir", "3 · Consolidar"];
-/**
- * A regra da fase em frases curtas, uma por linha: texto corrido de seis linhas não se lê no celular.
- * @param {string} text
- */
-const upperFirst = (text) => text[0].toUpperCase() + text.slice(1);
 /** @param {string} text */
 const sentences = (text) => text.split(/(?<=\.)\s+/).filter(Boolean);
 
@@ -79,141 +73,142 @@ export function WorkoutLogScreen({ userData, recordId, day = getLocalDate() }) {
   );
   const plannedCount = sheet.exercises.reduce((count, exercise) => count + exercise.planned, 0);
   const isDone = record?.state === "finished";
+  const phaseRules = sentences(sheet.phase.rule);
+  const goal = phaseRules.find((sentence) => sentence.startsWith("Objetivo:"));
+  const goalText = goal?.slice("Objetivo:".length).trim();
 
   return (
-    <>
-      <section className="log record-internal workout-internal">
-        <DotField variant="estelar" />
-        {/* Depois da 1ª série a ficha e a fase ficam fixas: a escolha e a explicação recolhem, e a fase sobe para o sobretítulo. */}
-        <LogHeader
-          type={"ficha de treino" + (isFixed ? " · fase " + phase : "")}
-          title={"Treino " + sheet.workout}
-          isWorkout
-          date={record?.date || day}
-          progress={
-            isDone
-              ? "Ficha concluída"
-              : doneCount
-                ? doneCount + " de " + plannedCount + " séries"
-                : plannedCount + " séries na ficha"
-          }
-          description={
-            /** @type {string|undefined} */ (
-              isFixed
-                ? null
-                : "Um exercício de cada vez. Ajuste os valores e marque cada série quando terminar."
-            )
-          }
-        >
-          {!isFixed && (
-            // A ficha só existe com o plano carregado (`sheet = plan && ...`), e esta escolha só aparece com ela.
-            <Choice
-              plan={/** @type {WorkoutPlan} */ (plan)}
-              letter={letter}
-              phase={phase}
-              onChoose={choose}
-            />
-          )}
-        </LogHeader>
+    <section className="log record-internal workout-internal">
+      <DotField variant="estelar" />
+      {/* Depois da 1ª série a ficha e a fase ficam fixas: a escolha e a explicação recolhem, e a fase sobe para o sobretítulo. */}
+      <LogHeader
+        type={"ficha de treino" + (isFixed ? " · fase " + phase : "")}
+        title={"Treino " + sheet.workout}
+        isWorkout
+        date={record?.date || day}
+        progress={
+          isDone
+            ? "Ficha concluída"
+            : doneCount
+              ? doneCount + " de " + plannedCount + " séries"
+              : plannedCount + " séries na ficha"
+        }
+        description={
+          /** @type {string|undefined} */ (
+            isFixed
+              ? null
+              : "Um exercício de cada vez. Ajuste os valores e marque cada série quando terminar."
+          )
+        }
+      >
+        {!isFixed && (
+          // A ficha só existe com o plano carregado (`sheet = plan && ...`), e esta escolha só aparece com ela.
+          <Choice
+            plan={/** @type {WorkoutPlan} */ (plan)}
+            letter={letter}
+            phase={phase}
+            onChoose={choose}
+          />
+        )}
+      </LogHeader>
 
-        <div className="note-envelope workout-content">
-          <div className="workout-prep">
-            <details className="workout-guidance">
-              <summary>
-                <span className="workout-guidance-heading">
-                  Como treinar nesta fase
-                  <small>
-                    Fase {phase} · {sheet.phase.name}
-                  </small>
-                </span>
-                <Icon name="descer" size={20} />
-              </summary>
-              <ul>
-                {sentences(sheet.phase.rule).map((sentence) => {
-                  const goal = /^Objetivo:\s*/.exec(sentence);
-                  return (
-                    <li key={sentence} data-objetivo={Boolean(goal)}>
-                      {goal ? (
-                        <>
-                          <strong>Objetivo</strong>
-                          {" " + upperFirst(sentence.slice(goal[0].length))}
-                        </>
-                      ) : (
-                        sentence
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
-            </details>
-            <div className="workout-progress">
-              <p role="status">
-                {isDone
-                  ? "Ficha concluída"
-                  : doneCount
-                    ? pluralize(doneCount, "série anotada", "séries anotadas") +
-                      " de " +
-                      plannedCount
-                    : sheet.exercises.length + " exercícios na sua ficha"}
+      <div className="note-envelope workout-content">
+        <div className="workout-prep">
+          <details className="workout-guidance">
+            <summary>
+              <span className="workout-guidance-heading">
+                Como treinar nesta fase
+                <small>
+                  Fase {phase} · {sheet.phase.name}
+                </small>
+              </span>
+              <span className="workout-guidance-toggle" aria-hidden="true">
+                <Icon name="descer" size={18} />
+              </span>
+            </summary>
+            <div className="workout-guidance-body">
+              <p className="workout-guidance-weeks">
+                Semanas {sheet.phase.weeks.begin} a {sheet.phase.weeks.end}
               </p>
-              <progress
-                value={Math.min(doneCount, plannedCount)}
-                max={plannedCount}
-                aria-label="Séries anotadas"
-              />
+              {goalText && (
+                <p className="workout-guidance-goal">
+                  <strong>Objetivo</strong>
+                  {goalText[0].toUpperCase() + goalText.slice(1)}
+                </p>
+              )}
+              <ul>
+                {phaseRules
+                  .filter((sentence) => sentence !== goal)
+                  .map((sentence) => (
+                    <li key={sentence}>{sentence}</li>
+                  ))}
+              </ul>
             </div>
-          </div>
-          <p className="workout-condition copy-secondary">Cargas de exemplo: ajuste à sua força</p>
-
-          {error && (
-            <p className="error" role="alert">
-              {error}
+          </details>
+          <div className="workout-progress">
+            <p role="status">
+              {isDone
+                ? "Ficha concluída"
+                : doneCount
+                  ? pluralize(doneCount, "série anotada", "séries anotadas") + " de " + plannedCount
+                  : sheet.exercises.length + " exercícios na sua ficha"}
             </p>
-          )}
-
-          <ol className="log-list">
-            {sheet.exercises.map((exercise, index) => (
-              <ExerciseEntry
-                key={exercise.exerciseId}
-                exercise={exercise}
-                order={index + 1}
-                movement={movementOf(exercise)}
-                doneSets={doneSetsOf(exercise)}
-                logged={logged(exercise)}
-                proposal={proposal(exercise)}
-                isOpen={index === openIndex}
-                restStartedAt={
-                  rest?.exerciseId === exercise.exerciseId
-                    ? /** @type {{startedAt: number}} */ (rest).startedAt
-                    : null
-                }
-                isSubstituting={substituting === exercise.exerciseId}
-                actions={actionsOf(exercise, index)}
-              />
-            ))}
-          </ol>
-
-          {isDone ? (
-            // `isDone` só é verdadeiro com o treino gravado (`record?.state`).
-            <FinishedWorkout userData={userData} record={/** @type {WorkoutRecord} */ (record)} />
-          ) : (
-            doneCount > 0 && (
-              <button className="button secondary log-close" onClick={finish}>
-                Encerrar treino aqui
-              </button>
-            )
-          )}
-          {record && (
-            <RemoveRecord
-              record={/** @type {StoredRecord} */ (record)}
-              requestLabel="Remover este treino"
-              keepLabel="Manter treino"
+            <progress
+              value={Math.min(doneCount, plannedCount)}
+              max={plannedCount}
+              aria-label="Séries anotadas"
             />
-          )}
+          </div>
         </div>
-      </section>
-      <Footer />
-    </>
+        <p className="workout-condition copy-secondary">Cargas de exemplo: ajuste à sua força</p>
+
+        {error && (
+          <p className="error" role="alert">
+            {error}
+          </p>
+        )}
+
+        <ol className="log-list">
+          {sheet.exercises.map((exercise, index) => (
+            <ExerciseEntry
+              key={exercise.exerciseId}
+              exercise={exercise}
+              order={index + 1}
+              movement={movementOf(exercise)}
+              doneSets={doneSetsOf(exercise)}
+              logged={logged(exercise)}
+              proposal={proposal(exercise)}
+              isOpen={index === openIndex}
+              restStartedAt={
+                rest?.exerciseId === exercise.exerciseId
+                  ? /** @type {{startedAt: number}} */ (rest).startedAt
+                  : null
+              }
+              isSubstituting={substituting === exercise.exerciseId}
+              actions={actionsOf(exercise, index)}
+            />
+          ))}
+        </ol>
+
+        {isDone ? (
+          // `isDone` só é verdadeiro com o treino gravado (`record?.state`).
+          <FinishedWorkout userData={userData} record={/** @type {WorkoutRecord} */ (record)} />
+        ) : (
+          doneCount > 0 && (
+            <button className="button secondary log-close" onClick={finish}>
+              Encerrar treino aqui
+            </button>
+          )
+        )}
+        {record && (
+          <RemoveRecord
+            record={/** @type {StoredRecord} */ (record)}
+            requestLabel="Remover este treino"
+            keepLabel="Manter treino"
+          />
+        )}
+      </div>
+    </section>
   );
 }
 
