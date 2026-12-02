@@ -1,0 +1,2590 @@
+:root {
+  --nav-width: 216px;
+  --content-width: 1320px;
+  --target: 48px;
+  --thread: 1px solid var(--line);
+  --heading-screen: clamp(34px, 4vw, 52px);
+  --data-size: clamp(36px, 4vw, 54px);
+  --copy-small: 14px;
+  --copy-normal: 16px;
+  --copy-medium: 18px;
+  --background-modal: #000b;
+}
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  color-scheme: dark;
+  background: var(--void);
+  scroll-padding-top: var(--space-5);
+}
+html[data-theme="cartaz"] {
+  color-scheme: light;
+}
+body {
+  margin: 0;
+  color: var(--bone);
+  background: var(--void);
+  font: var(--copy-normal)/1.55 var(--font-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+button,
+a,
+input,
+select,
+textarea,
+summary {
+  -webkit-tap-highlight-color: transparent;
+}
+button,
+summary {
+  cursor: pointer;
+}
+button {
+  border-radius: var(--radius);
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+svg {
+  flex-shrink: 0;
+}
+img {
+  max-width: 100%;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+/* O texto corrido do protocolo é justificado, com hifenização pt-BR de no mínimo 3 letras de cada lado (D-7, RF-P10).
+   Interface, tabela, rótulo e lista de referências seguem à esquerda. `:where` zera a especificidade: classe continua vencendo. */
+:where(.copy-module p, .copy-module li, .copy-module blockquote) {
+  text-align: justify;
+  hyphens: auto;
+  hyphenate-limit-chars: 7 3 3;
+}
+:where(.reference .copy-module ol li) {
+  text-align: left;
+}
+/* Secundária em bloco de leitura nunca hifeniza (§3.3 do mestre, MOV-G06): a condensação
+   já é densa, e a quebra de sílaba no cartaz de rótulo cansa a leitura. */
+.learning .copy-module .headline,
+.learning .copy-module blockquote {
+  hyphens: none;
+}
+h1,
+h2,
+h3 {
+  font-family: var(--font-secondary);
+  line-height: 1.1;
+}
+/* h1 pelo §3.8 do mestre: Secundária 800, caixa alta, tracking +2% (MOV-G05). */
+h1 {
+  font-size: var(--heading-screen);
+  font-weight: var(--weight-black);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+h2 {
+  font-size: 28px;
+  font-weight: 650;
+}
+h3 {
+  font-size: 24px;
+  font-weight: 650;
+}
+strong {
+  font-weight: 600;
+}
+:focus-visible {
+  outline: 2px solid var(--bone);
+  outline-offset: 4px;
+}
+h1:focus,
+main:focus {
+  outline: none;
+}
+button,
+a {
+  touch-action: manipulation;
+}
+button,
+a,
+input,
+select,
+textarea {
+  transition:
+    background-color 150ms,
+    border-color 150ms,
+    color 150ms;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+/* As barras e o respiro lateral como token: o massivo mede a tela útil por eles. */
+:root {
+  --height-bar-top: 76px;
+  --height-bar-bottom: 0px;
+  --breath-side: var(--space-7);
+}
+.app-shell {
+  --accent-interface: var(--crimson);
+  --accent: var(--crimson);
+  --on-accent: #fff;
+  min-height: 100dvh;
+}
+.app-shell[data-pilar="hipertrofia"] {
+  --accent-interface: var(--crimson);
+  --on-accent: #fff;
+  --accent: var(--crimson);
+}
+/* O texto sobre o acento. Branco no rubro (5,3:1); no verde e no violeta do Sigilo o branco não passa
+   (3,4:1 e 4,2:1), então vira o --void, que troca com o tema: 5,9:1 e 4,7:1 no escuro, 5,3:1 e 6,7:1 no Cartaz. */
+.app-shell[data-pilar="dieta"] {
+  --accent-interface: var(--pest);
+  --on-accent: var(--void);
+  --accent: var(--pest);
+}
+.app-shell[data-pilar="sono"] {
+  --accent-interface: var(--vigil);
+  --on-accent: var(--void);
+  --accent: var(--vigil);
+}
+.navigation-side {
+  width: var(--nav-width);
+  height: 100dvh;
+  position: fixed;
+  inset: 0 auto 0 0;
+  border-right: var(--thread);
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-6) var(--space-5);
+  background: var(--void);
+  z-index: 20;
+}
+.subscription {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--target);
+}
+.subscription > span {
+  font: 750 28px/1 var(--font-secondary);
+  letter-spacing: 0.02em;
+}
+.subscription small {
+  display: block;
+  margin-top: var(--space-2);
+  color: var(--silver);
+  font: 12px/1 var(--font-tertiary);
+  letter-spacing: 0.22em;
+}
+.subscription + .nav-main {
+  margin-top: var(--space-8);
+}
+/* overline pelo §3.8 do mestre: Secundária 600, caixa alta, tracking +8% (MOV-G05). */
+.overtitle {
+  color: var(--silver);
+  font: 600 12px/1.3 var(--font-secondary);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.nav-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.nav-main a {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 52px;
+  color: var(--silver);
+  padding: var(--space-3);
+  position: relative;
+  border: 1px solid transparent;
+}
+.nav-main a:hover {
+  color: var(--bone);
+  background: var(--surface-1);
+}
+.nav-main a[aria-current] {
+  background: var(--surface-2);
+  border-color: var(--line);
+  color: var(--bone);
+}
+.nav-mark {
+  width: 4px;
+  height: 4px;
+  background: var(--accent-interface);
+  margin-left: auto;
+}
+.record-small {
+  color: var(--silver);
+  font-size: 12px;
+  letter-spacing: 0.07em;
+}
+.app-body {
+  margin-left: var(--nav-width);
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+.bar-top {
+  min-height: var(--height-bar-top);
+  border-bottom: var(--thread);
+  padding: var(--space-3) var(--space-7);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+.mark-top {
+  display: none;
+  align-items: center;
+  min-height: var(--target);
+}
+.mark-top .wordmark {
+  width: 104px;
+}
+main {
+  max-width: var(--content-width);
+  margin-inline: auto;
+  padding: var(--space-7) var(--breath-side);
+  min-width: 0;
+  flex: 1 0 auto;
+}
+.period > span {
+  color: var(--silver);
+}
+.copy-secondary {
+  color: var(--silver);
+  font-size: var(--copy-small);
+  line-height: 1.6;
+}
+/* Todo botão na Secundária (Big Shoulders), em caixa alta, como o botão da landing. */
+.button {
+  min-height: var(--target);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-5);
+  border: var(--thread);
+  font: 700 16px/1.1 var(--font-secondary);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-align: center;
+}
+.primary {
+  background: var(--accent-interface);
+  border-color: var(--accent-interface);
+  color: var(--on-accent);
+}
+.primary:hover:not(:disabled) {
+  background: var(--silver);
+  border-color: var(--silver);
+}
+.secondary {
+  background: transparent;
+  color: var(--bone);
+}
+.secondary:hover:not(:disabled) {
+  background: var(--surface-2);
+  border-color: var(--line-strong);
+}
+.button-copy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  border: 0;
+  background: transparent;
+  min-height: var(--target);
+  padding: var(--space-2) 0;
+  font: 600 17px/1.1 var(--font-secondary);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--bone);
+}
+.button-copy:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.button-icon {
+  width: var(--target);
+  height: var(--target);
+  display: inline-grid;
+  place-items: center;
+  background: transparent;
+  border: 0;
+  flex-shrink: 0;
+}
+.button-icon:hover {
+  background: var(--surface-2);
+}
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+.panel {
+  padding: var(--space-5);
+  border: var(--thread);
+  background: var(--surface-1);
+  min-width: 0;
+}
+.panel > h2 + p,
+.panel > svg + h2 {
+  margin-top: var(--space-4);
+}
+.panel > p + .button {
+  margin-top: var(--space-5);
+}
+.week-protocol > .section-head + p {
+  margin-top: var(--space-4);
+}
+.week-protocol > p + .ruler-week {
+  margin-top: var(--space-5);
+}
+.week-protocol > .ruler-week + .button {
+  margin-top: var(--space-5);
+}
+/* As telas de erro (PainelDeErro.jsx): o cartaz "Projeto Lithium" da Hoje (`.today-panel`) no vermelho. Traz o próprio
+   acento: na rede de fora ele aparece sem a casca, onde o acento do protocolo não existe. Vermelho sempre, como a limpeza.
+   O título encolhe pela linha mais longa (`--n`, ~.42em por letra) para caber na largura; o texto e os botões sobem
+   depois que o título termina de ser digitado; o ponto do kicker pulsa. */
+.error-screen {
+  --accent-interface: var(--crimson);
+  --on-accent: #fff;
+}
+.error-screen .today-display {
+  font-size: clamp(48px, calc(86vw / (var(--n) * 0.42)), 190px);
+}
+@media (max-height: 700px) {
+  .error-screen .today-display {
+    font-size: clamp(44px, calc(70vw / (var(--n) * 0.42)), 120px);
+  }
+}
+.error-screen .today-line:last-child {
+  color: var(--bone);
+}
+.error-screen .overtitle::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 10px;
+  border-radius: 50%;
+  background: var(--crimson);
+  vertical-align: 1px;
+  animation: error-pulse 1.6s ease-in-out infinite;
+}
+.error-screen .today-body {
+  animation: cut-rise var(--motion-slow) var(--ease-expo) 1s both;
+}
+.error-screen .today-action > * {
+  animation: cut-rise var(--motion-slow) var(--ease-expo) 1.2s both;
+}
+.error-screen .today-action > :nth-child(2) {
+  animation-delay: 1.32s;
+}
+@keyframes error-pulse {
+  50% {
+    opacity: 0.25;
+    transform: scale(0.7);
+  }
+}
+/* O conteúdo do protocolo que não chegou, dentro da tela que o pede (EstadoConteudo): o mesmo fio e o mesmo vermelho. */
+.state-content {
+  --accent-interface: var(--crimson);
+  --on-accent: #fff;
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+  padding: var(--space-4);
+  border: var(--thread);
+  border-left: 3px solid var(--crimson);
+  animation: cut-rise var(--motion-base) var(--ease-cut-2) both;
+}
+.state-content > p {
+  margin: 0;
+}
+.state-content .overtitle::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 10px;
+  border-radius: 50%;
+  background: var(--crimson);
+  vertical-align: 1px;
+  animation: error-pulse 1.6s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .error-screen *,
+  .state-content,
+  .state-content * {
+    animation: none !important;
+  }
+}
+.tabs-data {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-5);
+}
+.tabs-data button {
+  min-height: var(--target);
+  border: var(--thread);
+  background: transparent;
+  padding: var(--space-2) var(--space-4);
+  color: var(--silver);
+  font-size: var(--copy-small);
+}
+.tabs-data button[aria-pressed="true"] {
+  background: var(--surface-2);
+  color: var(--bone);
+  border-color: var(--line-strong);
+}
+.chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: var(--space-4);
+  color: var(--bone);
+  overflow: visible;
+}
+.chart text {
+  fill: var(--silver);
+  font: 10px var(--font-tertiary);
+}
+.chart circle {
+  fill: var(--accent-interface);
+}
+.chart-grid {
+  stroke: var(--line);
+  stroke-dasharray: 3 4;
+}
+summary {
+  min-height: var(--target);
+  padding-block: var(--space-3);
+  color: var(--silver);
+}
+.week-color {
+  display: block;
+  width: fit-content;
+  margin-top: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid currentColor;
+  font-size: var(--copy-small);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.week-color[data-cor="green"] {
+  color: var(--success);
+}
+.week-color[data-cor="yellow"] {
+  color: var(--warning);
+  border-style: dashed;
+}
+progress {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 3px;
+  margin: var(--space-3) 0 var(--space-2);
+  background: var(--surface-2);
+  border: 0;
+  color: var(--bone);
+}
+progress::-webkit-progress-bar {
+  background: var(--surface-2);
+}
+progress::-webkit-progress-value {
+  background: var(--accent-interface);
+}
+progress::-moz-progress-bar {
+  background: var(--accent-interface);
+}
+.list-records {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.list-records > li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4) 0;
+  border-top: var(--thread);
+}
+.record-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: var(--thread);
+  flex-shrink: 0;
+}
+.record-description {
+  flex: 1;
+  min-width: 0;
+}
+.record-description strong {
+  display: block;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.record-description span {
+  display: block;
+}
+.state-empty {
+  padding: var(--space-6) 0;
+  color: var(--silver);
+}
+.state-empty p {
+  margin-top: var(--space-3);
+  color: var(--bone);
+}
+.ruler-week {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+.ruler-week > span {
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--line-strong);
+}
+.ruler-week > span[data-cheia] {
+  background: var(--accent-interface);
+  border-color: var(--accent-interface);
+}
+.ruler-program > span {
+  width: 9px;
+  height: 18px;
+  border: 1px solid var(--line-strong);
+}
+.ruler-program > span[data-cor="green"] {
+  background: var(--success);
+  border-color: var(--success);
+}
+.ruler-program > span[data-cor="yellow"] {
+  background: var(--warning);
+  border-color: var(--warning);
+}
+.ruler-program > span[data-marco] {
+  height: 24px;
+}
+.ruler-program > span[data-atual] {
+  outline: 1px solid var(--accent-interface);
+  outline-offset: 2px;
+}
+.status-performance h3 {
+  margin-top: var(--space-6);
+  font-size: var(--copy-medium);
+}
+.list-numbers li > div > .button-copy {
+  justify-self: start;
+}
+.list-numbers {
+  list-style: none;
+  margin: var(--space-3) 0 0;
+  padding: 0;
+}
+.list-numbers li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  border-top: var(--thread);
+  padding: var(--space-3) 0;
+}
+.list-numbers li > div {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.value-number {
+  font-size: var(--copy-medium);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.status-performance h3 {
+  margin-top: var(--space-6);
+  font-size: var(--copy-medium);
+}
+/* Esta semana: a faixa dos sete dias e, embaixo, um bloco por pilar com o número grande. */
+.week-days li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-2) 0;
+  border: var(--thread);
+  background: var(--surface-2);
+  font-variant-numeric: tabular-nums;
+}
+.week-day-name {
+  color: var(--silver);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.week-day-number {
+  font: 700 20px/1 var(--font-secondary);
+}
+.week-day-marks {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-top: var(--space-1);
+}
+.week-day-marks i {
+  display: block;
+  width: 14px;
+  height: 4px;
+  background: var(--line-strong);
+  opacity: 0.5;
+}
+.week-day-marks i[data-feito] {
+  opacity: 1;
+}
+.week-day-marks i[data-tipo="treino"][data-feito] {
+  background: var(--accent-interface);
+}
+.week-day-marks i[data-tipo="dieta"][data-feito] {
+  background: var(--accent-interface);
+}
+.week-day-marks i[data-tipo="sono"][data-feito] {
+  background: var(--accent-interface);
+}
+.week-days li[data-hoje] {
+  border-color: var(--bone);
+  box-shadow: inset 0 -3px 0 var(--bone);
+}
+.week-days li[data-futuro] {
+  background: transparent;
+  border-style: dashed;
+  opacity: 0.45;
+}
+.week-pillar {
+  --color: var(--accent-interface);
+  position: relative;
+  overflow: clip;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-4);
+  border: var(--thread);
+  background: var(--surface-2);
+}
+.week-pillar[data-completo] {
+  background: color-mix(in srgb, var(--color) 12%, var(--surface-2));
+  border-color: var(--color);
+}
+.week-pillar-name {
+  font: 700 16px/1 var(--font-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--silver);
+}
+.week-pillar-number {
+  font: 900 56px/0.9 var(--font-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.week-pillar-number small {
+  margin-left: 2px;
+  color: var(--silver);
+  font-size: 20px;
+  font-weight: 700;
+}
+.week-pillar .ruler-week {
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.week-pillar .ruler-week > span {
+  width: 14px;
+  height: 14px;
+}
+.week-pillar .ruler-week > span[data-cheia] {
+  background: var(--color);
+  border-color: var(--color);
+}
+.week-pillar-legend {
+  color: var(--silver);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.week-pillar .week-color {
+  margin-top: auto;
+}
+@media (max-width: 599px) {
+  .week-pillar {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    column-gap: var(--space-4);
+    row-gap: var(--space-1);
+  }
+  .week-pillar-name,
+  .week-pillar-legend,
+  .week-pillar .ruler-week,
+  .week-pillar .week-color {
+    grid-column: 2;
+  }
+  .week-pillar-number {
+    grid-column: 1;
+    grid-row: 1 / span 4;
+    font-size: 48px;
+  }
+}
+/* Doze semanas: o trilho numerado em cima, uma régua por protocolo embaixo, os marcos em pé. */
+.twelve-rail {
+  display: grid;
+  align-items: end;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 3px;
+}
+.twelve-rail {
+  margin-top: var(--space-5);
+  color: var(--silver);
+  font: 600 11px/1 var(--font-tertiary);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.twelve-rail > span[data-marco] {
+  color: var(--bone);
+}
+.twelve-rail > span[data-atual] {
+  color: var(--bone);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.twelve-line {
+  --color: var(--accent-interface);
+  margin-top: var(--space-2);
+}
+.twelve-weeks .ruler-program > span {
+  width: auto;
+  height: 28px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-2);
+}
+.twelve-weeks .ruler-program > span[data-cor="green"] {
+  background: var(--success);
+  border-color: var(--success);
+}
+.twelve-weeks .ruler-program > span[data-cor="yellow"] {
+  background: var(--warning);
+  border-color: var(--warning);
+}
+.twelve-weeks .ruler-program > span:not([data-cor]) {
+  border-style: dashed;
+  background: transparent;
+  opacity: 0.55;
+}
+.twelve-weeks .ruler-program > span[data-marco] {
+  height: 40px;
+  align-self: end;
+}
+.twelve-weeks .ruler-program > span[data-atual] {
+  outline: 2px solid var(--bone);
+  outline-offset: 2px;
+}
+/* Doze semanas, a versão de cartaz: o número da semana em escala de título, o trilho de progresso sob ele, o marco como losango e as réguas em degraus. */
+.twelve-progress::before {
+  content: "";
+  display: block;
+  height: 100%;
+  width: calc(var(--done) * 100%);
+  background: var(--accent-interface);
+}
+.twelve-rail {
+  margin-top: var(--space-4);
+}
+.twelve-rail > span {
+  position: relative;
+  padding-bottom: 12px;
+}
+.twelve-rail > span[data-marco]::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 6px;
+  height: 6px;
+  background: var(--accent-interface);
+  transform: translateX(-50%) rotate(45deg);
+}
+.twelve-weeks .ruler-program > span {
+  height: 36px;
+}
+.twelve-weeks .ruler-program > span[data-marco] {
+  height: 52px;
+}
+.twelve-weeks .ruler-program > span[data-atual] {
+  outline: 0;
+  border-color: var(--bone);
+  box-shadow: inset 0 0 0 1px var(--bone);
+}
+.twelve-legend i {
+  display: block;
+  width: 12px;
+  height: 12px;
+  border: 1px solid var(--line-strong);
+}
+.twelve-legend i[data-cor="green"] {
+  background: var(--success);
+  border-color: var(--success);
+}
+.twelve-legend i[data-cor="yellow"] {
+  background: var(--warning);
+  border-color: var(--warning);
+}
+.twelve-legend i[data-marco] {
+  height: 18px;
+}
+/* Semana (aba EU): mesmo vocabulário dos atalhos do Registro. Filete no topo, cor do pilar em cada linha, números grandes. */
+.week-protocol,
+.twelve-weeks,
+.status-performance {
+  position: relative;
+  overflow: clip;
+  transition: border-color var(--motion-fast) var(--ease-cut-2);
+}
+.week-protocol:hover,
+.twelve-weeks:hover,
+.status-performance:hover {
+  border-color: var(--line-strong);
+}
+:is(.week-protocol, .twelve-weeks, .status-performance) > .section-head h2 {
+  font: 800 clamp(28px, 6vw, 36px)/1 var(--font-secondary);
+  text-transform: uppercase;
+}
+:is(.week-protocol, .twelve-weeks, .status-performance) > .section-head > svg {
+  box-sizing: content-box;
+  padding: var(--space-2);
+  border: var(--thread);
+  background: var(--surface-2);
+}
+:is(.week-protocol, .twelve-weeks) .ruler-week > span {
+  width: 22px;
+  height: 22px;
+}
+:is(.week-protocol, .twelve-weeks) .ruler-week > span[data-cheia] {
+  background: var(--color);
+  border-color: var(--color);
+}
+/* Performance: um grupo por pilar, cartões de número grande com a seta contra os 7 dias de antes. */
+.body-measures,
+.body-weight {
+  --color: var(--accent-interface);
+}
+.performance-group {
+  --color: var(--accent-interface);
+  margin-top: var(--space-5);
+}
+.status-performance h3 {
+  margin: 0 0 var(--space-3);
+  padding-left: var(--space-2);
+  border-left: 3px solid var(--color);
+  font: 700 20px/1 var(--font-secondary);
+  text-transform: uppercase;
+}
+:is(.status-performance, .body-measures) .list-numbers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: var(--space-3);
+  margin: 0;
+}
+:is(.status-performance, .body-measures) .list-numbers li {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: var(--thread);
+  background: var(--surface-2);
+}
+:is(.status-performance, .body-measures) .list-numbers li > .value-number {
+  font: 900 44px/1 var(--font-secondary);
+  white-space: normal;
+  color: var(--bone);
+}
+:is(.status-performance, .body-measures) .list-numbers li > .copy-secondary {
+  font-size: 13px;
+  line-height: 1.45;
+}
+/* Performance, a versão de cartaz: o número em escala de título com a unidade pequena, a régua da meta embaixo e o filete da cor do grupo no topo do cartão. */
+.status-performance .list-numbers li {
+  position: relative;
+  grid-template-columns: minmax(0, 1fr);
+  padding-top: var(--space-5);
+}
+.status-performance .list-numbers li::before {
+  content: "";
+  position: absolute;
+  inset: -1px -1px auto;
+  height: 3px;
+  background: var(--color);
+}
+.status-performance .list-numbers li > .value-number {
+  font-size: clamp(56px, 16vw, 72px);
+  line-height: 0.85;
+  letter-spacing: 0.01em;
+}
+.value-number > small {
+  margin-left: 0.12em;
+  color: var(--silver);
+  font: 700 0.38em/1 var(--font-secondary);
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+.meter > span {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 8px;
+  border: 1px solid var(--line-strong);
+  background: transparent;
+}
+.meter > span[data-cheia] {
+  border-color: var(--color);
+  background: var(--color);
+}
+.status-performance .performance-group[data-tipo="sono"] {
+  margin-top: var(--space-6);
+}
+.measure-delta {
+  flex-shrink: 0;
+  padding: 0 8px;
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  border-radius: 999px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.measure-delta[data-sinal="▲"] {
+  box-shadow: inset 0 0 0 1px var(--color);
+  color: var(--bone);
+}
+.tag-number {
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--silver);
+}
+.tag-number[data-estado="subiu"],
+.tag-number[data-estado="recorde"] {
+  color: var(--success);
+}
+.tabs-pillars {
+  display: flex;
+  border-bottom: var(--thread);
+  margin-bottom: var(--space-6);
+  gap: var(--space-5);
+}
+.tabs-pillars a {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-5);
+  border-bottom: 2px solid transparent;
+  color: var(--silver);
+}
+.tabs-pillars a[aria-current] {
+  border-color: var(--accent-interface);
+  color: var(--bone);
+}
+.back-app {
+  min-height: var(--target);
+  display: inline-flex;
+  align-items: center;
+  font-size: var(--copy-small);
+  color: var(--silver);
+  margin-bottom: var(--space-4);
+}
+/* O link tem 22px de altura: o padding aumenta a área de toque e a margem negativa o devolve ao layout. */
+.queries-session a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  padding-block: var(--space-3);
+  margin-block: calc(-1 * var(--space-3));
+}
+.copy-module {
+  max-width: 70ch;
+  overflow-wrap: anywhere;
+}
+.copy-module > * + * {
+  margin-top: var(--space-5);
+}
+.copy-module p {
+  font-size: var(--copy-normal);
+  line-height: 1.75;
+}
+.copy-module ul,
+.copy-module ol {
+  padding-left: var(--space-5);
+}
+.copy-module li + li {
+  margin-top: var(--space-3);
+}
+.copy-module blockquote {
+  margin-inline: 0;
+  padding: var(--space-5);
+  border-left: 2px solid var(--accent-interface);
+  background: var(--surface-2);
+  font-size: var(--copy-medium);
+}
+.table-adapted table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+/* `break-word`, não o `anywhere` herdado do texto-modulo: com ele a largura mínima da célula
+   caía a uma letra, e a tabela espremia a coluna até partir "01" e "semanas" no meio. */
+.table-adapted th,
+.table-adapted td {
+  padding: var(--space-3);
+  border-bottom: var(--thread);
+  text-align: left;
+  overflow-wrap: break-word;
+}
+.table-adapted th {
+  color: var(--silver);
+  font-size: 12px;
+}
+.table-adapted tr:nth-child(even) {
+  background: var(--surface-2);
+}
+.review {
+  border: 0;
+  padding: 0;
+  margin: var(--space-5) 0;
+}
+.review legend {
+  margin-bottom: var(--space-4);
+  font-size: var(--copy-medium);
+  font-weight: 500;
+}
+.option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  border: var(--thread);
+  padding: var(--space-4);
+  cursor: pointer;
+  min-height: var(--target);
+  margin-top: var(--space-3);
+}
+.option.selected {
+  border-color: var(--accent-interface);
+  background: var(--surface-2);
+}
+input[type="radio"],
+input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  min-height: 20px;
+  flex-shrink: 0;
+  accent-color: var(--accent-interface);
+}
+/* O plano do "Faça isto hoje": as três ações lado a lado, e quando e onde abaixo. */
+.notice,
+.return-correct,
+.error {
+  padding: var(--space-4);
+  border: var(--thread);
+  border-left: 3px solid var(--silver);
+  font-size: 14px;
+  margin-top: var(--space-4);
+}
+.error {
+  border-left-color: var(--danger);
+}
+.notice a {
+  text-decoration: underline;
+}
+.actions-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+.reference {
+  max-width: 900px;
+  margin-inline: auto;
+}
+.reference > h2 {
+  margin-bottom: var(--space-6);
+}
+.reference .copy-module + .copy-module {
+  margin-top: var(--space-5);
+}
+.reference h3 {
+  margin-top: var(--space-6);
+  font-size: var(--copy-medium);
+}
+.legacy details {
+  border-top: var(--thread);
+  margin-top: var(--space-4);
+}
+.legacy details p {
+  white-space: pre-wrap;
+}
+/* Centralizado dentro da área segura: o `inset-block` tira o entalhe e a barrinha de início da conta do `margin: auto`. */
+.dialog-app {
+  width: min(680px, calc(100% - 32px));
+  inset-block: env(safe-area-inset-top, 0px) env(safe-area-inset-bottom, 0px);
+  max-height: calc(
+    100dvh - 48px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)
+  );
+  margin: auto;
+  padding: 0;
+  background: var(--surface-1);
+  color: var(--bone);
+  border: 1px solid var(--line-strong);
+  overflow-y: auto;
+}
+.dialog-app::backdrop {
+  background: var(--background-modal);
+}
+/* Com um diálogo aberto o fundo não rola: o toque e a roda ficam no diálogo. */
+html:has(.dialog-app:modal) {
+  overflow: hidden;
+}
+.input-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  font-size: 14px;
+}
+.input-field > span:first-child {
+  font-weight: 500;
+}
+.input-field > label {
+  font-weight: 500;
+}
+input:not([type="checkbox"]):not([type="radio"]),
+textarea,
+select {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--target);
+  background: var(--surface-2);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  padding: var(--space-3);
+  font-size: var(--copy-normal);
+}
+input::placeholder,
+textarea::placeholder {
+  color: var(--silver);
+  opacity: 1;
+}
+textarea {
+  resize: vertical;
+}
+input[type="file"] {
+  font-size: var(--copy-small);
+}
+.remove-record {
+  border-top: var(--thread);
+  padding-top: var(--space-4);
+}
+/* Anotar o treino: modo foco. Sem barra de navegação, uma ação de cada vez, e a
+   série mais perto do polegar que qualquer outra coisa da tela. */
+/* No foco não há barra embaixo nem em cima: o corpo reserva só as áreas seguras (a barrinha de início e o entalhe), e
+   a primeira linha da tela, o voltar e o progresso, faz as vezes da barra de cima. */
+.app-shell[data-foco] {
+  --height-bar-top: env(safe-area-inset-top, 0px);
+  --height-bar-bottom: env(safe-area-inset-bottom, 0px);
+}
+.app-shell[data-foco] .app-body {
+  margin-left: 0;
+  padding-top: var(--height-bar-top);
+}
+.log {
+  max-width: 640px;
+  margin-inline: auto;
+}
+.log-head {
+  margin-bottom: var(--space-5);
+}
+.log-head h1 {
+  font-size: clamp(30px, 8vw, 44px);
+  margin-block: var(--space-2) var(--space-4);
+}
+.log-head > .copy-secondary {
+  margin-top: var(--space-3);
+}
+.log-choice {
+  display: grid;
+  gap: var(--space-2);
+}
+.log-choice .tabs-data {
+  margin-bottom: 0;
+}
+.log-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-3);
+}
+.log-exercise {
+  border: var(--thread);
+  background: var(--surface-1);
+}
+.log-exercise[data-estado="agora"] {
+  border-color: var(--accent-interface);
+  border-left-width: 3px;
+  background: var(--surface-2);
+}
+.log-exercise[data-estado="feito"] {
+  color: var(--silver);
+}
+.log-heading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 64px;
+  padding: var(--space-4);
+  border: 0;
+  background: transparent;
+  text-align: left;
+}
+.log-heading > span {
+  flex: 1;
+  min-width: 0;
+}
+.log-heading strong {
+  display: block;
+  font: 600 20px/1.2 var(--font-secondary);
+  overflow-wrap: anywhere;
+}
+.log-heading .copy-secondary {
+  display: block;
+  margin-top: var(--space-1);
+}
+.log-order {
+  font: 500 20px/1 var(--font-secondary);
+  color: var(--silver);
+  min-width: 28px;
+}
+.log-sets {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0 var(--space-4) var(--space-4);
+}
+.log-sets li {
+  border: var(--thread);
+  padding: var(--space-2) var(--space-3);
+  font-size: 13px;
+  color: var(--silver);
+  min-width: 44px;
+  text-align: center;
+}
+.log-sets li[data-feita="true"] {
+  border-color: var(--accent-interface);
+  color: var(--bone);
+  background: var(--void);
+}
+.log-body {
+  padding: 0 var(--space-4) var(--space-4);
+  display: grid;
+  gap: var(--space-3);
+}
+.log-settings {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+.log-setting label {
+  display: block;
+  color: var(--silver);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: var(--space-2);
+}
+.log-step {
+  display: flex;
+  align-items: center;
+  border: var(--thread);
+  background: var(--void);
+}
+.log-step input {
+  flex: 1;
+  min-width: 0;
+  height: var(--target);
+  border: 0;
+  background: transparent;
+  text-align: center;
+  font: 650 22px/1 var(--font-secondary);
+  padding: 0;
+}
+.log-step .button-icon {
+  flex-shrink: 0;
+}
+.log-confirm {
+  width: 100%;
+  min-height: 60px;
+  font-size: var(--copy-medium);
+}
+.log-rest {
+  display: grid;
+  gap: var(--space-1);
+  border-left: 3px solid var(--accent-interface);
+  padding: var(--space-3) var(--space-4);
+  background: var(--void);
+}
+.log-rest strong {
+  font: 650 24px/1 var(--font-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.log-rule12 {
+  padding: 0 var(--space-4) var(--space-4);
+}
+.log-rule12 .option {
+  margin-top: 0;
+}
+.log-rule12 > div {
+  border-left: 3px solid var(--accent-interface);
+  padding: var(--space-3) var(--space-4);
+  margin-top: var(--space-3);
+  display: grid;
+  gap: var(--space-2);
+}
+.log-support {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  border-top: var(--thread);
+}
+.log-substitutes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+.log-substitutes .button {
+  width: 100%;
+  justify-content: flex-start;
+}
+.log-substitutes .button[aria-pressed="true"] {
+  border-color: var(--accent-interface);
+  background: var(--surface-2);
+}
+.log-close,
+.log-end .button {
+  width: 100%;
+  margin-top: var(--space-5);
+}
+.log-end {
+  margin-top: var(--space-5);
+}
+.log-end h2 {
+  margin-block: var(--space-2) var(--space-3);
+}
+.log .remove-record {
+  margin-top: var(--space-6);
+}
+/* Anotar a noite, os blocos e o peso: uma decisão por tela, e o toque grava. */
+.register {
+  display: grid;
+  gap: var(--space-4);
+}
+.register-setting {
+  display: grid;
+  gap: var(--space-3);
+  border-top: var(--thread);
+  padding-top: var(--space-3);
+}
+.register-weight {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 280px;
+}
+.register-back {
+  width: 100%;
+  margin-top: var(--space-4);
+}
+@media (min-width: 1600px) {
+  :root {
+    --nav-width: 240px;
+  }
+}
+@media (max-width: 1199px) {
+  :root {
+    --nav-width: 184px;
+    --breath-side: var(--space-6);
+  }
+  main {
+    padding: var(--space-6) var(--breath-side);
+  }
+  .bar-top {
+    padding-inline: var(--space-6);
+  }
+}
+@media (max-width: 899px) {
+  /* A barra de baixo existe só aqui: no monitor a navegação é lateral. As duas alturas são as reais, com a área
+     segura dentro: a de cima tem 65px (48 da marca, 16 de respiro e o fio); a de baixo, 72px (8 de respiro, 63 da
+     aba e o fio) mais o respiro de baixo, que vira a barrinha de início quando ela existe. */
+  :root {
+    --height-bar-top: calc(65px + env(safe-area-inset-top, 0px));
+    --height-bar-bottom: calc(72px + max(var(--space-2), env(safe-area-inset-bottom, 0px)));
+    --breath-side: var(--space-5);
+  }
+  .navigation-side {
+    inset: auto 0 0;
+    height: auto;
+    width: 100%;
+    padding: var(--space-2) var(--space-4) max(var(--space-2), env(safe-area-inset-bottom));
+    border-right: 0;
+    border-top: var(--thread);
+  }
+  .subscription {
+    display: none;
+  }
+  .subscription + .nav-main {
+    margin-top: 0;
+  }
+  .mark-top {
+    display: flex;
+  }
+  .nav-main {
+    flex-direction: row;
+    justify-content: space-around;
+    gap: var(--space-2);
+  }
+  .nav-main a {
+    flex: 1 1 0;
+    min-width: 0;
+    flex-direction: column;
+    padding: var(--space-2);
+    min-height: 58px;
+    gap: var(--space-1);
+    font-size: 12px;
+  }
+  .nav-mark {
+    display: none;
+  }
+  .app-body {
+    margin-left: 0;
+    padding-bottom: var(--height-bar-bottom);
+  }
+  .bar-top {
+    padding: calc(var(--space-2) + env(safe-area-inset-top, 0px)) var(--space-5) var(--space-2);
+  }
+  main {
+    padding: var(--space-6) var(--breath-side);
+  }
+}
+@media (max-width: 639px) {
+  :root {
+    --breath-side: var(--space-4);
+  }
+  main {
+    padding: var(--space-5) var(--breath-side);
+  }
+  .bar-top {
+    padding-inline: var(--space-4);
+  }
+  /* 16px, os dos campos: abaixo disso o Safari do iPhone dá zoom ao tocar no seletor. */
+  .period select {
+    min-height: var(--target);
+    padding: var(--space-2);
+  }
+  .panel {
+    padding: var(--space-5);
+  }
+  .section-head {
+    flex-wrap: wrap;
+  }
+  .section-head h2 {
+    font-size: 26px;
+  }
+  .self-deck .section-head h2 {
+    font-size: 26px;
+  }
+  .record-icon {
+    display: none;
+  }
+  .tabs-pillars {
+    gap: var(--space-2);
+    margin-bottom: var(--space-5);
+  }
+  .tabs-pillars a {
+    flex: 1;
+    padding: var(--space-3) var(--space-2);
+    gap: var(--space-2);
+    font-size: 14px;
+  }
+  .table-adapted thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+  .table-adapted tr {
+    display: block;
+    padding: var(--space-3);
+    border: var(--thread);
+    margin-bottom: var(--space-3);
+  }
+  .table-adapted td {
+    display: grid;
+    grid-template-columns: minmax(64px, 0.8fr) minmax(0, 1.5fr);
+    gap: var(--space-3);
+    padding: var(--space-2) 0;
+    border: 0;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+  }
+  .table-adapted td::before {
+    content: attr(data-rotulo);
+    color: var(--silver);
+    font-size: 12px;
+  }
+  .dialog-app {
+    width: calc(100% - 16px);
+    max-height: calc(
+      100dvh - 16px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)
+    );
+  }
+  .dialog-head h2 {
+    font-size: 26px;
+  }
+  .actions-form > .button {
+    flex: 1;
+  }
+  .chart text {
+    font-size: 22px;
+  }
+  .actions-form {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .actions-form > .button-copy {
+    align-self: flex-start;
+  }
+  /* No diálogo, o cancelar fica embaixo, mais perto do polegar; a ação que apaga sobe. */
+  .dialog-app .actions-form {
+    flex-direction: column-reverse;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Tela de toque: o `:hover` gruda depois do dedo sair, e o botão tocado ficava com cara de
+   pressionado ou desabilitado. Aqui cada hover volta ao estado de repouso. */
+@media (hover: none) {
+  .primary:hover:not(:disabled) {
+    background: var(--accent-interface);
+    border-color: var(--accent-interface);
+  }
+  .secondary:hover:not(:disabled) {
+    background: transparent;
+    border-color: var(--line);
+  }
+  .button-icon:hover {
+    background: transparent;
+  }
+  .button-copy:hover {
+    text-decoration-color: var(--line-strong);
+  }
+  .nav-main a:hover:not([aria-current]) {
+    color: var(--silver);
+    background: transparent;
+  }
+  .tabs-data button:hover,
+  .tabs-pillars a:hover {
+    background: transparent;
+  }
+}
+
+.wordmark {
+  display: block;
+  width: 142px;
+  height: auto;
+}
+[data-theme="cartaz"] .wordmark {
+  filter: brightness(0);
+}
+
+/* ---- Reset total, no fim da aba EU ----------------------------------------
+   --danger só no botão (MOV-S15): o painel é moldura neutra como qualquer
+   outra, sem barra vermelha própria puxando o olho fora de foco. */
+.button.danger {
+  background: transparent;
+  border-color: var(--danger);
+  color: var(--danger);
+}
+.button.danger:hover:not(:disabled) {
+  background: var(--danger);
+  color: var(--void);
+}
+
+/* A Home: o painel "Natural Cresce" da landing. Tela cheia, sangrando até as
+   bordas do corpo, com os quatro cantos, o grão, o campo de pontos das "três
+   perguntas" ao fundo e a headline de cartaz em duas linhas. O gesto fica no
+   terço de baixo, sob a marquise, onde o polegar chega. Abaixo do painel, o
+   "Também hoje" e o rodapé da landing. */
+main:has(> .today-screen) {
+  max-width: none;
+  width: 100%;
+  padding: 0;
+}
+.today-screen {
+  display: flex;
+  flex-direction: column;
+}
+.today-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100svh - var(--height-bar-top) - var(--height-bar-bottom));
+  padding-block: var(--space-6) var(--space-5);
+  overflow: clip;
+}
+.today-center,
+.today-action {
+  position: relative;
+  z-index: 1;
+}
+.today-corner--se {
+  top: 0;
+  left: 0;
+}
+.today-corner--sd {
+  top: 0;
+  right: 0;
+}
+.today-corner--id {
+  bottom: 0;
+  right: 0;
+}
+.today-corner--ie {
+  bottom: 0;
+  left: 0;
+}
+.today-center,
+.today-footer-grid,
+.today-footer-base,
+.today-footer-range {
+  width: 100%;
+  max-width: 1080px;
+  margin-inline: auto;
+  padding-inline: var(--breath-side);
+}
+.today-center {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding-block: var(--space-4);
+}
+/* Sem `acao`/`crus` embaixo (a EU e o Social Vibe, só título), o centro sozinho ficava baixo demais no painel
+   inteiro: essa folga a mais no pé sobe o bloco centralizado um pouco, sem virar `flex-start` seco. */
+.today-panel:not(:has(.today-action)) .today-center {
+  padding-bottom: var(--space-9);
+}
+/* O `display-xxl` da landing, valor por valor: o mesmo tamanho do "Natural Cresce". */
+.today-display {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  margin-block: var(--space-2);
+  font: var(--weight-black) clamp(72px, 27vw, 240px) / 0.86 var(--font-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  hyphens: none;
+}
+@media (max-height: 700px) {
+  .today-display {
+    font-size: clamp(56px, 20vw, 120px);
+  }
+}
+.today-screen--start .today-display {
+  font-size: clamp(2.75rem, 10vw, 6.5rem);
+  line-height: 1;
+  overflow-wrap: anywhere;
+}
+.today-screen--start .today-center .overtitle {
+  font: 500 0.875rem/1.4 var(--font-tertiary);
+  letter-spacing: normal;
+  text-transform: none;
+}
+.today-line {
+  display: block;
+}
+/* Com `line-height: .86` o til e o acento de uma linha caem em cima das letras da linha de cima: a linha acentuada ganha a altura do acento. */
+.today-line + .today-line.with-accent {
+  padding-top: 0.2em;
+}
+.today-body {
+  max-width: 65ch;
+  margin-top: var(--space-3);
+  color: var(--silver);
+  font-size: 18px;
+  line-height: 1.6;
+}
+.today-body strong {
+  color: var(--bone);
+  font-weight: 600;
+}
+.today-panel > .dot-field {
+  z-index: 0;
+}
+/* O modelo 3D opcional do PainelCartaz (o raio do Mural da Vibe): mesma camada da malha de pontos, atrás do título. */
+.today-panel > .model-3d {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+.today-action {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-5) var(--breath-side) 0;
+  text-align: center;
+}
+/* As pontas soltas da capa da Chapa 3: por cima de tudo, sem pegar clique. */
+.today-tip {
+  position: absolute;
+  z-index: 3;
+  width: 30px;
+  height: 30px;
+  opacity: 0;
+  pointer-events: none;
+  fill: var(--accent-interface);
+  animation: drift-1 19s ease-in-out infinite;
+}
+.today-tip:nth-of-type(even) {
+  fill: var(--accent-interface);
+}
+.today-tip--1 {
+  top: 8%;
+  left: 8%;
+}
+.today-tip--2 {
+  top: 13%;
+  left: 76%;
+  width: 22px;
+  height: 22px;
+  animation: drift-2 24s -8s ease-in-out infinite;
+}
+.today-tip--3 {
+  top: 6%;
+  left: 42%;
+  width: 38px;
+  height: 38px;
+  animation: drift-3 27s -16s ease-in-out infinite;
+}
+.today-tip--4 {
+  top: 4%;
+  left: 60%;
+  width: 26px;
+  height: 26px;
+  animation: drift-4 21s -4s ease-in-out infinite;
+}
+.today-tip--5 {
+  top: 16%;
+  left: 24%;
+  width: 34px;
+  height: 34px;
+  animation: drift-5 25s -12s ease-in-out infinite;
+}
+.today-tip--6 {
+  top: 10%;
+  left: 90%;
+  width: 24px;
+  height: 24px;
+  animation: drift-6 30s -20s ease-in-out infinite;
+}
+.today-tip--7 {
+  top: 45%;
+  left: 15%;
+  animation: drift-7 17s -6s ease-in-out infinite;
+}
+.today-tip--8 {
+  top: 60%;
+  left: 55%;
+  width: 36px;
+  height: 36px;
+  animation: drift-8 23s -14s ease-in-out infinite;
+}
+.today-tip--9 {
+  top: 78%;
+  left: 30%;
+  width: 28px;
+  height: 28px;
+  animation: drift-9 26s -2s ease-in-out infinite;
+}
+.today-tip--10 {
+  top: 85%;
+  left: 68%;
+  width: 32px;
+  height: 32px;
+  animation: drift-10 29s -18s ease-in-out infinite;
+}
+@keyframes drift-1 {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0deg);
+  }
+  12% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 0.7;
+    transform: translate(9vw, -6vh) rotate(70deg);
+  }
+  88% {
+    opacity: 0.4;
+  }
+}
+@keyframes drift-2 {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0deg);
+  }
+  15% {
+    opacity: 0.6;
+  }
+  50% {
+    opacity: 0.75;
+    transform: translate(-11vw, 8vh) rotate(-95deg);
+  }
+  85% {
+    opacity: 0.35;
+  }
+}
+@keyframes drift-3 {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0deg);
+  }
+  18% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 0.65;
+    transform: translate(6vw, 10vh) rotate(50deg);
+  }
+  82% {
+    opacity: 0.3;
+  }
+}
+@keyframes drift-4 {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0deg);
+  }
+  14% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 0.68;
+    transform: translate(-8vw, 7vh) rotate(-60deg);
+  }
+  86% {
+    opacity: 0.32;
+  }
+}
+@keyframes drift-5 {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0deg);
+  }
+  16% {
+    opacity: 0.6;
+  }
+  50% {
+    opacity: 0.72;
+    transform: translate(10vw, 5vh) rotate(85deg);
+  }
+  84% {
+    opacity: 0.38;
+  }
+}
+@keyframes drift-6 {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0deg);
+  }
+  20% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.6;
+    transform: translate(-7vw, -8vh) rotate(-40deg);
+  }
+  80% {
+    opacity: 0.28;
+  }
+}
+@keyframes drift-7 {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0deg);
+  }
+  13% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 0.65;
+    transform: translate(8vw, 9vh) rotate(55deg);
+  }
+  87% {
+    opacity: 0.3;
+  }
+}
+@keyframes drift-8 {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0deg);
+  }
+  17% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 0.7;
+    transform: translate(-9vw, -7vh) rotate(-75deg);
+  }
+  83% {
+    opacity: 0.34;
+  }
+}
+@keyframes drift-9 {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0deg);
+  }
+  19% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 0.62;
+    transform: translate(7vw, -8vh) rotate(65deg);
+  }
+  81% {
+    opacity: 0.3;
+  }
+}
+@keyframes drift-10 {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0deg);
+  }
+  11% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 0.68;
+    transform: translate(-10vw, 6vh) rotate(-50deg);
+  }
+  89% {
+    opacity: 0.32;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .today-tip {
+    display: none;
+  }
+}
+.today-action .button,
+.button.vibe-wall__more {
+  width: 100%;
+  max-width: 420px;
+  min-height: 60px;
+  font-size: var(--copy-medium);
+}
+.today-raw {
+  justify-content: center;
+  margin-top: 0;
+}
+
+/* ---- Também hoje: a troca de régua no escuro, sobre o campo de pontos ----
+   A rede em perspectiva das "três perguntas" fica atrás de tudo; os cartões
+   têm superfície própria, então o único texto direto sobre ela é a cabeça. */
+.ruler-block {
+  position: relative;
+  overflow: clip;
+  padding-block: var(--space-8);
+  border-top: var(--thread);
+  background: var(--void);
+}
+.ruler-block > .dot-field {
+  z-index: 0;
+}
+.ruler-block > :not(.dot-field) {
+  position: relative;
+  z-index: 1;
+}
+.ruler-grid {
+  width: 100%;
+  max-width: 1080px;
+  margin-inline: auto;
+  padding-inline: var(--breath-side);
+}
+.ruler-head {
+  margin-bottom: var(--space-6);
+}
+.ruler-head h2 {
+  margin-top: var(--space-3);
+  max-width: 12ch;
+  font: var(--weight-black) clamp(40px, 9vw, 64px) / 1 var(--font-secondary);
+  text-transform: uppercase;
+}
+/* ---- Cartas do dia: os gestos de "Também hoje" e as abas, em quadrados ----
+   A palavra gigante é a régua do cartaz do topo (PROJETO vazado, LITHIUM cheio):
+   vazada enquanto o gesto falta, cheia depois de anotado hoje. Em repouso a
+   carta é neutra; o acento só aparece no toque, em corte seco. */
+.card-day {
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  aspect-ratio: 1;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  background: var(--surface-1);
+  border: 1px solid var(--line);
+  color: var(--bone);
+  text-decoration: none;
+  transition: border-color var(--motion-fast) var(--ease-cut-2);
+}
+.card-day-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-2);
+  color: var(--silver);
+  font: 500 13px/1.4 var(--font-tertiary);
+}
+.card-day-state {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.card-day[data-feito] .card-day-state {
+  color: var(--bone);
+}
+.card-day-heading {
+  font: 700 clamp(32px, 7vw, 40px) / 1 var(--font-secondary);
+  text-transform: uppercase;
+}
+.card-day-copy {
+  max-width: 32ch;
+  color: var(--silver);
+  font-size: 16px;
+  line-height: 1.5;
+}
+.card-day-word {
+  position: absolute;
+  z-index: -1;
+  left: calc(var(--space-5) - 0.04em);
+  bottom: var(--target);
+  font: 800 32.4cqi / 0.9 var(--font-secondary);
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: transparent;
+  -webkit-text-stroke: 1px var(--line-strong);
+  pointer-events: none;
+  transition: -webkit-text-stroke-color var(--motion-fast) var(--ease-cut-2);
+}
+.also-today .card-day[data-feito] .card-day-word,
+.also-today .card-day[data-feito]:hover .card-day-word {
+  font-weight: var(--weight-black);
+  line-height: 0.86;
+  letter-spacing: 0.01em;
+  -webkit-text-stroke: 1.5px var(--bone);
+  color: var(--bone);
+}
+.card-day-arrow {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  display: grid;
+  place-items: center;
+  width: var(--target);
+  height: var(--target);
+  border: 1px solid var(--line);
+  background: var(--surface-1);
+  transition:
+    background-color var(--motion-fast) var(--ease-cut-2),
+    color var(--motion-fast) var(--ease-cut-2),
+    border-color var(--motion-fast) var(--ease-cut-2);
+}
+.card-day:hover,
+.card-day:focus-visible {
+  border-color: var(--line-strong);
+}
+.card-day:hover .card-day-word,
+.card-day:focus-visible .card-day-word {
+  -webkit-text-stroke-color: var(--silver);
+}
+.card-day:hover .card-day-arrow,
+.card-day:focus-visible .card-day-arrow {
+  border-color: var(--accent-interface);
+  background: var(--accent-interface);
+  color: var(--on-accent);
+}
+/* Mesmo vocabulário dos atalhos do Registro: cor do pilar, filete no topo, selo de estado e tom de fundo quando feito. */
+.card-day {
+  --color: var(--accent-interface);
+  --on: var(--on-accent);
+  transition:
+    border-color var(--motion-fast) var(--ease-cut-2),
+    background-color var(--motion-fast) var(--ease-cut-2),
+    transform var(--motion-fast) var(--ease-cut-2);
+}
+.card-day:hover,
+.card-day:focus-visible {
+  border-color: var(--color);
+  background: color-mix(in srgb, var(--color) 14%, var(--surface-1));
+  transform: translateY(-2px);
+}
+.card-day:hover .card-day-word,
+.card-day:focus-visible .card-day-word {
+  -webkit-text-stroke-color: var(--silver);
+}
+.card-day:hover .card-day-arrow,
+.card-day:focus-visible .card-day-arrow {
+  border-color: var(--color);
+  background: var(--color);
+  color: var(--on);
+}
+.card-day-top > svg {
+  color: var(--color);
+}
+.card-day-state {
+  padding: 0 8px;
+  box-shadow: inset 0 0 0 1px var(--line);
+  border-radius: 999px;
+}
+.card-day-state::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--line-strong);
+}
+.card-day[data-feito] .card-day-state {
+  box-shadow: inset 0 0 0 1px var(--color);
+}
+.card-day[data-feito] .card-day-state::before {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .card-day {
+    transition: none;
+  }
+  .card-day:hover {
+    transform: none;
+  }
+}
+@media (min-width: 768px) {
+  .card-day {
+    padding: var(--space-6);
+  }
+  .card-day-word {
+    left: calc(var(--space-6) - 0.04em);
+  }
+}
+@media (min-width: 1024px) {
+  .ruler-grid {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    column-gap: var(--space-6);
+    align-items: start;
+  }
+  .ruler-head {
+    grid-column: 1 / span 4;
+    position: sticky;
+    top: var(--space-7);
+    margin-bottom: 0;
+  }
+}
+/* ---- O topo da EU: o manifesto das "Doze semanas" da landing -------------
+   Fio vertical no acento à esquerda, título gigante em linhas quebradas à mão
+   ao lado dele, e a tese deslocada para a direita e para baixo, com os termos
+   no acento. Só a cabeça: a régua e os cartões da landing ficam lá. */
+.model-3d {
+  position: relative;
+  width: 100%;
+  overflow: clip;
+}
+.model-3d > .dot-field {
+  z-index: 0;
+}
+.model-3d-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+/* `pan-y`: o dedo ainda rola a página na vertical; só o giro (qualquer direção, arrastando) fica com o canvas. */
+.model-3d-stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  touch-action: pan-y;
+  cursor: grab;
+  transition: opacity 1.1s ease-out;
+}
+.model-3d-stage canvas:active {
+  cursor: grabbing;
+}
+.model-3d-stage canvas[data-pronto] {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .model-3d-stage canvas {
+    transition: none;
+  }
+}
+.today-dumbbell {
+  height: clamp(280px, 50vw, 440px);
+  max-width: 1080px;
+  margin: var(--space-6) auto;
+}
+/* Na Hoje o 3D é uma faixa de ponta a ponta com os próprios fios; o rodapé logo abaixo não repete o seu. */
+.today-dumbbell-range {
+  --stage: clamp(280px, 50vw, 440px);
+  height: calc(var(--stage) * 1.25);
+  max-width: none;
+  margin: 0;
+  border-block: var(--thread);
+}
+/* A faixa é 25% mais alta que o palco: o modelo se ajusta à altura do palco, então ele fica na medida antiga, no meio, e só o fundo cresce. */
+.today-dumbbell-range > .model-3d-stage {
+  inset: 50% 0 auto;
+  height: var(--stage);
+  translate: 0 -50%;
+}
+.today-dumbbell-range + .today-footer {
+  border-top: 0;
+}
+/* ---- A EU no mesmo idioma: cada painel vira um cartão da troca de régua ----
+   Sem empilhar grudando: os cartões da EU são altos, e o seguinte cobriria o
+   que ainda não foi lido. O índice vem do contador, sem tocar no markup. */
+.ruler-block + .ruler-block {
+  border-top: var(--thread);
+}
+/* A EU segue o protocolo ativo, como o resto do app. */
+.self-deck {
+  --accent-card: var(--accent-interface);
+  counter-reset: carta;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.self-deck > .panel {
+  position: relative;
+  padding: var(--space-5);
+  background: var(--surface-1);
+  border: 1px solid var(--line-strong);
+  border-left: 2px solid var(--accent-card);
+}
+.self-deck > .panel:nth-child(even) {
+  background: var(--surface-2);
+}
+.self-deck > .panel::before {
+  counter-increment: carta;
+  content: counter(carta, decimal-leading-zero);
+  display: block;
+  margin-bottom: var(--space-3);
+  color: var(--accent-card);
+  font: 700 13px/1 var(--font-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+.self-deck .section-head h2,
+.self-deck .panel h2 {
+  font: 700 clamp(32px, 7vw, 48px) / 1 var(--font-secondary);
+  text-transform: uppercase;
+}
+.self-deck .section-head {
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--line);
+}
+@media (min-width: 768px) {
+  .self-deck > .panel {
+    padding: var(--space-6);
+  }
+}
+/* As quatro partes da EU: as abas dos protocolos, coladas no fio do bloco que abrem. */
+.tabs-self {
+  width: calc(100% - 2 * var(--breath-side));
+  max-width: calc(1080px - 2 * var(--breath-side));
+  margin: var(--space-3) auto 0;
+  border-bottom: 0;
+}
+.tabs-self a {
+  min-height: 44px;
+  padding-top: var(--space-2);
+  padding-bottom: var(--space-2);
+}
+/* A régua de abas já ocupa o topo da tela: o cartaz que vem logo abaixo desconta a altura dela, senão passa por baixo da barra inferior. */
+.tabs-self + .today-panel,
+.tabs-self + .vibe-wall > .today-panel {
+  min-height: calc(
+    100svh - var(--height-bar-top) - var(--height-bar-bottom) - 44px - var(--space-3)
+  );
+}
+/* A foto do mês: primeira e última lado a lado, e a linha do tempo em miniaturas. */
+/* Corpo: peso em destaque, medidas em cartões e as fotos como linha do tempo. */
+.weight-current {
+  font: 900 clamp(56px, 14vw, 88px)/0.9 var(--font-secondary);
+  font-variant-numeric: tabular-nums;
+}
+/* Peso corporal, a versão de cartaz: o número em escala de título, a curva com área e o ponto de agora em anel, e os extremos em três células. */
+:is(.body-weight, .body-photos) .weight-current {
+  font-size: clamp(72px, 22vw, 104px);
+  line-height: 0.82;
+  letter-spacing: 0.01em;
+}
+.chart-line {
+  stroke: var(--accent-interface);
+}
+.chart-area {
+  fill: color-mix(in srgb, var(--accent-interface) 14%, transparent);
+}
+.body-weight .chart circle.chart-now {
+  fill: var(--accent-interface);
+  stroke: var(--bone);
+  stroke-width: 2;
+}
+.weight-extremes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  margin: var(--space-5) 0 0;
+  padding: 0;
+  list-style: none;
+  border: var(--thread);
+  background: var(--line);
+}
+.weight-extremes li {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  background: var(--surface-2);
+}
+.weight-extremes span {
+  color: var(--silver);
+  font: 600 12px/1.3 var(--font-tertiary);
+}
+.weight-extremes b {
+  color: var(--bone);
+  font: 800 clamp(24px, 7vw, 32px)/1 var(--font-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.measures-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  gap: var(--space-3);
+  border: 0;
+  background: transparent;
+  margin-top: var(--space-4);
+}
+.measures-grid li {
+  align-content: start;
+  border: var(--thread);
+}
+.measures-grid li > span:last-child {
+  font-weight: 400;
+}
+.measures-grid b {
+  font-size: clamp(36px, 10vw, 48px);
+}
+.measures-grid .measure-delta {
+  justify-self: start;
+  color: var(--bone);
+}
+.weight-extremes small {
+  color: var(--silver);
+  font-size: 0.5em;
+  text-transform: uppercase;
+}
+.body-weight .chart {
+  margin-top: var(--space-5);
+  padding: var(--space-3);
+  border: var(--thread);
+  background: var(--surface-2);
+  box-sizing: border-box;
+}
+.body-weight .chart polyline {
+  stroke-width: 3;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.body-weight .chart circle {
+  fill: var(--surface-2);
+  stroke: var(--accent-interface);
+  stroke-width: 2;
+}
+/* Recordes pessoais, o pódio: a posição em escala de cartaz atrás, o nome e a data ao lado, a carga grande e a barra contra a maior das três. */
+.podium li {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-4) var(--space-5);
+  border: var(--thread);
+  background: var(--surface-2);
+}
+.podium li[data-posicao="1"] {
+  border-color: var(--accent-interface);
+}
+.podium-position {
+  position: absolute;
+  z-index: -1;
+  right: var(--space-3);
+  top: -0.08em;
+  font: var(--weight-black) 120px/1 var(--font-secondary);
+  color: transparent;
+  -webkit-text-stroke: 1px var(--line-strong);
+  pointer-events: none;
+}
+.podium li[data-posicao="1"] .podium-position {
+  -webkit-text-stroke: 1.5px var(--bone);
+}
+.podium .value-number {
+  font: 900 clamp(56px, 16vw, 72px)/0.85 var(--font-secondary);
+  white-space: normal;
+  color: var(--bone);
+}
+.podium .value-number small {
+  margin-left: 0.12em;
+  color: var(--silver);
+  font: 700 0.32em/1 var(--font-secondary);
+  text-transform: uppercase;
+}
+.podium-bar {
+  position: absolute;
+  inset: auto 0 0;
+  height: 4px;
+  background: var(--line);
+}
+.podium-bar::before {
+  content: "";
+  display: block;
+  height: 100%;
+  width: calc(var(--part) * 100%);
+  background: var(--accent-interface);
+}
+@media (min-width: 1024px) {
+  .self-deck {
+    grid-column: 6 / -1;
+  }
+}
+
+/* ---- O rodapé da landing (RodapeLegal) ---------------------------------- */
+.today-footer {
+  border-top: var(--thread);
+  color: var(--silver);
+}
+.today-footer-notice strong {
+  color: var(--bone);
+}
+.today-footer-range {
+  max-width: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  padding-block: var(--space-8);
+  background: var(--accent-interface);
+  color: var(--void);
+}
+.today-footer-wordmark {
+  width: 100%;
+  max-width: 720px;
+  height: auto;
+  filter: brightness(0);
+}
+.today-footer-tagline {
+  align-self: flex-end;
+  max-width: 14ch;
+  text-align: right;
+  font: 600 clamp(32px, 6vw, 64px)/1.02 var(--font-secondary);
+}
+@media (min-width: 900px) {
+  .today-footer-range {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding-inline: max(var(--breath-side), calc((100% - 1080px) / 2 + var(--breath-side)));
+  }
+  .today-footer-wordmark {
+    width: 55%;
+  }
+}
+.copy-module .list-table li + li {
+  margin-top: var(--space-4);
+}
+.copy-module .list-table li p + p {
+  margin-top: var(--space-1);
+}

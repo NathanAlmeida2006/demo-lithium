@@ -1,0 +1,904 @@
+/* As tarefas de Registro usam a mesma capa e os mesmos tokens de Hoje/EU.
+   O treino abre espaço para fotos; os registros rápidos destacam o controle. */
+main:has(> .record-internal) {
+  width: 100%;
+  max-width: none;
+  padding: 0;
+}
+.record-internal {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
+.register.record-internal {
+  display: block;
+}
+.log.record-internal {
+  position: relative;
+  overflow: clip;
+}
+.log.record-internal > .dot-field {
+  z-index: 0;
+}
+/* O diálogo fica de fora: relativo, o modal do navegador vira absoluto e abre no topo da página, longe de quem tocou. */
+.log.record-internal > :not(.dot-field, dialog) {
+  position: relative;
+  z-index: 1;
+}
+.note-envelope {
+  width: 100%;
+  max-width: 1080px;
+  margin-inline: auto;
+  padding-inline: var(--breath-side);
+}
+.note-cover {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  margin: 0;
+  border-bottom: var(--thread);
+}
+.note-cover > .dot-field {
+  z-index: -1;
+}
+.note-cover > .note-envelope {
+  padding-block: var(--space-4) var(--space-7);
+}
+.note-navigation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+  color: var(--silver);
+  font-size: 13px;
+}
+.note-navigation .back-app {
+  margin: 0;
+}
+.note-navigation time {
+  white-space: nowrap;
+}
+.note-heading {
+  padding-left: var(--space-5);
+  border-left: 2px solid var(--accent-interface);
+  min-width: 0;
+}
+.note-heading h1 {
+  max-width: 16ch;
+  margin: var(--space-3) 0 var(--space-4);
+  font: 800 clamp(48px, 6.5vw, 88px)/0.98 var(--font-secondary);
+  letter-spacing: 0.01em;
+  text-wrap: balance;
+}
+.note-heading .copy-secondary {
+  max-width: 58ch;
+  font-size: 16px;
+}
+.note-grid {
+  display: grid;
+  gap: var(--space-6);
+  padding-block: var(--space-7);
+  align-items: start;
+}
+.note-context > svg {
+  color: var(--silver);
+  margin-bottom: var(--space-4);
+}
+.note-context h2 {
+  max-width: 14ch;
+  font: 700 clamp(30px, 4vw, 40px)/1.1 var(--font-secondary);
+  text-transform: uppercase;
+}
+.note-context > p {
+  max-width: 34ch;
+  margin-top: var(--space-4);
+  color: var(--silver);
+}
+.note-context > .button-copy {
+  margin-top: var(--space-4);
+}
+.record-internal .log-step input {
+  border: 0;
+  background: transparent;
+  padding: 0;
+}
+.note-role {
+  background: var(--surface-1);
+  color: var(--bone);
+  padding: var(--space-6);
+  border: var(--thread);
+}
+.note-role > h2 {
+  font: 700 32px/1.1 var(--font-secondary);
+  margin-bottom: var(--space-5);
+}
+.note-role .log-rest {
+  margin-top: var(--space-5);
+  border-left-color: var(--accent-interface);
+  background: var(--surface-2);
+  padding: var(--space-4);
+}
+.note-role .error {
+  margin-top: var(--space-4);
+}
+.note-closing .register-back {
+  margin: 0;
+}
+.note-closing .remove-record {
+  margin-top: var(--space-5);
+}
+/* Remover do histórico: o pedido discreto, e a confirmação como um painel de perigo, com os dois botões do mesmo tamanho. */
+.remove-record .remove-request {
+  width: 100%;
+  color: var(--silver);
+  border: var(--thread);
+  border-style: dashed;
+}
+.remove-record .remove-request:hover {
+  color: var(--danger);
+  border-color: var(--danger);
+  text-decoration: none;
+}
+.remove-confirm {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-3) var(--space-4);
+  align-items: start;
+  padding: var(--space-4);
+  border: 1px solid var(--danger);
+  border-left-width: 3px;
+  background: var(--surface-1);
+  animation: body-enter var(--motion-slow) var(--ease-expo) both;
+}
+.remove-confirm > svg {
+  margin-top: 2px;
+  color: var(--danger);
+}
+.remove-confirm strong {
+  display: block;
+  font: 700 22px/1.15 var(--font-secondary);
+  letter-spacing: 0.01em;
+  text-wrap: balance;
+}
+.remove-confirm p {
+  margin-top: var(--space-1);
+  color: var(--silver);
+}
+.remove-confirm .button {
+  grid-column: 1 / -1;
+  width: 100%;
+}
+@media (min-width: 640px) {
+  .remove-confirm .button {
+    grid-column: auto;
+  }
+  .remove-confirm {
+    grid-template-columns: auto 1fr auto auto;
+    align-items: center;
+  }
+}
+.weight-previous dt {
+  color: var(--silver);
+  font-size: 14px;
+}
+/* O campo é a medida. O histórico fica ao lado, sem ocupar o controle. */
+.weight-previous dd {
+  margin: var(--space-2) 0 0;
+}
+.weight-previous dd:not(.copy-secondary) {
+  font: 600 48px/1 var(--font-secondary);
+}
+.weight-previous dd span {
+  font-size: 24px;
+}
+.weight-internal .register-weight {
+  max-width: none;
+}
+.weight-measure .log-setting label {
+  text-align: center;
+  font-size: 16px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.weight-measure .log-step {
+  border: 0;
+  background: transparent;
+  padding-block: var(--space-4);
+}
+.weight-measure .log-step input {
+  height: 116px;
+  font-size: clamp(64px, 10vw, 96px);
+}
+.weight-measure .log-step .button-icon {
+  width: 56px;
+  height: 56px;
+  border: var(--thread);
+}
+.weight-instruction {
+  text-align: center;
+  margin-bottom: var(--space-5);
+}
+/* As medidas do corpo, recolhidas junto do peso: opcionais, duas por linha. */
+.weight-measures {
+  margin-bottom: var(--space-5);
+}
+.weight-measures > button {
+  justify-content: space-between;
+}
+.weight-measures-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+.weight-measures-fields > p {
+  grid-column: 1 / -1;
+}
+/* Ficha de treino: configuração, progresso e os movimentos em sequência. */
+.workout-internal .note-envelope {
+  max-width: 1120px;
+}
+.workout-internal .log-choice {
+  align-content: center;
+  gap: var(--space-2);
+}
+.workout-choice-label {
+  color: var(--silver);
+  font-size: 13px;
+}
+.workout-choice-label:not(:first-child) {
+  margin-top: var(--space-3);
+}
+.workout-internal .log-choice .tabs-data {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+.workout-internal .log-choice .tabs-data:last-child {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.workout-internal .tabs-data button {
+  padding-inline: var(--space-2);
+  font: 600 16px/1.3 var(--font-secondary);
+  background: var(--surface-1);
+}
+.workout-internal .tabs-data button[aria-pressed="true"] {
+  background: var(--accent-interface);
+  color: var(--on-accent);
+  border-color: var(--accent-interface);
+}
+.workout-content {
+  padding-block: var(--space-6) var(--space-7);
+}
+.workout-prep {
+  display: grid;
+  gap: var(--space-4);
+  align-items: start;
+  margin-bottom: var(--space-6);
+}
+/* Como treinar nesta fase: um cartão que abre, e a regra em frases curtas, uma por linha. */
+.workout-guidance {
+  border: var(--thread);
+  background: var(--surface-1);
+  transition: border-color var(--motion-base);
+}
+.workout-guidance[open] {
+  border-color: var(--line-strong);
+}
+.workout-guidance summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: 64px;
+  padding: var(--space-3) var(--space-4);
+  color: var(--bone);
+  list-style: none;
+}
+.workout-guidance summary::-webkit-details-marker {
+  display: none;
+}
+.workout-guidance summary > svg {
+  flex: none;
+  color: var(--silver);
+  transition: transform var(--motion-base) var(--ease-expo);
+}
+.workout-guidance[open] summary > svg {
+  transform: rotate(180deg);
+  color: var(--accent-interface);
+}
+.workout-guidance-heading {
+  display: grid;
+  gap: 2px;
+  font: 700 20px/1.1 var(--font-secondary);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.workout-guidance-heading small {
+  color: var(--accent-interface);
+  font: 700 13px/1.4 var(--font-secondary);
+  letter-spacing: 0.14em;
+}
+.workout-guidance ul {
+  list-style: none;
+  margin: 0;
+  padding: var(--space-2) var(--space-4) var(--space-4);
+  display: grid;
+  gap: var(--space-3);
+  border-top: var(--thread);
+  animation: body-enter var(--motion-slow) var(--ease-expo) both;
+}
+.workout-guidance li {
+  position: relative;
+  padding-left: var(--space-5);
+  color: var(--silver);
+  max-width: 65ch;
+}
+.workout-guidance li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.6em;
+  width: 8px;
+  height: 8px;
+  background: var(--line-strong);
+}
+.workout-guidance li[data-objetivo="true"] {
+  margin-top: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-left: 3px solid var(--accent-interface);
+  background: var(--void);
+  color: var(--bone);
+}
+.workout-guidance li[data-objetivo="true"]::before {
+  content: none;
+}
+.workout-guidance li strong {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--accent-interface);
+  font: 700 13px/1.4 var(--font-secondary);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.workout-progress {
+  padding-top: var(--space-3);
+  color: var(--silver);
+}
+.workout-progress p {
+  font: 600 22px/1.1 var(--font-secondary);
+  letter-spacing: 0.02em;
+  color: var(--bone);
+}
+.workout-progress progress {
+  height: 8px;
+  margin-block: var(--space-3) 0;
+}
+.workout-progress progress::-webkit-progress-value {
+  transition: width var(--motion-celebration) var(--ease-expo);
+}
+.workout-condition {
+  margin-bottom: var(--space-5);
+}
+/* Cada exercício é um cartão: fechado, uma linha com a foto e as barrinhas das séries; aberto, o vídeo, as séries e os controles. */
+.workout-internal .log-list {
+  gap: var(--space-3);
+}
+.workout-internal .log-exercise {
+  border: 1px solid var(--line);
+  background: var(--surface-1);
+  transition:
+    border-color var(--motion-base),
+    background var(--motion-base);
+}
+.workout-internal .log-exercise[data-estado="agora"] {
+  border-color: var(--accent-interface);
+  box-shadow: inset 3px 0 0 var(--accent-interface);
+}
+.workout-internal .log-exercise[data-estado="feito"] {
+  color: var(--bone);
+  border-color: var(--line);
+}
+.workout-internal .log-heading {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: 96px;
+  padding: var(--space-3);
+}
+.workout-internal .log-heading-copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.workout-internal .log-heading .log-order {
+  min-width: 0;
+  font: 700 13px/1.4 var(--font-secondary);
+  letter-spacing: 0.14em;
+  color: var(--silver);
+}
+.workout-internal .log-exercise[data-estado="agora"] .log-order {
+  color: var(--accent-interface);
+}
+.workout-internal .log-heading strong {
+  font: 700 22px/1.1 var(--font-secondary);
+  letter-spacing: 0.01em;
+  text-wrap: balance;
+}
+.workout-internal .log-heading .copy-secondary {
+  margin: 0;
+  font-size: 14px;
+}
+/* Só o símbolo à mostra no celular; o texto continua para quem lê com leitor de tela e aparece em tela larga. */
+.workout-internal .log-heading .exercise-state {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  font-size: 0;
+  color: var(--silver);
+}
+.workout-internal .log-heading .exercise-state > span {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: var(--thread);
+  font-size: 22px;
+  line-height: 1;
+  color: var(--bone);
+}
+.workout-internal .log-exercise[data-estado="feito"] .exercise-state > svg {
+  width: 36px;
+  height: 36px;
+  padding: 8px;
+  background: var(--accent-interface);
+  color: var(--on-accent);
+  animation: stamp var(--motion-celebration) var(--ease-expo) both;
+}
+.workout-internal .log-exercise[data-estado="agora"] .exercise-state > span {
+  border-color: var(--accent-interface);
+}
+/* A foto: a do padrão de movimento do exercício. Esmaecida enquanto espera, em cor quando é a vez, em cinza quando feito. */
+.exercise-media {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background: var(--void);
+}
+.exercise-media img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.workout-internal .log-heading .exercise-media {
+  width: 72px;
+  height: 72px;
+  border: var(--thread);
+}
+.log-exercise[data-estado="espera"] .exercise-media img {
+  filter: saturate(0.55) brightness(0.75);
+  transition: filter var(--motion-slow);
+}
+.log-exercise[data-estado="feito"] .exercise-media img {
+  filter: grayscale(1) brightness(0.5);
+}
+.workout-internal .log-heading:hover .exercise-media img {
+  filter: none;
+}
+.exercise-grid {
+  display: grid;
+  gap: var(--space-4);
+  padding: 0;
+}
+.log-exercise[data-aberto="true"] .exercise-grid {
+  padding: 0 var(--space-3) var(--space-4);
+}
+.exercise-record {
+  min-width: 0;
+}
+.exercise-media-hero {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border: var(--thread);
+  animation: media-enter var(--motion-slow) var(--ease-expo) both;
+}
+/* O herói com imagem do exercício: a figura inteira (contain) sobre o cinza das imagens, e a posição final aparece e some por cima da inicial. */
+.exercise-media[data-imagem="true"] {
+  background: #eee;
+}
+.exercise-media[data-imagem="true"] img {
+  object-fit: contain;
+}
+.exercise-media[data-imagem="true"]:not(.exercise-media-hero) img {
+  object-fit: cover;
+}
+.exercise-media-hero[data-imagem="true"] {
+  aspect-ratio: 4 / 3;
+}
+.exercise-media-end {
+  opacity: 0;
+  animation: media-swap 3.2s ease-in-out infinite;
+}
+@keyframes media-swap {
+  0%,
+  35% {
+    opacity: 0;
+  }
+  50%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .exercise-media-end {
+    animation: none;
+  }
+}
+.exercise-media-standard {
+  position: absolute;
+  z-index: 1;
+  top: var(--space-3);
+  left: var(--space-3);
+  padding: 0 var(--space-2);
+  background: var(--accent-interface);
+  color: var(--on-accent);
+  font: 700 12px/1.8 var(--font-secondary);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+/* As séries: fechado, barrinhas que enchem; aberto, uma ficha por série, com a da vez em destaque. */
+.workout-internal .log-sets {
+  display: flex;
+  gap: var(--space-2);
+  padding: 0;
+}
+.log-exercise[data-aberto="false"] .log-sets {
+  gap: 6px;
+  padding: 0 var(--space-3) var(--space-4) calc(var(--space-3) + 72px + var(--space-4));
+}
+.log-exercise[data-aberto="false"] .log-sets li {
+  flex: 1;
+  max-width: 48px;
+  height: 6px;
+  padding: 0;
+  border: 0;
+  background: var(--line-strong);
+  font-size: 0;
+  overflow: hidden;
+}
+/* O texto da série continua para o leitor de tela, fora da vista. */
+.workout-internal .log-exercise[data-aberto="false"] .log-sets li {
+  position: relative;
+}
+.workout-internal .log-exercise[data-aberto="false"] .log-sets li > * {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+.log-exercise[data-aberto="false"] .log-sets li[data-feita="true"] {
+  background: var(--accent-interface);
+}
+.workout-internal .log-sets li {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  text-align: left;
+  background: var(--void);
+  border-color: var(--line);
+}
+.set-label {
+  color: var(--silver);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.workout-internal .log-sets li > span:last-child {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font: 700 18px/1.1 var(--font-secondary);
+}
+.workout-internal .log-sets li[data-feita="true"] {
+  border-color: var(--accent-interface);
+  animation: stamp var(--motion-celebration) var(--ease-expo) both;
+}
+.workout-internal .log-sets li[data-feita="true"] svg {
+  color: var(--accent-interface);
+}
+.workout-internal .log-sets li[data-vez="true"] {
+  border-color: var(--bone);
+}
+.log-exercise[data-aberto="true"] .log-sets li[data-vez="true"] {
+  animation: turn 1.6s var(--ease-default) infinite;
+}
+.set-pending {
+  color: var(--silver);
+  font-weight: 500;
+}
+.workout-internal .log-body {
+  padding: 0;
+  gap: var(--space-4);
+  margin-top: 0;
+  animation: body-enter var(--motion-slow) var(--ease-expo) both;
+}
+/* Os controles: o número grande no meio, a meta da faixa ao lado do nome, e dois botões de passo que cabem no polegar. */
+.workout-internal .log-settings {
+  align-items: start;
+  gap: var(--space-3);
+}
+.workout-internal .log-setting {
+  display: grid;
+}
+.workout-internal .log-setting label {
+  margin-bottom: var(--space-2);
+  font: 600 0.875rem/1.35 var(--font-tertiary);
+  letter-spacing: normal;
+  text-transform: none;
+}
+.workout-internal .log-step {
+  background: var(--void);
+  border-color: var(--line-strong);
+}
+.workout-internal .log-step .button-icon {
+  width: 52px;
+  height: 64px;
+  border: 0;
+  transition:
+    background var(--motion-fast),
+    transform var(--motion-fast);
+}
+.workout-internal .log-step .button-icon:not(:disabled):active {
+  background: var(--accent-interface);
+  color: var(--on-accent);
+  transform: scale(0.94);
+}
+.workout-internal .log-step input {
+  font-size: 40px;
+  height: 64px;
+}
+.workout-internal .log-step input::placeholder {
+  font-size: 16px;
+}
+.workout-internal .log-confirm {
+  min-height: 56px;
+}
+.exercise-preview {
+  color: var(--silver);
+}
+.exercise-preview summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding-block: var(--space-3);
+}
+.exercise-preview .exercise-media-hero {
+  max-inline-size: 24rem;
+  margin-block-start: var(--space-2);
+}
+.log-exercise[data-aberto="true"] .log-sets {
+  margin-block-start: var(--space-4);
+}
+.workout-internal .log-confirm:active {
+  transform: scale(0.985);
+}
+.workout-internal .log-support {
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.workout-internal .log-support .button-copy {
+  font-size: 15px;
+}
+/* O descanso: um anel que esvazia no ritmo do relógio, acima dos controles, onde o olho está depois de marcar a série. */
+.workout-internal .log-rest {
+  grid-template-columns: 56px 1fr;
+  grid-template-rows: auto auto;
+  align-items: center;
+  column-gap: var(--space-4);
+  row-gap: 2px;
+  padding: var(--space-3);
+  border-left-width: 3px;
+}
+.workout-internal .log-rest .rest-ring {
+  grid-row: 1 / 3;
+  width: 56px;
+  height: 56px;
+  transform: rotate(-90deg);
+}
+.rest-ring circle {
+  fill: none;
+  stroke-width: 5;
+}
+.rest-track {
+  stroke: var(--line-strong);
+}
+.rest-pointer {
+  stroke: var(--accent-interface);
+  stroke-linecap: butt;
+  transition: stroke-dashoffset 1s linear;
+}
+.log-rest[data-pronto="true"] .rest-pointer {
+  stroke: var(--success);
+}
+.log-rest[data-pronto="true"] .rest-ring {
+  animation: pulse-ring 1.2s var(--ease-default) 2;
+}
+.workout-internal .log-rest strong {
+  font-size: 26px;
+}
+@keyframes stamp {
+  0% {
+    transform: scale(1.18);
+  }
+  60% {
+    transform: scale(0.97);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes turn {
+  50% {
+    border-color: var(--accent-interface);
+  }
+}
+@keyframes media-enter {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes body-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes pulse-ring {
+  50% {
+    transform: rotate(-90deg) scale(1.12);
+  }
+}
+@media (min-width: 640px) {
+  .workout-internal .log-heading .exercise-state {
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .log-exercise[data-aberto="true"] .exercise-grid {
+    padding: 0 var(--space-5) var(--space-5);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .workout-internal [class*="exercicio-"],
+  .workout-internal .log-sets li,
+  .workout-internal .log-body,
+  .workout-internal .log-rest svg {
+    animation: none;
+  }
+}
+.workout-internal .log-rule12 {
+  margin-top: var(--space-4);
+  padding: 0;
+}
+.workout-internal .log-rest,
+.workout-internal .log-rule12 > div {
+  border-left-color: var(--accent-interface);
+}
+.workout-internal .log-end + .panel {
+  margin-top: var(--space-5);
+}
+@media (min-width: 1000px) {
+  .note-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+    gap: var(--space-7);
+  }
+  .workout-prep {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: var(--space-7);
+  }
+}
+@media (max-width: 999px) {
+  .note-context > svg {
+    display: none;
+  }
+  .note-context > p {
+    max-width: 60ch;
+  }
+  .note-grid {
+    padding-block: var(--space-6);
+  }
+}
+@media (max-width: 639px) {
+  .note-cover > .note-envelope {
+    padding-block: var(--space-2) var(--space-6);
+  }
+  .note-navigation {
+    margin-bottom: var(--space-4);
+    font-size: 12px;
+  }
+  .note-heading {
+    padding-left: var(--space-4);
+  }
+  /* 52px até onde cabe: em 320px, "SUPLEMENTOS:" passava da margem. */
+  .note-heading h1 {
+    font-size: min(52px, 15.5vw);
+  }
+  .note-role {
+    padding: var(--space-5) var(--space-4);
+  }
+  .note-role > h2 {
+    font-size: 28px;
+  }
+  .note-context h2 {
+    max-width: none;
+    font-size: 28px;
+  }
+  .note-context > p {
+    font-size: 14px;
+    margin-top: var(--space-3);
+  }
+  .note-grid {
+    gap: var(--space-5);
+  }
+  .weight-previous dt {
+    flex-basis: 100%;
+  }
+  .weight-previous dd:not(.copy-secondary) {
+    font-size: 36px;
+  }
+  .weight-measure .log-step input {
+    height: 100px;
+    font-size: 72px;
+  }
+  .weight-measure .log-step .button-icon {
+    width: 48px;
+    height: 48px;
+  }
+  /* No celular as categorias correm de lado, para a lista de alimentos ficar perto do polegar. */
+  .workout-internal .log-step .button-icon {
+    width: 44px;
+  }
+  /* 16px entre o + das repetições e o − da carga: com 8px, um toque torto mudava o número vizinho. */
+  .workout-internal .log-settings {
+    gap: var(--space-4);
+  }
+  .workout-internal .log-step input {
+    font-size: 32px;
+  }
+  .workout-internal .log-step input::placeholder {
+    font-size: 14px;
+  }
+  .workout-internal .log-support {
+    gap: var(--space-2);
+  }
+}
+/* A 360px, os valores ficam inteiros mantendo alvos de toque de 44px. */
+@media (min-width: 360px) and (max-width: 389px) {
+  .workout-internal .log-settings {
+    gap: var(--space-2);
+  }
+  .workout-internal .log-step input {
+    font-size: 1.375rem;
+  }
+  .workout-internal .log-step input::placeholder {
+    font-size: 0.6875rem;
+  }
+}
+@media (max-width: 359px) {
+  .workout-internal .log-settings {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -1,0 +1,18 @@
+# Cabeçalhos do Cloudflare Pages para os arquivos estáticos da demo.
+# O Zaraz roda na mesma origem (`/cdn-cgi/zaraz/`), coberta pelo 'self', e a Cloudflare põe o nonce do script que injeta.
+# Sem Trusted Types: eles podem barrar esse script.
+
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+  Strict-Transport-Security: max-age=31536000
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: geolocation=(), microphone=(), camera=(), payment=(), usb=()
+
+# A página sempre volta ao servidor, para a versão nova aparecer assim que sai.
+/
+  Cache-Control: no-cache
+
+# Só nomes com hash de conteúdo podem ficar um ano no navegador.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable

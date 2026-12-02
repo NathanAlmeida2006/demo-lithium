@@ -1,0 +1,252 @@
+/* ============================================================================
+   Movimento · o que o CSS resolve sozinho
+   ----------------------------------------------------------------------------
+   Os efeitos dos templates de `05-pos-producao/templates/` e da fluor-landing
+   que nao precisam de JavaScript. O que precisa de gatilho de tela ou de
+   rolagem mora em `src/sensory/revelacao.js`.
+
+   A mesma regra dos dois vocabularios: revelacao de marca corta em `steps()`,
+   movimento de layout e continuo em expo-out. Nenhum efeito muda caixa, grade
+   ou medida: so transform, opacity, clip-path e cor.
+
+   Sob `prefers-reduced-motion` o `interface.css` desliga toda animacao e
+   transicao, e nada aqui carrega informacao que dependa delas.
+   ========================================================================== */
+
+/* Tokens de coreografia do mestre (§10) - REF-48/MOV-S12. Tocam 00-fundacao/ e
+   o ds-bundle, e por isso exigem acordo dos dois projetos (regras-canonicas.md).
+   Enquanto o acordo não vem, vivem aqui como tokens locais do app: a pendência
+   de promoção fica registrada no checkpoint da T-21. */
+:root {
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-layout: 780ms;
+  --motion-stagger: 75ms;
+}
+
+/* O card que entra de lado e o numero que carimba passam da borda por um
+   instante. `clip`, nunca `hidden`: `hidden` criaria conteiner de rolagem e
+   desligaria o `sticky` do menu da sessao. */
+.app-body {
+  overflow-x: clip;
+}
+
+@keyframes stamp {
+  from {
+    opacity: 0;
+    transform: scale(1.14);
+  }
+}
+@keyframes cut-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---- O cartaz (PainelCartaz): o fio que abre, o contorno e os números crus ---- */
+.today-thread {
+  align-self: stretch;
+  height: 1px;
+  background: var(--line-strong);
+  transform-origin: left;
+  animation: thread-open var(--motion-layout) var(--ease-expo) both;
+}
+/* Cor explícita, nunca `currentColor`: ele resolve para o `color` do próprio
+   elemento, que aqui é transparente, e o contorno sumiria junto. */
+.outlined {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--bone);
+}
+.today-raw {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  margin-top: var(--space-5);
+  padding: 0;
+  list-style: none;
+  color: var(--silver);
+  font: 400 13px/1.4 var(--font-tertiary);
+}
+.today-raw b {
+  color: var(--bone);
+  font-weight: var(--weight-bold);
+}
+
+@keyframes thread-descend {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+/* ---- TEMPLATE 06 · O caminho --------------------------------------------
+   O fio do roadmap desce do topo. Nada pisca sem parar: atencao presa em laco vira ruido. */
+.roadmap::before {
+  transform-origin: top;
+  animation: thread-descend 1100ms var(--ease-expo) 150ms both;
+}
+
+/* ---- Estado em corte seco ----------------------------------------------
+   A troca de aba e de selecao e carimbo, nunca esmaecimento (regua12, T06). */
+.tabs-pillars a,
+.tabs-data button,
+.option {
+  transition-property: background-color, border-color, color;
+  transition-timing-function: var(--ease-cut-2);
+  transition-duration: var(--motion-fast);
+}
+.nav-mark {
+  animation: stamp var(--motion-celebration) var(--ease-cut-3) both;
+}
+.option.selected input {
+  animation: stamp var(--motion-celebration) var(--ease-cut-3);
+}
+.return-correct {
+  animation: stamp var(--motion-celebration) var(--ease-cut-3);
+  transform-origin: left center;
+}
+.notice,
+.error {
+  animation: cut-rise var(--motion-base) var(--ease-cut-2);
+}
+
+/* ---- A seta que anda (botao da landing) ---------------------------------
+   No hover a seta avanca um degrau. Um so movimento, curto: e resposta, nao
+   decoracao. O toque recebe `pulsar` pelo JavaScript. */
+:is(.button, .button-copy, .kit-list a, .roadmap-node, .nav-main a) > svg:last-child {
+  transition: transform var(--motion-fast) var(--ease-default);
+}
+:is(.button:not(:disabled), .button-copy, .kit-list a, .roadmap-node):hover > svg:last-child {
+  transform: translateX(var(--space-1));
+}
+.nav-main a:hover > svg {
+  transform: translateY(-2px);
+}
+
+/* ---- Botoes que pedem o toque --------------------------------------------
+   Um nível de moldura (MOV-S14): o botão da landing, sem a segunda impressão
+   fora de registro que era desenho próprio, não herança (MOV-N03). Só a seta
+   que aponta para onde o toque leva. */
+.button {
+  position: relative;
+}
+/* A seta é desenho, não palavra: o texto alternativo vazio a mantém fora do nome do botão para quem ouve a tela. */
+.button:not(:has(> svg))::after {
+  content: "→" / "";
+  font: 400 16px/1 var(--font-tertiary);
+  transition: transform var(--motion-fast) var(--ease-default);
+}
+.button[data-seta="back"]::after {
+  content: "←" / "";
+  order: -1;
+}
+.button[data-seta="nenhuma"]::after {
+  content: none;
+}
+/* Acao destrutiva nao ganha a seta de avancar. */
+.button.danger::after {
+  content: none;
+}
+.button:not(:disabled):hover::after {
+  transform: translateX(var(--space-1));
+}
+.button[data-seta="back"]:not(:disabled):hover::after {
+  transform: translateX(calc(-1 * var(--space-1)));
+}
+.button-copy {
+  text-decoration: underline 1px var(--line-strong);
+  text-underline-offset: 5px;
+}
+.button-copy:hover {
+  text-decoration-color: currentColor;
+}
+.button-copy:not(:has(> svg))::after {
+  content: "→" / "";
+  display: inline-block;
+  transition: transform var(--motion-fast) var(--ease-default);
+}
+/* Resposta que não leva a lugar nenhum ("Hoje não", no "Fez?" da Home) não ganha a seta de avançar. */
+.button-copy[data-seta="nenhuma"]::after {
+  content: none;
+}
+.button-copy:hover::after {
+  transform: translateX(var(--space-1));
+}
+@media (hover: none) {
+  .button:not(:disabled):hover::after,
+  .button-copy:hover::after,
+  :is(.button:not(:disabled), .button-copy, .kit-list a, .roadmap-node):hover > svg:last-child,
+  .nav-main a:hover > svg {
+    transform: none;
+  }
+}
+.button-icon {
+  border: var(--thread);
+}
+.button-icon:hover {
+  border-color: var(--line-strong);
+}
+
+/* ---- TEMPLATE 18 · Painel de consulta ----------------------------------
+   Painel e movimento de layout: contínuo, na duracao de painel. */
+.dialog-app[open] {
+  animation: panel-rise var(--motion-slow) var(--ease-expo);
+}
+.dialog-app[open]::backdrop {
+  animation: fade var(--motion-slow) linear;
+}
+@keyframes panel-rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+/* A saída é o caminho de volta, mais curta: quem fecha já decidiu. */
+@keyframes panel-descend {
+  to {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+@keyframes fade-exit {
+  to {
+    opacity: 0;
+  }
+}
+.dialog-app[data-saindo] {
+  animation: panel-descend 200ms var(--ease-default) forwards;
+  pointer-events: none;
+}
+.dialog-app[data-saindo]::backdrop {
+  animation: fade-exit 200ms linear forwards;
+}
+
+/* ---- TEMPLATE 07 · Campo de pontos ---- */
+.dot-field {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* ---- Troca de tema: Sigilo e Cartaz em corte ---------------------------
+   A landing troca de tema no limite da secao, em corte. O app troca a tela
+   inteira: o papel novo cai de cima em tres degraus. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-new(root) {
+  animation: theme-fall var(--motion-celebration) var(--ease-cut-3);
+}
+@keyframes theme-fall {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+}

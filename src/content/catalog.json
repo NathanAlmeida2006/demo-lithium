@@ -1,0 +1,864 @@
+{
+  "hipertrofia": {
+    "protocol": "hipertrofia",
+    "name": "Hipertrofia",
+    "sessions": [
+      {
+        "id": "s00-abertura",
+        "number": 0,
+        "name": "Abertura",
+        "requiredWorkouts": 0,
+        "units": [
+          {
+            "id": "u01",
+            "title": "Cuidados antes de começar",
+            "type": "massive",
+            "destination": "reading",
+            "origin": ["modulo-02-antes-de-comecar", "modulo-03-quando-parar"],
+            "healthNotice": true,
+            "kit": false
+          },
+          {
+            "id": "u02",
+            "title": "Como usar o protocolo",
+            "type": "passenger",
+            "destination": "reading",
+            "origin": ["modulo-04-como-usar"],
+            "kit": false,
+            "template": "18"
+          },
+          {
+            "id": "u03",
+            "title": "Um sistema para a sua rotina",
+            "type": "massive",
+            "destination": "reading",
+            "origin": ["modulo-05-por-que-um-protocolo", "modulo-06-espelho", "modulo-07-sistema"],
+            "kit": false,
+            "template": "03"
+          },
+          {
+            "id": "consulta-1",
+            "title": "Fast travel",
+            "type": "massive",
+            "destination": "kit",
+            "origin": ["modulo-01-fast-travel"],
+            "kit": true,
+            "template": "18"
+          }
+        ],
+        "modules": [
+          {
+            "id": "modulo-01-fast-travel",
+            "title": "Fast travel",
+            "type": "reference",
+            "kit": true,
+            "template": "18",
+            "actions": [],
+            "recordAction": null,
+            "format": "reference"
+          },
+          {
+            "id": "modulo-02-antes-de-comecar",
+            "title": "Antes de começar",
+            "type": "reading",
+            "kit": true,
+            "actions": [],
+            "recordAction": null,
+            "format": "care",
+            "careLabels": [
+              "Tenha em mente",
+              "O papel deste material",
+              "Acompanhamento profissional",
+              "Antes de iniciar",
+              "Na dúvida, procure avaliação",
+              "Faixa etária"
+            ]
+          },
+          {
+            "id": "modulo-03-quando-parar",
+            "title": "Quando parar e para quem não é",
+            "type": "reading",
+            "kit": false,
+            "actions": [],
+            "recordAction": null,
+            "format": "care",
+            "careLabels": [
+              "Sinais de parada",
+              "Faixa etária",
+              "Tenha em mente",
+              "Tenha em mente",
+              "Tenha em mente",
+              "Tenha em mente",
+              "Tenha em mente",
+              "Sinais de parada"
+            ]
+          },
+          {
+            "id": "modulo-04-como-usar",
+            "title": "Como usar este protocolo",
+            "type": "reading",
+            "kit": true,
+            "template": "18",
+            "actions": [],
+            "recordAction": null,
+            "format": "explore"
+          },
+          {
+            "id": "modulo-05-por-que-um-protocolo",
+            "title": "Por que um protocolo e não mais um vídeo",
+            "type": "reading",
+            "kit": false,
+            "template": "03",
+            "actions": [],
+            "recordAction": null,
+            "format": "explore"
+          },
+          {
+            "id": "modulo-06-espelho",
+            "title": "Espelho",
+            "type": "reading",
+            "kit": false,
+            "template": "02",
+            "actions": [],
+            "recordAction": null,
+            "format": "scenes"
+          },
+          {
+            "id": "modulo-07-sistema",
+            "title": "Sistema",
+            "type": "reading",
+            "kit": false,
+            "template": "03",
+            "actions": [],
+            "recordAction": null,
+            "format": "concept"
+          }
+        ]
+      },
+      {
+        "id": "s01-primeira-vitoria",
+        "number": 1,
+        "name": "Sua primeira vitória",
+        "requiredWorkouts": 0,
+        "units": [
+          {
+            "id": "u01",
+            "title": "O primeiro treino começa aqui",
+            "type": "massive",
+            "destination": "reading",
+            "origin": ["modulo-01-o-trato-dos-10-minutos", "modulo-02-composicao-do-treino-a"],
+            "kit": false,
+            "template": "02"
+          },
+          {
+            "id": "u02",
+            "title": "Na academia, dia 1",
+            "type": "massive",
+            "destination": "reading",
+            "origin": ["modulo-04-uma-linha-por-exercicio", "modulo-05-checklist-do-primeiro-dia"],
+            "kit": false,
+            "template": "05"
+          },
+          {
+            "id": "p-carga",
+            "title": "A carga da próxima série",
+            "type": "passenger",
+            "destination": "reading",
+            "origin": ["modulo-06-paisagem"],
+            "kit": false,
+            "template": "03"
+          },
+          {
+            "id": "u03",
+            "title": "Faça isto hoje",
+            "type": "passenger",
+            "destination": "reading",
+            "origin": ["modulo-07-faca-isto-hoje"],
+            "wrapUp": true,
+            "kit": false,
+            "template": "16"
+          },
+          {
+            "id": "consulta-1",
+            "title": "Treino A",
+            "type": "massive",
+            "destination": "kit",
+            "origin": ["modulo-03-treino-a"],
+            "kit": true,
+            "template": "13"
+          }
+        ],
+        "modules": [
+          {
+            "id": "modulo-01-o-trato-dos-10-minutos",
+            "title": "O trato dos 10 minutos",
+            "type": "reading",
+            "kit": false,
+            "template": "02",
+            "actions": [],
+            "recordAction": null,
+            "format": "concept"
+          },
+          {
+            "id": "modulo-02-composicao-do-treino-a",
+            "title": "A composição do Treino A",
+            "type": "reading",
+            "kit": true,
+            "template": "03",
+            "actions": [],
+            "recordAction": null,
+            "format": "concept"
+          },
+          {
+            "id": "modulo-03-treino-a",
+            "title": "Treino A",
+            "type": "reading",
+            "kit": true,
+            "template": "13",
+            "actions": [],
+            "recordAction": null,
+            "format": "explore"
+          },
+          {
+            "id": "modulo-04-uma-linha-por-exercicio",
+            "title": "Uma linha por exercício",
+            "type": "reading",
+            "kit": false,
+            "template": "05",
+            "actions": [],
+            "recordAction": null,
+            "format": "explore"
+          },
+          {
+            "id": "modulo-05-checklist-do-primeiro-dia",
+            "title": "Checklist do primeiro dia",
+            "type": "reading",
+            "kit": true,
+            "template": "16",
+            "actions": [],
+            "recordAction": null,
+            "format": "steps"
+          },
+          {
+            "id": "modulo-06-paisagem",
+            "title": "Paisagem",
+            "type": "reading",
+            "kit": false,
+            "template": "03",
+            "actions": [],
+            "recordAction": null,
+            "format": "scenes"
+          },
+          {
+            "id": "modulo-07-faca-isto-hoje",
+            "title": "Faça isto hoje",
+            "type": "practice",
+            "kit": false,
+            "template": "16",
+            "actions": [
+              "Salve a tabela do Treino A: tire um print da tela, ou confira que ela abre no Kit sem internet.",
+              "Separe a mochila (água, toalha, fone) e deixe pronta.",
+              "Marque no calendário o dia e o horário da primeira sessão. Se puder, nas suas janelas reais:\n   fim da manhã ou início da noite."
+            ],
+            "recordAction": null,
+            "format": "mission"
+          }
+        ]
+      },
+      {
+        "id": "s02-como-o-musculo-cresce",
+        "number": 2,
+        "name": "Como o músculo cresce",
+        "requiredWorkouts": 0,
+        "modules": []
+      },
+      {
+        "id": "s03-o-programa",
+        "number": 3,
+        "name": "O programa",
+        "requiredWorkouts": 0,
+        "modules": []
+      },
+      {
+        "id": "s04-execucao-sem-medo",
+        "number": 4,
+        "name": "Execução sem medo",
+        "requiredWorkouts": 0,
+        "modules": []
+      },
+      {
+        "id": "s05-progressao",
+        "number": 5,
+        "name": "Progressão no piloto automático",
+        "requiredWorkouts": 0,
+        "modules": []
+      },
+      {
+        "id": "s06-caderno-de-vitorias",
+        "number": 6,
+        "name": "O caderno de vitórias",
+        "requiredWorkouts": 0,
+        "modules": []
+      },
+      {
+        "id": "s07-plano-de-retorno",
+        "number": 7,
+        "name": "O plano de retorno",
+        "requiredWorkouts": 0,
+        "modules": []
+      },
+      {
+        "id": "s08-seu-arco-comeca-agora",
+        "number": 8,
+        "name": "Seu arco começa agora",
+        "requiredWorkouts": 0,
+        "modules": []
+      },
+      {
+        "id": "s09-fechamento",
+        "number": 9,
+        "name": "Fechamento",
+        "requiredWorkouts": 0,
+        "modules": []
+      }
+    ]
+  },
+  "dieta": {
+    "protocol": "dieta",
+    "name": "Dieta básica",
+    "sessions": [
+      {
+        "id": "s00-abertura",
+        "number": 0,
+        "name": "Abertura",
+        "requiredWorkouts": 0,
+        "units": [
+          {
+            "id": "u01",
+            "title": "Cuidados antes de começar",
+            "type": "massive",
+            "destination": "reading",
+            "origin": ["modulo-02-antes-de-comecar"],
+            "healthNotice": true,
+            "kit": false
+          },
+          {
+            "id": "u02",
+            "title": "Como usar o protocolo",
+            "type": "passenger",
+            "destination": "reading",
+            "origin": ["modulo-03-como-usar"],
+            "kit": false,
+            "template": "18"
+          },
+          {
+            "id": "u03",
+            "title": "A cozinha já faz parte do plano",
+            "type": "massive",
+            "destination": "reading",
+            "origin": ["modulo-04-informado-demais", "modulo-05-a-cozinha", "modulo-06-construcao"],
+            "kit": false,
+            "template": "03"
+          },
+          {
+            "id": "consulta-1",
+            "title": "Fast travel",
+            "type": "massive",
+            "destination": "kit",
+            "origin": ["modulo-01-fast-travel"],
+            "kit": true,
+            "template": "18"
+          }
+        ],
+        "modules": [
+          {
+            "id": "modulo-01-fast-travel",
+            "title": "Fast travel",
+            "type": "reference",
+            "kit": true,
+            "template": "18",
+            "actions": [],
+            "recordAction": null,
+            "format": "reference"
+          },
+          {
+            "id": "modulo-02-antes-de-comecar",
+            "title": "Antes de começar",
+            "type": "reading",
+            "kit": true,
+            "actions": [],
+            "recordAction": null,
+            "format": "care",
+            "careLabels": [
+              "Tenha em mente",
+              "Acompanhamento profissional",
+              "Na dúvida, procure avaliação",
+              "Faixa etária",
+              "Faixa etária",
+              "Tenha em mente",
+              "Tenha em mente",
+              "Tenha em mente",
+              "Faixa etária"
+            ]
+          },
+          {
+            "id": "modulo-03-como-usar",
+            "title": "Como usar este protocolo",
+            "type": "reading",
+            "kit": true,
+            "template": "18",
+            "actions": [],
+            "recordAction": null,
+            "format": "explore"
+          },
+          {
+            "id": "modulo-04-informado-demais",
+            "title": "Informado demais, organizado de menos",
+            "type": "reading",
+            "kit": false,
+            "template": "03",
+            "actions": [],
+            "recordAction": null,
+            "format": "explore"
+          },
+          {
+            "id": "modulo-05-a-cozinha",
+            "title": "A cozinha",
+            "type": "reading",
+            "kit": false,
+            "template": "02",
+            "actions": [],
+            "recordAction": null,
+            "format": "scenes"
+          },
+          {
+            "id": "modulo-06-construcao",
+            "title": "Construção",
+            "type": "reading",
+            "kit": false,
+            "template": "03",
+            "actions": [],
+            "recordAction": null,
+            "format": "concept"
+          }
+        ]
+      },
+      {
+        "id": "s01-primeira-vitoria",
+        "number": 1,
+        "name": "Sua primeira vitória",
+        "requiredWorkouts": 0,
+        "units": [
+          {
+            "id": "u01",
+            "title": "O dano está nos intervalos",
+            "type": "massive",
+            "destination": "reading",
+            "origin": ["modulo-01-o-trato-dos-10-minutos", "modulo-02-mais-500-kcal-por-dia"],
+            "kit": false,
+            "template": "02"
+          },
+          {
+            "id": "u02",
+            "title": "A comida da sua casa",
+            "type": "passenger",
+            "destination": "reading",
+            "origin": ["modulo-03-a-edicao-pontual"],
+            "kit": false,
+            "template": "10"
+          },
+          {
+            "id": "u03",
+            "title": "A troca de hoje e a foto de amanhã",
+            "type": "massive",
+            "destination": "reading",
+            "origin": ["modulo-04-a-troca-de-hoje", "modulo-05-o-diagnostico-pela-foto"],
+            "kit": false,
+            "template": "04"
+          },
+          {
+            "id": "u04",
+            "title": "Faça isto hoje",
+            "type": "passenger",
+            "destination": "reading",
+            "origin": ["modulo-06-faca-isto-hoje"],
+            "wrapUp": true,
+            "kit": false,
+            "template": "16"
+          }
+        ],
+        "modules": [
+          {
+            "id": "modulo-01-o-trato-dos-10-minutos",
+            "title": "O trato dos 10 minutos",
+            "type": "reading",
+            "kit": false,
+            "template": "02",
+            "actions": [],
+            "recordAction": null,
+            "format": "concept"
+          },
+          {
+            "id": "modulo-02-mais-500-kcal-por-dia",
+            "title": "+500 kcal por dia",
+            "type": "reading",
+            "kit": false,
+            "template": "03",
+            "actions": [],
+            "recordAction": null,
+            "format": "concept"
+          },
+          {
+            "id": "modulo-03-a-edicao-pontual",
+            "title": "A edição pontual",
+            "type": "reading",
+            "kit": true,
+            "template": "10",
+            "actions": [],
+            "recordAction": null,
+            "format": "concept"
+          },
+          {
+            "id": "modulo-04-a-troca-de-hoje",
+            "title": "A troca de hoje",
+            "type": "reading",
+            "kit": false,
+            "template": "04",
+            "actions": [],
+            "recordAction": null,
+            "format": "explore"
+          },
+          {
+            "id": "modulo-05-o-diagnostico-pela-foto",
+            "title": "O diagnóstico pela foto",
+            "type": "reading",
+            "kit": true,
+            "template": "16",
+            "actions": [],
+            "recordAction": null,
+            "format": "concept"
+          },
+          {
+            "id": "modulo-06-faca-isto-hoje",
+            "title": "Faça isto hoje",
+            "type": "practice",
+            "kit": false,
+            "template": "16",
+            "actions": [
+              "Confira na despensa: tem ovos, leite, pão e banana em casa? Se faltar algo, entra na próxima\n   compra.",
+              "Programe o dia da foto: amanhã, fotografe tudo o que comer e beber.",
+              "Aplique a troca no seu pior intervalo (ovos, vitamina ou sanduíche: escolha uma)."
+            ],
+            "recordAction": null,
+            "format": "mission"
+          }
+        ]
+      },
+      {
+        "id": "s02-a-hierarquia-do-que-importa",
+        "number": 2,
+        "name": "A hierarquia do que importa",
+        "requiredWorkouts": 0,
+        "modules": []
+      },
+      {
+        "id": "s03-seus-numeros-do-dia",
+        "number": 3,
+        "name": "Seus números do dia",
+        "requiredWorkouts": 0,
+        "modules": []
+      },
+      {
+        "id": "s04-o-prato-da-casa",
+        "number": 4,
+        "name": "O prato da casa",
+        "requiredWorkouts": 0,
+        "modules": []
+      },
+      {
+        "id": "s05-cardapio-de-estagiario",
+        "number": 5,
+        "name": "Cardápio de estagiário",
+        "requiredWorkouts": 0,
+        "modules": []
+      },
+      {
+        "id": "s06-suplementos-so-dois",
+        "number": 6,
+        "name": "Suplementos: só dois",
+        "requiredWorkouts": 0,
+        "modules": []
+      },
+      {
+        "id": "s07-o-sabado-e-o-dia-seguinte",
+        "number": 7,
+        "name": "O sábado e o dia seguinte",
+        "requiredWorkouts": 0,
+        "modules": []
+      },
+      {
+        "id": "s08-seu-arco-passa-pela-cozinha",
+        "number": 8,
+        "name": "Seu arco passa pela cozinha",
+        "requiredWorkouts": 0,
+        "modules": []
+      },
+      {
+        "id": "s09-fechamento",
+        "number": 9,
+        "name": "Fechamento",
+        "requiredWorkouts": 0,
+        "modules": []
+      }
+    ]
+  },
+  "sono": {
+    "protocol": "sono",
+    "name": "Cuidado com o sono",
+    "sessions": [
+      {
+        "id": "s00-abertura",
+        "number": 0,
+        "name": "Abertura",
+        "requiredWorkouts": 0,
+        "units": [
+          {
+            "id": "u01",
+            "title": "Como usar o protocolo",
+            "type": "passenger",
+            "destination": "reading",
+            "origin": ["modulo-02-como-usar"],
+            "kit": false,
+            "template": "18"
+          },
+          {
+            "id": "u02",
+            "title": "A metade invisível do treino",
+            "type": "massive",
+            "destination": "reading",
+            "origin": [
+              "modulo-03-por-que-isto",
+              "modulo-04-a-hora-invisivel",
+              "modulo-05-a-vantagem-desleal"
+            ],
+            "kit": false,
+            "template": "03"
+          },
+          {
+            "id": "consulta-1",
+            "title": "Fast travel",
+            "type": "massive",
+            "destination": "kit",
+            "origin": ["modulo-01-fast-travel"],
+            "kit": true,
+            "template": "18"
+          }
+        ],
+        "modules": [
+          {
+            "id": "modulo-01-fast-travel",
+            "title": "Fast travel",
+            "type": "reference",
+            "kit": true,
+            "template": "18",
+            "actions": [],
+            "recordAction": null,
+            "format": "reference"
+          },
+          {
+            "id": "modulo-02-como-usar",
+            "title": "Como usar este protocolo",
+            "type": "reading",
+            "kit": true,
+            "template": "18",
+            "actions": [],
+            "recordAction": null,
+            "format": "explore"
+          },
+          {
+            "id": "modulo-03-por-que-isto",
+            "title": "Por que isto e não mais um Reel",
+            "type": "reading",
+            "kit": false,
+            "template": "03",
+            "actions": [],
+            "recordAction": null,
+            "format": "explore"
+          },
+          {
+            "id": "modulo-04-a-hora-invisivel",
+            "title": "A hora invisível",
+            "type": "reading",
+            "kit": false,
+            "template": "02",
+            "actions": [],
+            "recordAction": null,
+            "format": "scenes"
+          },
+          {
+            "id": "modulo-05-a-vantagem-desleal",
+            "title": "A vantagem desleal",
+            "type": "reading",
+            "kit": false,
+            "template": "03",
+            "actions": [],
+            "recordAction": null,
+            "format": "concept"
+          }
+        ]
+      },
+      {
+        "id": "s01-primeira-vitoria",
+        "number": 1,
+        "name": "Sua primeira vitória",
+        "requiredWorkouts": 0,
+        "units": [
+          {
+            "id": "u01",
+            "title": "Dois alarmes e um corte",
+            "type": "massive",
+            "destination": "reading",
+            "origin": [
+              "modulo-01-valor-antes-de-teoria",
+              "modulo-02-o-retrato-da-sua-noite",
+              "modulo-03-os-dois-alarmes",
+              "modulo-04-o-corte-de-amanha"
+            ],
+            "kit": false,
+            "template": "02"
+          },
+          {
+            "id": "u02",
+            "title": "O primeiro passo desta noite",
+            "type": "passenger",
+            "destination": "reading",
+            "origin": ["modulo-05-o-que-esperar", "modulo-05-o-que-esperar-pratica"],
+            "wrapUp": true,
+            "kit": false,
+            "template": "16"
+          }
+        ],
+        "modules": [
+          {
+            "id": "modulo-01-valor-antes-de-teoria",
+            "title": "Valor antes de teoria",
+            "type": "reading",
+            "kit": false,
+            "template": "02",
+            "actions": [],
+            "recordAction": null,
+            "format": "concept"
+          },
+          {
+            "id": "modulo-02-o-retrato-da-sua-noite",
+            "title": "O retrato da sua noite",
+            "type": "reading",
+            "kit": false,
+            "template": "16",
+            "actions": [],
+            "recordAction": null,
+            "format": "concept"
+          },
+          {
+            "id": "modulo-03-os-dois-alarmes",
+            "title": "Os dois alarmes",
+            "type": "reading",
+            "kit": true,
+            "template": "16",
+            "actions": [],
+            "recordAction": "alarms",
+            "format": "steps"
+          },
+          {
+            "id": "modulo-04-o-corte-de-amanha",
+            "title": "O corte de amanhã",
+            "type": "reading",
+            "kit": false,
+            "template": "09",
+            "actions": [],
+            "recordAction": null,
+            "format": "concept"
+          },
+          {
+            "id": "modulo-05-o-que-esperar",
+            "title": "O que esperar",
+            "type": "reading",
+            "kit": false,
+            "template": "16",
+            "actions": [],
+            "recordAction": null,
+            "format": "concept"
+          },
+          {
+            "id": "modulo-05-o-que-esperar-pratica",
+            "title": "Faça isto hoje à noite",
+            "type": "practice",
+            "kit": false,
+            "actions": [
+              "Crie os dois alarmes: \"Última chamada\" (00h00) e \"A Âncora\" (9h00), dias úteis.",
+              "Decida o corte de cafeína de amanhã: depois das 16h, nada.",
+              "Decida agora que amanhã você levanta no primeiro toque da Âncora: a primeira vitória do dia é não negociar com\n   a soneca."
+            ],
+            "format": "mission"
+          }
+        ]
+      },
+      {
+        "id": "s02-a-vantagem-desleal",
+        "number": 2,
+        "name": "A vantagem desleal",
+        "requiredWorkouts": 0,
+        "modules": []
+      },
+      {
+        "id": "s03-a-ancora",
+        "number": 3,
+        "name": "A Âncora",
+        "requiredWorkouts": 0,
+        "modules": []
+      },
+      {
+        "id": "s04-do-jogo-a-cama",
+        "number": 4,
+        "name": "A noite: do jogo à cama",
+        "requiredWorkouts": 0,
+        "modules": []
+      },
+      {
+        "id": "s05-os-sabotadores",
+        "number": 5,
+        "name": "Os sabotadores",
+        "requiredWorkouts": 0,
+        "modules": []
+      },
+      {
+        "id": "s06-o-fim-de-semana",
+        "number": 6,
+        "name": "O fim de semana",
+        "requiredWorkouts": 0,
+        "modules": []
+      },
+      {
+        "id": "s07-o-diario-e-a-noite-seguinte",
+        "number": 7,
+        "name": "O diário e a noite seguinte",
+        "requiredWorkouts": 0,
+        "modules": []
+      },
+      {
+        "id": "s08-o-treino-de-olhos-fechados",
+        "number": 8,
+        "name": "O treino de olhos fechados",
+        "requiredWorkouts": 0,
+        "modules": []
+      },
+      {
+        "id": "s09-fechamento",
+        "number": 9,
+        "name": "Fechamento",
+        "requiredWorkouts": 0,
+        "modules": []
+      }
+    ]
+  }
+}

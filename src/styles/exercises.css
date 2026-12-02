@@ -1,0 +1,297 @@
+/*
+ * A aba Exercícios, em três telas. A primeira traz o título e os seis padrões em cartões. A segunda traz o botão que abre a
+ * escolha de outro padrão e os exercícios em cartões (com a imagem de cada um, quando existe). Os cartões das duas listas são o
+ * mesmo (`ExerciseCard`). A terceira é a execução.
+ * O layout e as cores são utilitários no JSX (TelaExercicios.jsx). Aqui ficam o que o utilitário não expressa
+ * (pseudo-elementos, keyframes, estados de ancestral) e o que disputa a mesma propriedade com essas regras.
+ */
+.exercises-screen .record-envelope {
+  padding-bottom: var(--space-5);
+}
+.ruler-block.exercises-list {
+  padding-top: var(--space-2);
+}
+.exercises-list .back-app {
+  margin-bottom: var(--space-2);
+}
+
+/* O padrão atual: a seta de troca e a escolha num popup. Os cartões são o padrão escolhido. */
+.dialog-app:has(.standards-list) {
+  width: min(440px, calc(100% - 32px));
+}
+.standards-list a[aria-current]::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: var(--accent-interface);
+}
+.standards-list a[aria-current] svg {
+  color: var(--accent-interface);
+}
+
+/* A troca de padrão: a lista é remontada (a chave é o padrão) e os cartões entram em cascata; o nome no botão desce do alto. */
+@keyframes card-enter {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    clip-path: inset(0);
+  }
+}
+@keyframes name-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.exercise-cards li {
+  animation: card-enter 420ms var(--ease-default) backwards;
+  animation-delay: calc(var(--i) * 70ms);
+}
+.standard-current strong {
+  animation: name-enter 280ms var(--ease-default) backwards;
+}
+/* A etiqueta e o papel mudam de cor com o estado do cartão (ancestral): a CSS é quem os cobre. */
+.exercise-card-tag {
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--line-strong);
+  color: var(--silver);
+  font: 700 12px/1.2 var(--font-tertiary);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.exercise-card[data-tipo="titular"] .exercise-card-tag {
+  border-color: var(--accent-interface);
+  background: var(--accent-interface);
+  color: var(--on-accent);
+}
+.exercise-card-role {
+  color: var(--silver);
+  font-size: 15px;
+  line-height: 1.4;
+}
+/* A foto do cartão: o quadro (FotoDoCartao) se pinta com a cor dos cantos da imagem; a imagem, na proporção dela, não leva efeito. */
+.exercise-card-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  grid-area: 1 / 1;
+}
+/* A posição final sobre a inicial, alternando como no herói do treino (`media-swap`); cada cartão com a sua defasagem (`--i`), para a lista não piscar toda junta. */
+.exercise-card-end {
+  opacity: 0;
+  animation: media-swap 3.2s ease-in-out infinite;
+  animation-delay: calc(var(--i, 0) * -0.45s);
+}
+.exercise-card-open svg {
+  transition: transform var(--motion-fast) var(--ease-cut-2);
+}
+.exercise-card:hover .exercise-card-role,
+.exercise-card:focus-visible .exercise-card-role {
+  color: inherit;
+}
+.exercise-card:hover .exercise-card-tag,
+.exercise-card:focus-visible .exercise-card-tag {
+  border-color: var(--on-accent);
+  background: transparent;
+  color: var(--on-accent);
+}
+.exercise-card:hover .exercise-card-open svg,
+.exercise-card:focus-visible .exercise-card-open svg {
+  transform: translateX(6px);
+}
+
+/* A execução: foto grande em cima, passos curtos, o erro comum, o guia longo recolhido. */
+.execute {
+  padding-top: var(--space-2);
+  padding-bottom: var(--space-7);
+}
+.execute-grid .exercise-photo {
+  aspect-ratio: 1 / 1;
+}
+/* Com imagem, a foto é a execução: a posição inicial e a final empilhadas, uma dissolvendo na outra com desfoque. Movimento reduzido: lado a lado, com legenda. */
+.execute-grid .exercise-photo:not([data-imagens="0"]) {
+  display: grid;
+  aspect-ratio: auto;
+  overflow: hidden;
+  border: var(--thread);
+  background: #eee;
+}
+.exercise-photo {
+  margin: 0;
+}
+.exercise-photo > div {
+  position: relative;
+}
+.exercise-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  object-fit: contain;
+  background: #eee;
+}
+/* A foto é um botão que abre a versão grande; o "Ampliar" e o cursor avisam. */
+.exercise-photo-button {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: zoom-in;
+}
+.exercise-photo-enlarge {
+  position: absolute;
+  right: var(--space-2);
+  bottom: var(--space-2);
+  padding: 0 var(--space-2);
+  background: rgb(9 9 11 / 0.75);
+  color: #ededf0;
+  font: 700 12px/1.8 var(--font-secondary);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+/* O diálogo da foto: um quadrado do tamanho que cabe na altura da tela (a imagem é quadrada), no máximo 880 px. */
+.dialog-app:has(.exercise-photo-wide) {
+  width: min(880px, calc(100% - 16px), calc(100dvh - 96px));
+}
+.exercise-photo-wide {
+  margin: 0;
+}
+/* O leg press 45 é uma imagem em pé (3:4) num quadro quadrado: com `contain` sobravam faixas nas laterais. Com `cover` ela preenche o quadro (um zoom que corta só o chão e o teto vazios). */
+.exercise-photo[data-exercicio="leg-press-45"] img {
+  object-fit: cover;
+}
+.exercise-photo figcaption {
+  display: none;
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  padding: 0 var(--space-2);
+  background: var(--accent-interface);
+  color: var(--on-accent);
+  font: 700 12px/1.8 var(--font-secondary);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.exercise-photo[data-imagens="2"] > div {
+  grid-area: 1 / 1;
+  animation: photo-start 4s ease-in-out infinite;
+}
+.exercise-photo[data-imagens="2"] > div:last-child {
+  animation-name: photo-end;
+}
+/* Troca suave: a posição final entra por cima da inicial, que fica sempre opaca por baixo (sem vazio no meio) e só amolece um pouco. */
+@keyframes photo-start {
+  0%,
+  25%,
+  95%,
+  100% {
+    filter: blur(0);
+  }
+  45%,
+  75% {
+    filter: blur(2px);
+  }
+}
+@keyframes photo-end {
+  0%,
+  25%,
+  100% {
+    opacity: 0;
+    filter: blur(3px);
+  }
+  45%,
+  75% {
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .execute-grid .exercise-photo[data-imagens="2"] {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 1px;
+    background: var(--line-strong);
+  }
+  .exercise-photo[data-imagens="2"] > div {
+    grid-area: auto;
+    animation: none;
+  }
+  .exercise-photo[data-imagens="2"] figcaption {
+    display: block;
+  }
+}
+/* O contador dos passos é da CSS: o número do passo é o `::before` do item. */
+.execute-steps li::before {
+  content: counter(passo);
+  grid-row: 1 / span 2;
+  align-self: center;
+  justify-self: center;
+  font: 800 34px/1 var(--font-secondary);
+  color: var(--accent-interface);
+}
+/* O `p` do erro comum divide a margem e o corpo com o `p` do cartão do Kit: a regra fica onde os dois ficam. */
+.execute-error p {
+  margin: var(--space-1) 0 0;
+  font-size: 16px;
+  line-height: 1.45;
+}
+@media (min-width: 768px) {
+  .execute-grid .exercise-photo {
+    position: sticky;
+    top: var(--space-4);
+    aspect-ratio: 4 / 5;
+  }
+  .execute-grid .exercise-photo-button {
+    position: sticky;
+    top: var(--space-4);
+  }
+  .execute-grid .exercise-photo:not([data-imagens="0"]) {
+    aspect-ratio: auto;
+  }
+}
+
+@media (max-width: 767px) {
+  /* A lista estica no que sobra da altura do celular; o haltere vem depois. */
+  main:has(> .exercises-screen) {
+    display: flex;
+    flex-direction: column;
+  }
+  .exercises-screen .record-envelope {
+    padding-bottom: var(--space-4);
+  }
+  .exercise-card:hover:not(:focus-visible) .exercise-card-role {
+    color: var(--silver);
+  }
+  .exercise-card:hover:not(:focus-visible) .exercise-card-tag {
+    border-color: var(--line-strong);
+    color: var(--silver);
+  }
+  .exercise-card:hover:not(:focus-visible) .exercise-card-open svg {
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .exercise-cards li,
+  .standard-current strong {
+    animation: none;
+  }
+  .exercise-card-open svg {
+    transition: none;
+  }
+  .exercise-card-end {
+    animation: none;
+  }
+}

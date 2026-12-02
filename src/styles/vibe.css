@@ -1,0 +1,402 @@
+/* O mural do Social Vibe: recortes presos por fita, e os travados da demo. */
+/* ============================================================================
+   TEMPLATE 23 · Mural da vibe
+   ----------------------------------------------------------------------------
+   O mural que quebra o padrão: abre no cartaz "Social Vibe" (o `PainelCartaz`
+   da Hoje, reaproveitado), depois os recortes fora do eixo presos por fita e
+   o lado A reto.
+   Celular antes do monitor. Com prefers-reduced-motion, nada se move, e a
+   inclinação, que é desenho e não movimento, fica.
+   ========================================================================== */
+
+.vibe-wall {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  padding-block: 0 var(--space-8);
+  background: var(--void);
+  color: var(--bone);
+}
+
+.vibe-wall__core > .dot-field {
+  z-index: 0;
+}
+.vibe-wall__core > :not(.dot-field) {
+  position: relative;
+  z-index: 1;
+}
+
+.vibe-wall__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+  color: var(--silver);
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* Os recortes: cada um num ângulo (até 2 graus), presos por fita; os pares viram papel claro e pintam o próprio papel. */
+.vibe-wall__clips {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-6);
+}
+.vibe-wall__clips > li:nth-child(odd) {
+  margin-right: var(--space-5);
+}
+.vibe-wall__clips > li:nth-child(even) {
+  margin-left: var(--space-5);
+}
+.vibe-wall__clip {
+  --spin: -2.5deg;
+  position: relative;
+  display: grid;
+  gap: var(--space-3);
+  min-height: 190px;
+  padding: var(--space-5) var(--space-4) var(--space-4);
+  border: 1px solid var(--line-strong);
+  background: var(--surface-1);
+  color: var(--bone);
+  text-decoration: none;
+  transform: rotate(var(--spin));
+  transition:
+    transform 200ms var(--ease-expo),
+    border-color 150ms;
+}
+.vibe-wall__clips > li:nth-child(3n + 2) .vibe-wall__clip {
+  --spin: 2.2deg;
+}
+.vibe-wall__clips > li:nth-child(3n) .vibe-wall__clip {
+  --spin: -1.6deg;
+}
+.vibe-wall__clip::before {
+  content: "";
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  width: 88px;
+  height: 24px;
+  background: color-mix(in srgb, var(--bone) 22%, transparent);
+  transform: translateX(-50%) rotate(-4deg);
+}
+.vibe-wall__clip-cover {
+  margin: calc(-1 * var(--space-5)) calc(-1 * var(--space-4)) 0;
+  width: calc(100% + var(--space-4) * 2);
+  max-width: none;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+.vibe-wall__clip:hover,
+.vibe-wall__clip:focus-visible {
+  border-color: var(--accent-interface, var(--accent));
+  transform: rotate(0) translateY(-4px);
+}
+.vibe-wall__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.vibe-wall__index {
+  color: var(--silver);
+  font: 700 13px/1 var(--font-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+.vibe-wall__tag {
+  padding: var(--space-1) var(--space-2);
+  background: var(--bone);
+  color: var(--void);
+  font: 700 12px/1.2 var(--font-secondary);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.vibe-wall__tag[data-cor="praga"] {
+  background: var(--pest);
+  color: var(--void);
+}
+.vibe-wall__tag[data-cor="vigilia"] {
+  background: var(--vigil);
+  color: var(--void);
+}
+.vibe-wall__tag[data-cor="interface"] {
+  background: var(--accent-interface, var(--accent));
+  color: var(--on-accent, var(--void));
+}
+.vibe-wall__clip-heading {
+  font: 700 clamp(22px, 5vw, 29px)/1.05 var(--font-secondary);
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+.vibe-wall__clip .vibe-wall__foot {
+  margin-top: auto;
+}
+
+/* As notícias: os mesmos recortes dos vídeos, sob um título no tom do lado A. */
+.vibe-wall__section h2 {
+  margin: 0;
+  font: 700 24px/1.1 var(--font-secondary);
+  text-transform: uppercase;
+}
+
+/* No celular: card centralizado, sem o zigue-zague de borda. */
+@media (max-width: 767.98px) {
+  .vibe-wall__clips > li:nth-child(odd),
+  .vibe-wall__clips > li:nth-child(even) {
+    margin-inline: 0;
+  }
+  .vibe-wall__clip {
+    max-width: 82%;
+    margin-inline: auto;
+  }
+}
+
+/* No monitor, o ziguezague da 05: duas colunas com a par mais baixa, depois três com a do meio mais baixa. */
+@media (min-width: 768px) {
+  .vibe-wall__clips {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+  .vibe-wall__clips > li:nth-child(n) {
+    margin-inline: 0;
+  }
+  .vibe-wall__clips > li:nth-child(even) {
+    margin-top: var(--space-8);
+  }
+}
+@media (min-width: 1024px) {
+  .vibe-wall__clips {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .vibe-wall__clips > li:nth-child(even) {
+    margin-top: 0;
+  }
+  .vibe-wall__clips > li:nth-child(3n + 2) {
+    margin-top: var(--space-8);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vibe-wall__clip {
+    transition: none;
+  }
+  .vibe-wall__clip:hover,
+  .vibe-wall__clip:focus-visible {
+    transform: rotate(var(--spin));
+  }
+}
+
+/* ---- Do app ---- */
+.vibe-wall {
+  border-top: var(--thread);
+}
+/* Na Hoje o mural é a segunda metade do "Também hoje": mesmo fundo, mesmo campo, sem fio entre os dois. */
+.also-today > .vibe-wall {
+  border-top: 0;
+  background: none;
+  padding-bottom: 0;
+}
+.vibe-wall__more {
+  justify-self: start;
+}
+
+/* ---- Estilo "YouTube mobile" (só no mural inteiro da EU; a Hoje, compacta, segue com os recortes) ----
+   Capa 16:9 de ponta a ponta, e embaixo a linha: avatar do canal, título em duas linhas, "canal · data". */
+.vibe-wall__avatar {
+  display: none;
+}
+.vibe-wall__cover-box {
+  display: contents;
+}
+.vibe-wall .vibe-wall__clips {
+  gap: var(--space-6) var(--space-5);
+}
+.vibe-wall .vibe-wall__clips > li {
+  margin: 0;
+}
+.vibe-wall .vibe-wall__clips > li .vibe-wall__clip {
+  grid-template-columns: 40px minmax(0, 1fr);
+  column-gap: var(--space-3);
+  row-gap: var(--space-1);
+  align-content: start;
+  min-height: 0;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  transform: none;
+  transition: transform 160ms var(--ease-expo);
+}
+.vibe-wall .vibe-wall__clip:active {
+  transform: scale(0.98);
+}
+.vibe-wall .vibe-wall__clip::before,
+.vibe-wall .vibe-wall__top,
+.vibe-wall .vibe-wall__summary {
+  display: none;
+}
+/* A caixa corta o zoom da capa; a capa em si nunca passa de 16:9. */
+.vibe-wall .vibe-wall__cover-box {
+  display: block;
+  grid-column: 1 / -1;
+  margin-bottom: var(--space-2);
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  background: var(--surface-1);
+}
+.vibe-wall .vibe-wall__clip-cover {
+  display: block;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  transition:
+    transform 500ms var(--ease-expo),
+    filter 300ms;
+}
+.vibe-wall .vibe-wall__avatar {
+  display: grid;
+  place-items: center;
+  grid-row: span 2;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  color: var(--bone);
+  font: 700 16px/1 var(--font-secondary);
+  text-transform: uppercase;
+  transition:
+    background 200ms,
+    color 200ms,
+    transform 300ms var(--ease-expo);
+}
+.vibe-wall .vibe-wall__clip-heading {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.3;
+  font-family: inherit;
+  letter-spacing: 0;
+  text-transform: none;
+  transition: color 150ms;
+}
+.vibe-wall .vibe-wall__clip .vibe-wall__foot {
+  margin-top: 0;
+  color: var(--silver);
+  font-size: 12px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.vibe-wall .vibe-wall__clip:hover .vibe-wall__clip-heading,
+.vibe-wall .vibe-wall__clip:focus-visible .vibe-wall__clip-heading {
+  color: var(--accent-interface, var(--accent));
+}
+/* Zoom lento na capa e avatar que acende no acento. */
+.vibe-wall .vibe-wall__clip:hover .vibe-wall__clip-cover,
+.vibe-wall .vibe-wall__clip:focus-visible .vibe-wall__clip-cover {
+  transform: scale(1.07);
+  filter: brightness(1.1);
+}
+.vibe-wall .vibe-wall__clip:hover .vibe-wall__avatar,
+.vibe-wall .vibe-wall__clip:focus-visible .vibe-wall__avatar {
+  background: var(--accent-interface, var(--accent));
+  color: var(--on-accent, var(--void));
+  transform: rotate(-12deg) scale(1.08);
+}
+/* Barra no pé da capa que corre no hover, como a de progresso do YouTube. */
+.vibe-wall .vibe-wall__cover-box {
+  position: relative;
+}
+.vibe-wall .vibe-wall__cover-box::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  width: 100%;
+  background: var(--accent-interface, var(--accent));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 700ms var(--ease-expo);
+}
+.vibe-wall .vibe-wall__clip:hover .vibe-wall__cover-box::after,
+.vibe-wall .vibe-wall__clip:focus-visible .vibe-wall__cover-box::after {
+  transform: scaleX(1);
+}
+/* Ao entrar na tela: a capa desembaça e assenta, o avatar salta, o título sobe. Sem suporte, fica tudo parado e legível. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .vibe-wall .vibe-wall__clip-cover {
+      animation: vibe-cover linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+    .vibe-wall .vibe-wall__avatar {
+      animation: vibe-avatar linear both;
+      animation-timeline: view();
+      animation-range: entry 40% entry 110%;
+    }
+    .vibe-wall .vibe-wall__clip-heading,
+    .vibe-wall .vibe-wall__foot {
+      animation: vibe-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 50% entry 120%;
+    }
+  }
+}
+@keyframes vibe-cover {
+  from {
+    filter: blur(10px) brightness(0.6);
+    transform: scale(1.18);
+  }
+  to {
+    filter: none;
+    transform: none;
+  }
+}
+@keyframes vibe-avatar {
+  from {
+    transform: scale(0) rotate(-90deg);
+  }
+  70% {
+    transform: scale(1.18) rotate(8deg);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes vibe-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (max-width: 767.98px) {
+  .vibe-wall .vibe-wall__clips > li {
+    margin-inline: calc(var(--breath-side) * -1);
+  }
+  .vibe-wall .vibe-wall__clips > li .vibe-wall__clip {
+    padding-inline: var(--breath-side);
+  }
+  .vibe-wall .vibe-wall__cover-box {
+    margin-inline: calc(var(--breath-side) * -1);
+  }
+}
+@media (min-width: 768px) {
+  .vibe-wall .vibe-wall__cover-box {
+    border-radius: 12px;
+  }
+  .vibe-wall .vibe-wall__clips > li:nth-child(n) {
+    margin-top: 0;
+  }
+}

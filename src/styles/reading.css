@@ -1,0 +1,29 @@
+.reading {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.reading
+  > :is(
+    .piece-raw,
+    .piece-cards,
+    .piece-myth,
+    .piece-highlight,
+    .piece-range,
+    .piece-script,
+    .table-adapted
+  ) {
+  max-width: none;
+}
+.reading strong {
+  color: var(--bone);
+}
+[data-cena="contador"] {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Peça de cartaz não se justifica: o espaço entre palavras abriria buracos. */
+.reading > :is(.headline, .piece-phrase, .piece-heading, .piece-quote, .piece-verses, .piece-myth) {
+  text-align: left;
+  hyphens: manual;
+}

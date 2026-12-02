@@ -1,0 +1,35 @@
+/* O Kit usa a capa curta das tarefas de Registro e a grade da troca de régua.
+   O anexo aberto é lido no papel. As cartas e os anexos desenhados são utilitários no JSX. */
+.kit-screen .note-cover > .note-envelope {
+  padding-top: var(--space-6);
+}
+.kit-screen .tabs-pillars {
+  margin: var(--space-6) 0 0;
+}
+.kit-screen .ruler-head .record-intro {
+  max-width: 32ch;
+  margin-block: var(--space-5) var(--space-3);
+  color: var(--silver);
+}
+.kit-reading .reference {
+  padding-inline: var(--breath-side);
+}
+.kit-reading .reference > :is(.button, .choice-reader) {
+  margin-top: var(--space-6);
+}
+@media (max-width: 767px) {
+  .kit-screen .ruler-block {
+    padding-block: var(--space-7);
+  }
+  .kit-screen .ruler-head {
+    margin-bottom: var(--space-5);
+  }
+}
+
+.kit-screen .note-heading h1 {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
+  max-width: none;
+}

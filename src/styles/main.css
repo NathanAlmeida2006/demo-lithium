@@ -1,0 +1,124 @@
+/* ============================================================================
+   Entrada única de estilo: Tailwind v4 sobre os tokens do ds-bundle.
+
+   CAMADAS. Tudo o que não é utilitário mora em `base` (tokens, fontes, resets e
+   as regras que o Tailwind não expressa limpo: keyframes, pseudo-elementos com
+   `content`, seletores por `data-*`, variáveis calculadas). Dentro de uma mesma
+   camada a cascata entre essas regras é a de antes, e `utilities` vem depois:
+   o utilitário sempre vence a regra de base, sem `!important`.
+
+   SEM PREFLIGHT E SEM TEMA PADRÃO. O reset do app é o dele (interface.css), e o
+   Tailwind não traz paleta, escala nem fonte própria: só o que está em
+   `@theme` abaixo, tudo por referência aos tokens. Classe genérica do Tailwind
+   (`p-5` de 20px, `text-sm`) não existe aqui; o que não tem token entra por
+   valor exato (`p-[18px]`) ou por variável (`p-(--target)`). O zero existe: `p-0`.
+
+   `@theme inline` é o que mantém Sigilo e Cartaz: `bg-void` vira
+   `var(--void)` e resolve em cada elemento, então o `[data-theme="cartaz"]`
+   e o `--accent` por pilar continuam valendo (o mesmo motivo da landing).
+   ========================================================================== */
+@layer theme, base, components, utilities;
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@source "../**/*.{js,jsx,ts,tsx}";
+@source "../../*.html";
+/* `.sr-only` continua o de interface.css: o do Tailwind recorta com `clip-path`,
+   que muda a composição da página e desloca em 1 a cor de imagens e vídeos. */
+@source not inline("sr-only");
+
+@import "lenis/dist/lenis.css" layer(base);
+@import "./tokens/color.css" layer(base);
+@import "./tokens/shape-spacing.css" layer(base);
+@import "./tokens/motion.css" layer(base);
+@import "./tokens/typography.css" layer(base);
+@import "./fonts.css" layer(base);
+@import "./interface.css" layer(base);
+@import "./record.css" layer(base);
+@import "./notes.css" layer(base);
+@import "./kit.css" layer(base);
+@import "./track.css" layer(base);
+@import "./exercises.css" layer(base);
+@import "./vibe.css" layer(base);
+@import "./motion.css" layer(base);
+@import "./learning.css" layer(base);
+@import "./reading.css" layer(base);
+@import "./poster.css" layer(base);
+@import "./conversation.css" layer(base);
+@import "./demo.css" layer(base);
+
+/* `:hover` puro, como o CSS de antes. O `hover:` do Tailwind só vale em
+   `@media (hover: hover)`, e no celular o estado tocado sumiria. */
+@custom-variant hover (&:hover);
+/* O tema claro: `[data-theme="cartaz"]` mora no <html> (app/preferencias.js). */
+@custom-variant cartaz ([data-theme="cartaz"] &);
+
+@theme inline {
+  /* Cor: tokens/color.css, mais os acentos de contexto do .app-shell (interface.css). */
+  --color-void: var(--void);
+  --color-surface-1: var(--surface-1);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-silver: var(--silver);
+  --color-bone: var(--bone);
+  --color-bone-pure: var(--bone-pure);
+  --color-crimson: var(--crimson);
+  --color-pest: var(--pest);
+  --color-vigil: var(--vigil);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-accent: var(--accent);
+  --color-accent-interface: var(--accent-interface);
+  --color-on-accent: var(--on-accent);
+  --color-background-modal: var(--background-modal);
+
+  /* Espaço: tokens/shape-spacing.css, mesmo número. `p-5` é var(--space-5), 24px,
+     e não os 20px do Tailwind padrão. */
+  /* O zero não é token, mas `p-0`, `top-0` e `min-w-0` precisam dele: sem `--spacing` base eles não existem. */
+  --spacing-0: 0px;
+  --spacing-1: var(--space-1);
+  --spacing-2: var(--space-2);
+  --spacing-3: var(--space-3);
+  --spacing-4: var(--space-4);
+  --spacing-5: var(--space-5);
+  --spacing-6: var(--space-6);
+  --spacing-7: var(--space-7);
+  --spacing-8: var(--space-8);
+  --spacing-9: var(--space-9);
+  --spacing-target: var(--target);
+
+  /* Família: tokens/typography.css. `font-sec` anuncia, `font-ter` explica. O nome
+     não pode repetir o do token: `--font-secondary: var(--font-secondary)` sai
+     em `:root` fora de camada, vira referência circular e derruba a fonte. */
+  --font-second: var(--font-secondary);
+  --font-third: var(--font-tertiary);
+
+  /* Tamanho de texto: só font-size, sem line-height embutido (interface.css). */
+  --text-small: var(--copy-small);
+  --text-normal: var(--copy-normal);
+  --text-medium: var(--copy-medium);
+  --text-heading-screen: var(--heading-screen);
+  --text-data: var(--data-size);
+
+  /* Peso: tokens/typography.css. */
+  --font-weight-regular: var(--weight-regular);
+  --font-weight-medium: var(--weight-medium);
+  --font-weight-semi: var(--weight-semi);
+  --font-weight-bold: var(--weight-bold);
+  --font-weight-black: var(--weight-black);
+
+  /* Raio: o único é o do alvo de toque (`rounded-toque`; mesmo motivo do nome acima). */
+  --radius-tap: var(--radius-touch);
+
+  /* Curva: tokens/motion.css. Duração entra por variável: `duration-(--motion-fast)`. */
+  --ease-standard: var(--ease-default);
+}
+
+/* Breakpoints: só min-width, onde `md:` é exatamente `@media (min-width: 768px)`.
+   Para max-width use a variante de media exata, `[@media(max-width:767px)]:`;
+   `max-md:` é `width < 768px` e não é a mesma consulta. */
+@theme {
+  --breakpoint-sm: 640px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+}

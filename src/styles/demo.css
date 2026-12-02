@@ -1,0 +1,194 @@
+/* O que é só da demo: a barra fixa, o Paywall e os controles travados. Usa os tokens do app. */
+
+:root {
+  --height-demo-bar: calc(52px + env(safe-area-inset-top, 0px));
+}
+html {
+  scroll-padding-top: calc(var(--height-demo-bar) + var(--space-5));
+}
+
+/* ---- Barra da demo ------------------------------------------------------- */
+.demo-bar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 40;
+  height: var(--height-demo-bar);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: env(safe-area-inset-top, 0px) var(--space-4) 0;
+  border-bottom: var(--thread);
+  background: var(--void);
+}
+.demo-badge {
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--crimson);
+  font: 700 12px/1.1 var(--font-secondary);
+  letter-spacing: 0.08em;
+}
+.demo-unlock {
+  min-height: 44px;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--crimson);
+  background: var(--crimson);
+  color: var(--on-crimson);
+  font: 700 14px/1.1 var(--font-secondary);
+  letter-spacing: 0.04em;
+}
+
+body:has(.workout-internal, [data-treino-em-andamento]) .demo-unlock {
+  background: transparent;
+  color: var(--bone);
+}
+
+/* A barra entra na conta da altura de cima, que as telas usam para caber na primeira dobra. */
+.app-shell {
+  --height-bar-top: calc(76px + var(--height-demo-bar));
+}
+.app-shell:not([data-foco]) .app-body {
+  padding-top: var(--height-demo-bar);
+}
+.app-shell[data-foco] {
+  --height-bar-top: var(--height-demo-bar);
+}
+.app-shell .bar-top {
+  min-height: calc(var(--height-bar-top) - var(--height-demo-bar));
+}
+@media (min-width: 900px) {
+  .app-shell .navigation-side {
+    top: var(--height-demo-bar);
+    height: calc(100dvh - var(--height-demo-bar));
+  }
+}
+@media (max-width: 899px) {
+  .app-shell:not([data-foco]) {
+    --height-bar-top: calc(65px + var(--height-demo-bar));
+  }
+  /* A área segura de cima já está na barra da demo. */
+  .app-shell .bar-top {
+    padding-top: var(--space-2);
+  }
+}
+
+/* ---- Controles travados -------------------------------------------------- */
+button.is-locked {
+  cursor: pointer;
+}
+.queries-session .is-locked {
+  min-height: 44px;
+}
+button.card-day {
+  width: 100%;
+  text-align: left;
+  font: inherit;
+}
+button.roadmap-node {
+  width: 100%;
+  text-align: left;
+  font: inherit;
+}
+button.today-footer-range {
+  width: 100%;
+  border: 0;
+  text-align: left;
+  font: inherit;
+  color: var(--void);
+}
+button.cz-closing-sources {
+  width: 100%;
+  background: transparent;
+}
+.vibe-wall__clip--locked {
+  width: 100%;
+  justify-items: start;
+  gap: var(--space-3);
+  border: 1px dashed var(--line-strong);
+  background: var(--surface-1);
+  color: var(--silver);
+  text-align: left;
+  font: inherit;
+}
+
+/* ---- Ofertas da aba EU --------------------------------------------------- */
+.offer {
+  display: grid;
+  gap: var(--space-4);
+  justify-items: start;
+  border-top: 3px solid var(--crimson);
+}
+
+/* ---- Paywall ------------------------------------------------------------- */
+html:has(.paywall[open]) {
+  overflow: hidden;
+}
+.paywall {
+  width: min(560px, calc(100% - 16px));
+  max-height: calc(100dvh - 16px);
+  margin: auto;
+  padding: var(--space-5);
+  border: 1px solid var(--line-strong);
+  border-top: 3px solid var(--crimson);
+  background: var(--void);
+  color: var(--bone);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.paywall[open] {
+  display: grid;
+  gap: var(--space-4);
+  animation: panel-rise var(--motion-slow) var(--ease-expo);
+}
+.paywall::backdrop {
+  background: var(--background-modal);
+}
+.paywall-close {
+  justify-self: end;
+  margin: calc(-1 * var(--space-3)) calc(-1 * var(--space-3)) 0 0;
+}
+.paywall-title {
+  font-size: 28px;
+  font-weight: 800;
+  text-wrap: balance;
+}
+.paywall-benefits {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.paywall-benefits li {
+  display: flex;
+  gap: var(--space-3);
+}
+.paywall-benefits svg {
+  margin-top: var(--space-1);
+  color: var(--crimson);
+}
+.button.primary.paywall-cta {
+  min-height: 64px;
+  font-size: var(--copy-medium);
+  background: var(--crimson);
+  border-color: var(--crimson);
+  color: var(--on-crimson);
+}
+.paywall-terms {
+  color: var(--silver);
+  font-size: var(--copy-small);
+  text-align: center;
+}
+.paywall-links {
+  display: grid;
+  justify-items: center;
+  padding-top: var(--space-2);
+  border-top: var(--thread);
+  color: var(--silver);
+  font-size: var(--copy-small);
+}
+.paywall-links a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: underline;
+}

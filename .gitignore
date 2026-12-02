@@ -1,0 +1,18 @@
+node_modules/
+dist/
+.wrangler/
+.DS_Store
+*.log
+*.tsbuildinfo
+.eslintcache
+
+# Variáveis e segredos locais. Só os modelos, sem valores reais, vão para o repositório.
+.env*
+.dev.vars*
+!.env*.example
+!.dev.vars*.example
+
+# Só para quem desenvolve aqui: não vão para o repositório do GitHub.
+/.claude/
+/_management/
+/CLAUDE.md

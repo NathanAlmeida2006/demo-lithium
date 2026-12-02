@@ -1,0 +1,346 @@
+/* Interações do aprendizado. Paleta e famílias vêm do mestre visual. */
+.learning {
+  --reading-spacing: var(--space-5);
+  min-width: 0;
+}
+.learning-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+  border-block: var(--thread);
+  margin-bottom: var(--space-5);
+}
+.learning-bar > span {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--copy-small);
+}
+.learning-bar .button-copy {
+  text-align: right;
+  color: var(--silver);
+}
+.learning .copy-module {
+  max-width: 65ch;
+}
+.learning .copy-module p {
+  line-height: 1.7;
+}
+.learning .copy-module > * + * {
+  margin-top: var(--space-4);
+}
+.learning .copy-module blockquote {
+  font-family: var(--font-secondary);
+  font-size: 26px;
+  line-height: 1.35;
+}
+
+/* Dossiê de cuidados: nenhuma condição depende de interação para aparecer. */
+.learning--care .learning-bar {
+  min-height: 56px;
+}
+.care-seal span {
+  text-align: center;
+  font-family: var(--font-secondary);
+  font-size: 24px;
+  line-height: 1.1;
+}
+.care-group {
+  padding-block: var(--space-5);
+  border-bottom: var(--thread);
+}
+.care-group:first-child {
+  padding-top: 0;
+}
+.care-group:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.care-group h3 {
+  color: var(--silver);
+  font: 500 var(--copy-small)/1.5 var(--font-tertiary);
+  margin-bottom: var(--space-3);
+}
+.care-group .copy-module ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  padding: 0;
+  list-style: none;
+}
+.care-group .copy-module li {
+  margin: 0;
+  padding: var(--space-3);
+  border: var(--thread);
+  border-left: 2px solid var(--silver);
+  background: var(--surface-2);
+  font-size: var(--copy-normal);
+}
+.care-group:last-child:has(p) {
+  background: var(--surface-2);
+  padding: var(--space-4);
+  margin-top: var(--space-4);
+}
+
+/* Progresso, missões e revisão aproveitam o estado já persistido. */
+progress::-webkit-progress-bar {
+  background: var(--line);
+}
+progress::-webkit-progress-value {
+  background: var(--accent-interface);
+}
+progress::-moz-progress-bar {
+  background: var(--accent-interface);
+}
+.review .option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* ============================================================================
+   A linguagem da fluor-landing nos cards
+   ----------------------------------------------------------------------------
+   Os dois idiomas de `sensory/revelacao.js`: o que e marca corta em `steps()`
+   (troca de estado, carimbo, palavra que acende), o que e layout desliza em
+   expo-out (recorte que abre, fio que se desenha, ornamento na rolagem). A
+   entrada por rolagem e JS; a troca de ficha e legenda e CSS, porque o `key`
+   do React ja remonta o no e a animacao recomeca sozinha.
+
+   Um acento por tela (mestre visual, RNF-I07): no card, so o fio da checagem. Nenhuma
+   sombra, nenhum gradiente (mestre §4.7): profundidade e fio.
+   ========================================================================== */
+@keyframes thread-open {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* A barra: o rotulo entre parenteses da landing e o fio que abre da esquerda. */
+.learning-bar {
+  position: relative;
+  border-bottom-color: transparent;
+  animation: cut-rise var(--motion-base) var(--ease-cut-2) backwards;
+}
+.learning-bar::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 1px;
+  background: var(--line-strong);
+  transform-origin: left;
+  animation: thread-open 900ms var(--ease-expo) 120ms backwards;
+}
+.learning-bar > span {
+  color: var(--silver);
+  letter-spacing: 0.08em;
+  text-transform: lowercase;
+}
+
+/* Manchete: as palavras do manifesto. Apagada e opacidade, nunca cor. */
+.learning .copy-module .headline {
+  font: 600 clamp(22px, 2.3vw, 30px)/1.25 var(--font-secondary);
+  letter-spacing: -0.005em;
+  hyphens: manual;
+}
+/* Escala de titulo nao justifica: em linha curta, a justificacao abre rios entre as palavras. */
+.learning .copy-module .headline,
+.learning .copy-module blockquote {
+  text-align: left;
+}
+/* Item curto em coluna estreita tambem nao justifica: duas ou tres palavras por linha viram buracos. */
+.care-group .copy-module li {
+  text-align: left;
+}
+.headline .word {
+  transition:
+    opacity var(--motion-fast) var(--ease-cut-2),
+    color var(--motion-fast) var(--ease-cut-2);
+}
+.headline[data-acendendo] .word:not(.word--lit) {
+  opacity: 0.16;
+}
+
+/* Textura de marca, a mesma camada da landing: atras do conteudo, nunca sobre texto corrido. */
+.grain::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: var(--grain-opacity);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23g)' opacity='0.55'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+}
+
+@media (max-width: 1100px) {
+  .care-seal span {
+    text-align: left;
+  }
+}
+@media (max-width: 600px) {
+  .learning-bar {
+    flex-wrap: wrap;
+    padding-block: var(--space-2);
+    gap: 0 var(--space-3);
+  }
+  .learning-bar > span {
+    min-height: var(--target);
+  }
+  .care-group .copy-module ul {
+    grid-template-columns: 1fr;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .learning * {
+    transition: none;
+  }
+}
+
+/* Perguntas editoriais usam os mesmos tokens e controles da leitura. */
+.question {
+  margin-block: var(--space-6);
+}
+.question > p {
+  margin-bottom: var(--space-4);
+}
+.question .option {
+  min-height: var(--target);
+}
+.question [role="status"] {
+  margin-top: var(--space-4);
+}
+.question [role="status"] a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target);
+}
+
+/* -------------------------------------------------------------------------
+   A sessão em cartões (25/09/2026, `docs/specs/session-cards.md`)
+
+   Um cartão por tela, como um Reels (28/09/2026): cada parte da Regra dos 5 vira
+   os cartões que a leitura pede, e a trava magnética passa de um para o outro. A casca fica na altura exata da tela e só o carrossel rola.
+   ------------------------------------------------------------------------- */
+.app-body:has(.session-page) {
+  height: 100dvh;
+  min-height: 0;
+}
+/* Base zero: a altura vem da tela, nunca do conteúdo. */
+main:has(> .session-screen) {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-height: 0;
+}
+.session-screen {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+}
+.session-range .note-navigation {
+  margin-bottom: 0;
+}
+.session-page,
+.ruler-session {
+  grid-area: 2 / 1;
+}
+/* `overflow-x` explícito: com o `y` em auto, o `x` viraria auto também, e uma peça larga faria o carrossel escorregar de lado. */
+.session-page {
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior-y: contain;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+}
+.session-page::-webkit-scrollbar {
+  display: none;
+}
+.session-page:focus-visible {
+  outline-offset: -2px;
+}
+.session-card {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+/* O cartão de leitura é exatamente a tela (28/09/2026): o texto que não cabe vira outro cartão (Sessao.jsx). Só uma
+   peça sozinha maior que a tela, uma tabela, rola por dentro. O fecho segue crescendo com o texto. */
+.session-card[data-parte] {
+  height: 100%;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.session-card[data-parte]::-webkit-scrollbar {
+  display: none;
+}
+/* O cartaz da Home dentro do cartão: a altura é a da tela, e o título tem o mesmo tamanho da Home. */
+.session-cover {
+  height: 100%;
+  overflow: hidden;
+}
+.session-cover .today-panel {
+  height: 100%;
+  min-height: 0;
+}
+/* Mesmo tamanho da Home; só encolhe o bastante para a palavra mais longa (≈.5em por letra) caber na linha. */
+/* O haltere ocupa o cartaz inteiro, atrás do texto: quanto mais espaço, maior ele cabe. */
+.session-cover .today-center {
+  position: static;
+}
+.session-cover .today-center > :not(.session-dumbbell) {
+  position: relative;
+  z-index: 2;
+}
+.celebration {
+  position: relative;
+  overflow: clip;
+}
+.celebration > .note-envelope {
+  position: relative;
+  z-index: 2;
+}
+.session-dumbbell {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: auto;
+  pointer-events: none;
+}
+.session-cover .today-display {
+  font-size: min(
+    clamp(72px, 27vw, 240px),
+    calc((min(100vw, 1080px) - 2 * var(--breath-side)) / (var(--letters) * 0.5))
+  );
+}
+
+/* Os cinco pontinhos: quadrados (raio 0), nas cores da régua que eles substituem. Informam, não navegam. */
+.ruler-session {
+  align-self: center;
+  justify-self: end;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: 0 var(--space-2);
+  pointer-events: none;
+}
+.ruler-session > span {
+  width: 6px;
+  height: 6px;
+  background: var(--line);
+}
+.ruler-session > span[data-passada] {
+  background: var(--silver);
+}
+.ruler-session > span[data-atual] {
+  background: var(--accent-interface);
+}
+.copy-heading {
+  font: 600 var(--copy-medium)/1.2 var(--font-secondary);
+  margin-top: var(--space-6);
+}
