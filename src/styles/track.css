@@ -107,6 +107,7 @@
 }
 /* O cartão: número numa coluna, texto ao lado, seta no fim. */
 .map-panel .roadmap-node {
+  border-radius: var(--radius-card);
   display: grid;
   grid-template-columns: var(--number) minmax(0, 1fr) auto;
   grid-template-rows: auto auto auto auto;

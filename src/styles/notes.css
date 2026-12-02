@@ -104,6 +104,7 @@ main:has(> .record-internal) {
   padding: 0;
 }
 .note-role {
+  border-radius: var(--radius-card);
   background: var(--surface-1);
   color: var(--bone);
   padding: var(--space-6);
@@ -141,6 +142,7 @@ main:has(> .record-internal) {
   text-decoration: none;
 }
 .remove-confirm {
+  border-radius: var(--radius-control);
   display: grid;
   grid-template-columns: auto 1fr;
   gap: var(--space-3) var(--space-4);
@@ -278,6 +280,7 @@ main:has(> .record-internal) {
 }
 /* Como treinar nesta fase: um cartão que abre, e a regra em frases curtas, uma por linha. */
 .workout-guidance {
+  border-radius: var(--radius-card);
   border: var(--thread);
   background: var(--surface-1);
   transition: border-color var(--motion-base);
@@ -461,6 +464,7 @@ main:has(> .record-internal) {
 }
 /* A foto: a do padrão de movimento do exercício. Esmaecida enquanto espera, em cor quando é a vez, em cinza quando feito. */
 .exercise-media {
+  border-radius: var(--radius-detail);
   position: relative;
   display: block;
   overflow: hidden;
@@ -588,6 +592,7 @@ main:has(> .record-internal) {
   background: var(--accent-interface);
 }
 .workout-internal .log-sets li {
+  border-radius: var(--radius-detail);
   flex: 1;
   min-width: 0;
   display: grid;

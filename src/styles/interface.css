@@ -9,6 +9,10 @@
   --copy-normal: 16px;
   --copy-medium: 18px;
   --background-modal: #000b;
+  --radius-detail: 8px;
+  --radius-control: 14px;
+  --radius-card: 20px;
+  --radius-dialog: 24px;
 }
 *,
 *::before,
@@ -219,6 +223,7 @@ textarea {
   gap: var(--space-2);
 }
 .nav-main a {
+  border-radius: var(--radius-control);
   display: flex;
   align-items: center;
   gap: var(--space-3);
@@ -288,6 +293,7 @@ main {
 }
 /* Todo botão na Secundária (Big Shoulders), em caixa alta, como o botão da landing. */
 .button {
+  border-radius: var(--radius-control);
   min-height: var(--target);
   display: inline-flex;
   align-items: center;
@@ -336,6 +342,7 @@ main {
   text-underline-offset: 4px;
 }
 .button-icon {
+  border-radius: var(--radius-control);
   width: var(--target);
   height: var(--target);
   display: inline-grid;
@@ -355,6 +362,7 @@ main {
   margin-bottom: var(--space-4);
 }
 .panel {
+  border-radius: var(--radius-card);
   padding: var(--space-5);
   border: var(--thread);
   background: var(--surface-1);
@@ -423,6 +431,7 @@ main {
 }
 /* O conteúdo do protocolo que não chegou, dentro da tela que o pede (EstadoConteudo): o mesmo fio e o mesmo vermelho. */
 .state-content {
+  border-radius: var(--radius-card);
   --accent-interface: var(--crimson);
   --on-accent: #fff;
   display: grid;
@@ -461,6 +470,7 @@ main {
   margin-bottom: var(--space-5);
 }
 .tabs-data button {
+  border-radius: var(--radius-control);
   min-height: var(--target);
   border: var(--thread);
   background: transparent;
@@ -643,6 +653,7 @@ progress::-moz-progress-bar {
 }
 /* Esta semana: a faixa dos sete dias e, embaixo, um bloco por pilar com o número grande. */
 .week-days li {
+  border-radius: var(--radius-detail);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -696,6 +707,7 @@ progress::-moz-progress-bar {
   opacity: 0.45;
 }
 .week-pillar {
+  border-radius: var(--radius-card);
   --color: var(--accent-interface);
   position: relative;
   overflow: clip;
@@ -1163,6 +1175,7 @@ input[type="checkbox"] {
 }
 /* Centralizado dentro da área segura: o `inset-block` tira o entalhe e a barrinha de início da conta do `margin: auto`. */
 .dialog-app {
+  border-radius: var(--radius-dialog);
   width: min(680px, calc(100% - 32px));
   inset-block: env(safe-area-inset-top, 0px) env(safe-area-inset-bottom, 0px);
   max-height: calc(
@@ -1203,7 +1216,7 @@ select {
   min-height: var(--target);
   background: var(--surface-2);
   border: 1px solid var(--line-strong);
-  border-radius: var(--radius);
+  border-radius: var(--radius-control);
   padding: var(--space-3);
   font-size: var(--copy-normal);
 }
@@ -1263,6 +1276,7 @@ input[type="file"] {
   gap: var(--space-3);
 }
 .log-exercise {
+  border-radius: var(--radius-card);
   border: var(--thread);
   background: var(--surface-1);
 }
@@ -1343,6 +1357,7 @@ input[type="file"] {
   margin-bottom: var(--space-2);
 }
 .log-step {
+  border-radius: var(--radius-control);
   display: flex;
   align-items: center;
   border: var(--thread);
@@ -1367,6 +1382,7 @@ input[type="file"] {
   font-size: var(--copy-medium);
 }
 .log-rest {
+  border-radius: var(--radius-detail);
   display: grid;
   gap: var(--space-1);
   border-left: 3px solid var(--accent-interface);
@@ -2100,6 +2116,7 @@ main:has(> .today-screen) {
    vazada enquanto o gesto falta, cheia depois de anotado hoje. Em repouso a
    carta é neutra; o acento só aparece no toque, em corte seco. */
 .card-day {
+  border-radius: var(--radius-card);
   position: relative;
   isolation: isolate;
   container-type: inline-size;
@@ -2146,7 +2163,7 @@ main:has(> .today-screen) {
   position: absolute;
   z-index: -1;
   left: calc(var(--space-5) - 0.04em);
-  bottom: var(--target);
+  bottom: calc(var(--target) + var(--space-2));
   font: 800 32.4cqi / 0.9 var(--font-secondary);
   text-transform: uppercase;
   white-space: nowrap;
@@ -2165,8 +2182,9 @@ main:has(> .today-screen) {
 }
 .card-day-arrow {
   position: absolute;
-  right: -1px;
-  bottom: -1px;
+  right: var(--space-2);
+  bottom: var(--space-2);
+  border-radius: var(--radius-control);
   display: grid;
   place-items: center;
   width: var(--target);

@@ -28,6 +28,7 @@ html {
   letter-spacing: 0.08em;
 }
 .demo-unlock {
+  border-radius: var(--radius-control);
   min-height: 44px;
   padding: var(--space-2) var(--space-4);
   border: 1px solid var(--crimson);
@@ -170,6 +171,7 @@ button.cz-closing-sources {
   font-weight: 700;
 }
 .record-lock-emblem {
+  border-radius: var(--radius-detail);
   display: grid;
   place-items: center;
   width: 40px;
@@ -180,6 +182,7 @@ button.cz-closing-sources {
   color: var(--bone);
 }
 .record-action[data-travado] .record-action-footer {
+  border-radius: var(--radius-control);
   min-height: 40px;
   padding: var(--space-2);
   border: 1px solid color-mix(in srgb, var(--color) 54%, var(--line-strong));
@@ -218,6 +221,7 @@ html:has(.paywall[open]) {
   overflow: hidden;
 }
 .paywall {
+  border-radius: var(--radius-dialog);
   width: min(560px, calc(100% - 16px));
   max-height: calc(100dvh - 16px);
   margin: auto;

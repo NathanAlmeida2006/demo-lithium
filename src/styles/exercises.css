@@ -63,6 +63,9 @@
 .standard-current strong {
   animation: name-enter 280ms var(--ease-default) backwards;
 }
+.exercise-card {
+  border-radius: var(--radius-card);
+}
 /* A etiqueta e o papel mudam de cor com o estado do cartão (ancestral): a CSS é quem os cobre. */
 .exercise-card-tag {
   padding: var(--space-1) var(--space-2);
@@ -123,6 +126,7 @@
 }
 /* Com imagem, a foto é a execução: a posição inicial e a final empilhadas, uma dissolvendo na outra com desfoque. Movimento reduzido: lado a lado, com legenda. */
 .execute-grid .exercise-photo:not([data-imagens="0"]) {
+  border-radius: var(--radius-card);
   display: grid;
   aspect-ratio: auto;
   overflow: hidden;
