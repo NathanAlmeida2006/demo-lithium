@@ -102,6 +102,7 @@ export function RecordsScreen({ userData, onOpenRecord, onEdit }) {
               const lockedFeature = LOCKED_TYPES[type];
               return (
                 <button
+                  type="button"
                   className="record-action"
                   key={type}
                   data-tipo={type}
@@ -112,16 +113,25 @@ export function RecordsScreen({ userData, onOpenRecord, onEdit }) {
                   onClick={() => (lockedFeature ? openPaywall(lockedFeature) : onOpenRecord(type))}
                 >
                   <span className="record-action-top flex flex-wrap items-center justify-between gap-2 text-[12px] leading-[1.4] text-silver [@media(max-width:767px)]:[align-items:start]">
-                    <Icon name={getTypeIcon(type)} />
-                    <span className="record-action-state">
-                      {lockedFeature
-                        ? "Bloqueado"
-                        : inProgress
-                          ? "Em andamento"
-                          : doneToday.has(type)
-                            ? "Anotado hoje"
-                            : "Anotar"}
-                    </span>
+                    {lockedFeature ? (
+                      <>
+                        <span className="record-lock-state">Bloqueado</span>
+                        <span className="record-lock-emblem">
+                          <Icon name="cadeado" size={24} />
+                        </span>
+                      </>
+                    ) : (
+                      <>
+                        <Icon name={getTypeIcon(type)} />
+                        <span className="record-action-state">
+                          {inProgress
+                            ? "Em andamento"
+                            : doneToday.has(type)
+                              ? "Anotado hoje"
+                              : "Anotar"}
+                        </span>
+                      </>
+                    )}
                   </span>
                   <strong className="mt-5 uppercase [font:700_40px/1_var(--font-secondary)] [@media(max-width:767px)]:mt-3 [@media(max-width:767px)]:text-[30px]">
                     {name}
@@ -138,7 +148,7 @@ export function RecordsScreen({ userData, onOpenRecord, onEdit }) {
                       : inProgress
                         ? "Continuar treino"
                         : "Anotar " + name.toLocaleLowerCase("pt-BR")}
-                    <Icon name={lockedFeature ? "cadeado" : "seta"} size={18} />
+                    <Icon name="seta" size={18} />
                   </span>
                 </button>
               );
@@ -191,6 +201,8 @@ export function RecordsScreen({ userData, onOpenRecord, onEdit }) {
               <div className="tabs-data" role="group" aria-label="Filtrar registros">
                 {FILTERS.map(([id, name]) => (
                   <button
+                    type="button"
+                    data-travado={Boolean(LOCKED_TYPES[id]) || undefined}
                     aria-pressed={LOCKED_TYPES[id] ? undefined : typeFilter === id}
                     onClick={() => {
                       const lockedFeature = LOCKED_TYPES[id];

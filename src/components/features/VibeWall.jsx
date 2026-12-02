@@ -66,7 +66,7 @@ function VibeWallInner({ vibe, isCompact = false, moreLink, titleAs = "h2" }) {
             ))}
             {Array.from({ length: isCompact ? 2 : 3 }, (_, i) => (
               <li key={"locked-" + i}>
-                <LockedClip index={shownVideos.length + i + 1} label="Vídeo bloqueado" />
+                <LockedClip label="Vídeo bloqueado" />
               </li>
             ))}
           </ol>
@@ -75,9 +75,9 @@ function VibeWallInner({ vibe, isCompact = false, moreLink, titleAs = "h2" }) {
           <section className="vibe-wall__section grid gap-6" aria-labelledby="mural-vibe-travados">
             <h2 id="mural-vibe-travados">Shorts, notícias e playlists</h2>
             <ol className="vibe-wall__clips">
-              {["Shorts", "Notícias de fisiculturismo", "Playlists de treino"].map((label, i) => (
+              {["Shorts", "Notícias de fisiculturismo", "Playlists de treino"].map((label) => (
                 <li key={label}>
-                  <LockedClip index={i + 1} label={label} />
+                  <LockedClip label={label} />
                 </li>
               ))}
             </ol>
@@ -102,24 +102,26 @@ export const VibeWall = (props) => (
   </PieceErrorBoundary>
 );
 
-/**
- * Um recorte travado: sem título nem capa reais, só o cadeado.
- * @param {{index: number, label: string}} props
- */
-function LockedClip({ index, label }) {
+/** @param {{label: string}} props */
+function LockedClip({ label }) {
   return (
     <button
       type="button"
       className="vibe-wall__clip vibe-wall__clip--locked is-locked"
       onClick={() => openPaywall("vibe")}
     >
-      <span className="vibe-wall__top">
-        <span className="vibe-wall__index">[{padTwoDigits(index)}]</span>
+      <span className="locked-clip-preview" aria-hidden="true">
+        <span className="locked-clip-emblem">
+          <Icon name="cadeado" size={30} />
+        </span>
       </span>
-      <Icon name="cadeado" size={32} />
-      <strong className="vibe-wall__clip-heading">{label}</strong>
-      <span className="vibe-wall__foot">
-        No app completo <span className="sr-only">(bloqueado)</span>
+      <span className="locked-clip-caption">
+        <span>
+          <strong>{label}</strong>
+          <span>No app completo</span>
+          <span className="sr-only">(bloqueado)</span>
+        </span>
+        <Icon name="seta" size={20} />
       </span>
     </button>
   );
