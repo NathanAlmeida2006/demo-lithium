@@ -51,6 +51,14 @@
   background: var(--surface-1);
 }
 
+/* Recorta a capa nos cantos arredondados e deixa o pulso passar por fora. */
+.vibe-wall__cover-art {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
 .vibe-wall__clip-cover {
   display: block;
   width: 100%;
@@ -101,9 +109,35 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .vibe-wall__core[data-compact] .vibe-wall__clip-cover,
   .vibe-wall__lock {
-    animation: vibe-lock 6s ease-in-out infinite;
+    animation-duration: 6s;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
     animation-delay: calc(var(--i, 0) * 1.5s);
+  }
+
+  .vibe-wall__core[data-compact] .vibe-wall__clip-cover {
+    animation-name: vibe-cover-blur;
+  }
+
+  .vibe-wall__lock {
+    animation-name: vibe-lock;
+  }
+}
+
+/* O desfoque acompanha a entrada do cadeado. A escala evita bordas escuras no recorte. */
+@keyframes vibe-cover-blur {
+  0%,
+  55%,
+  100% {
+    filter: none;
+    transform: none;
+  }
+  65%,
+  85% {
+    filter: blur(8px);
+    transform: scale(1.2);
   }
 }
 

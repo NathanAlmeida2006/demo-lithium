@@ -388,10 +388,6 @@ button.today-record {
   overflow: visible;
 }
 
-.today-feed .vibe-wall__clip-cover {
-  border-radius: inherit;
-}
-
 @media (prefers-reduced-motion: no-preference) {
   .today-guided {
     animation: tap-ping 3.2s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;

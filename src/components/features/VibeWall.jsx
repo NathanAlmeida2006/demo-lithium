@@ -92,13 +92,15 @@ function ClipList({ posts, isShorts = false, hasLock = false }) {
             onClick={() => openPaywall("vibe")}
           >
             <span className="vibe-wall__cover-box">
-              <img
-                className="vibe-wall__clip-cover"
-                src={post.cover}
-                style={coverStyle(post)}
-                alt=""
-                loading="lazy"
-              />
+              <span className="vibe-wall__cover-art">
+                <img
+                  className="vibe-wall__clip-cover"
+                  src={post.cover}
+                  style={coverStyle(post)}
+                  alt=""
+                  loading="lazy"
+                />
+              </span>
               {!isShorts && <span className="vibe-wall__play" aria-hidden="true" />}
               {hasLock && (
                 <span className="vibe-wall__lock" aria-hidden="true">
