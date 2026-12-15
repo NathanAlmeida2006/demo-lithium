@@ -251,7 +251,9 @@ describe("paywall content and events", () => {
       "Login",
     ]);
     const [checkout, landing, member] = dialog.getAllByRole("link");
-    expect(checkout.getAttribute("href")).toBe("https://pay.hotmart.com/Y108171272A");
+    expect(checkout.getAttribute("href")).toBe(
+      "https://pay.hotmart.com/Y108171272A?checkoutMode=10",
+    );
     expect(landing.getAttribute("href")).toBe("/metodo.html");
     expect(member.getAttribute("href")).toBe("https://app.lithium.app.br");
     expect(dialog.queryAllByRole("textbox")).toEqual([]);

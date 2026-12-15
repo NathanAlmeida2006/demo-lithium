@@ -21,6 +21,7 @@ it("saves the UTMs before the first render, so the paywall links carry them", as
   const checkout = getUrl(/Comprar acesso vitalício/);
   expect(checkout.origin + checkout.pathname).toBe("https://pay.hotmart.com/Y108171272A");
   expect(Object.fromEntries(checkout.searchParams)).toEqual({
+    checkoutMode: "10",
     utm_source: "meta",
     utm_content: "ad1",
     utm_campaign: "launch",

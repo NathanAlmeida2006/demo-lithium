@@ -827,7 +827,7 @@ main:has(> .log-screen) {
 .workout-progress progress::-webkit-progress-value {
   transition: width var(--motion-celebration) var(--ease-expo);
 }
-/* Ao abrir a ficha, a foto desce antes de ocupar a largura do cartão. */
+/* Ao abrir o exercício, a foto ocupa a largura do cartão de uma vez e entra com opacidade e escala. */
 .workout-internal .log-list {
   --workout-thumbnail: clamp(52px, 16vw, 72px);
   --workout-heading-gap: var(--space-2);
@@ -973,31 +973,20 @@ main:has(> .log-screen) {
 }
 @media (prefers-reduced-motion: no-preference) {
   .workout-internal .log-heading {
-    transition: padding-block-end var(--motion-base) var(--ease-expo) var(--motion-fast);
+    transition: padding-block-end var(--motion-base) var(--ease-expo);
   }
   .workout-internal .log-heading[aria-expanded="true"] {
     transition: padding-block-end var(--motion-celebration) var(--ease-expo);
   }
-  .log-heading-row {
-    transition: padding-inline-start var(--motion-slow) var(--ease-expo);
-  }
-  .exercise-media {
-    transition:
-      inset-block-start var(--motion-base) var(--ease-expo) var(--motion-fast),
-      inset-inline-start var(--motion-base) var(--ease-expo),
-      width var(--motion-base) var(--ease-expo),
-      height var(--motion-base) var(--ease-expo),
-      border-radius var(--motion-slow) var(--ease-expo),
-      filter var(--motion-slow);
-  }
+  /* A foto assume o tamanho final de uma vez: animar largura e altura redimensionava as duas imagens a cada quadro. */
   .log-heading[aria-expanded="true"] .exercise-media {
-    transition:
-      inset-block-start var(--motion-slow) var(--ease-expo),
-      inset-inline-start var(--motion-celebration) var(--ease-expo) var(--motion-fast),
-      width var(--motion-celebration) var(--ease-expo) var(--motion-fast),
-      height var(--motion-celebration) var(--ease-expo) var(--motion-fast),
-      border-radius var(--motion-slow) var(--ease-expo),
-      filter var(--motion-slow);
+    animation: exercise-media-enter var(--motion-celebration) var(--ease-expo);
+  }
+}
+@keyframes exercise-media-enter {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
   }
 }
 .weight-measures-panel,

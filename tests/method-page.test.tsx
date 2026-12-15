@@ -22,7 +22,7 @@ it("mounts the method page and links to the public checkout with campaign attrib
   expect(root.textContent).toContain("Chega de");
   const checkout = within(root).getByRole("link", { name: /Comprar acesso vitalício/ });
   expect(checkout.getAttribute("href")).toBe(
-    "https://pay.hotmart.com/Y108171272A?utm_source=meta&utm_content=ad1&src=meta&sck=ad1",
+    "https://pay.hotmart.com/Y108171272A?checkoutMode=10&utm_source=meta&utm_content=ad1&src=meta&sck=ad1",
   );
   root.remove();
 }, 15000);
