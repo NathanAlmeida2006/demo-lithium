@@ -27,59 +27,6 @@
 }
 
 @theme {
-  /* A régua de tempo do passo da seção do app (AppShowcase.jsx): enche em 5 s. */
-  --animate-ruler: ruler 5s linear forwards;
-  @keyframes ruler {
-    from {
-      transform: scaleX(0);
-    }
-    to {
-      transform: scaleX(1);
-    }
-  }
-
-  /* O celular da seção do app (AppShowcase.jsx): a tela rola de cima até `--scroll` (definido por tela), segura 1,2 s no topo; o toque
-     no ícone da aba acontece no fim dos 7,5 s do passo, um instante antes do corte para a tela seguinte. */
-  --animate-app-scroll: app-scroll 5.2s cubic-bezier(0.45, 0, 0.2, 1) 1.2s both;
-  @keyframes app-scroll {
-    from {
-      transform: translateY(0);
-    }
-    to {
-      transform: translateY(var(--scroll));
-    }
-  }
-  /* Os trilhos do fundo da seção do app (Rails.jsx): o rastro tem a altura do trilho e vai de +100% a -100% de si mesmo (a ponta sai
-     de baixo da seção e some em cima). Duração e atraso vêm de cada trilho. */
-  --animate-rail: rail linear infinite;
-  @keyframes rail {
-    from {
-      transform: translateY(100%);
-    }
-    to {
-      transform: translateY(-100%);
-    }
-  }
-  --animate-app-tap: app-tap 7.5s linear both;
-  @keyframes app-tap {
-    0%,
-    84% {
-      opacity: 0;
-      transform: scale(0.5);
-    }
-    88% {
-      opacity: 1;
-      transform: scale(1);
-    }
-    97% {
-      opacity: 0;
-      transform: scale(1.5);
-    }
-    100% {
-      opacity: 0;
-    }
-  }
-
   /* px, e não rem: o original é todo em px (tokens/shape-spacing.css), então nem a
      preferência de fonte do navegador nem o zoom de texto do `verificar`
      (RNF-L12, `html { font-size: 32px }`) mexem em espaço ou breakpoint.

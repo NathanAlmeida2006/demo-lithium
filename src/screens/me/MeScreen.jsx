@@ -7,7 +7,7 @@ import { PosterPanel } from "../../components/ui/PosterPanel.jsx";
 import { VibeWall } from "../../components/features/VibeWall.jsx";
 import { useVibe } from "../../components/ui/useVibe.js";
 import { Footer } from "../../components/ui/Footer.jsx";
-import { APP_URL } from "../../config/env.ts";
+import { APP_URL } from "../../config/links.ts";
 import { openPaywall } from "../../demo/paywall-store.ts";
 
 /** As partes da EU, cada uma com endereço próprio (`#/eu/corpo`): a Semana abre em `#/eu`. */

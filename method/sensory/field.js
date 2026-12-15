@@ -31,8 +31,8 @@ const GRID_STEP = 160; // distância entre os fios da grade
 // O ponto da malha sobe ou desce até 18 px (`onda * 9`, com |onda| <= 2) e tem 1,5 px de lado.
 const WAVE_MARGIN = 24;
 // Toque (`options.isTouch`): o desenho do campo é o que mais pesa no celular, então ele anda a no máximo 30
-// quadros por segundo (não congela na rolagem). ponytail: teto fixo de 30 fps; calibrar só aqui (o FluidBackground usa a mesma).
-export const TOUCH_FRAME_STEP_MS = 1000 / 30 - 4; // ms; a folga mantém um a cada dois quadros a 60 Hz
+// quadros por segundo (não congela na rolagem). ponytail: teto fixo de 30 fps; calibrar só aqui.
+const TOUCH_FRAME_STEP_MS = 1000 / 30 - 4; // ms; a folga mantém um a cada dois quadros a 60 Hz
 
 /**
  * A `estelar` (vem do Social Vibe do app): campo estelar, pontos com

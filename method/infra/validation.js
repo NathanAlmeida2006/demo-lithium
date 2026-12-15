@@ -1,7 +1,4 @@
-/**
- * Validadores de dado real, usados pela tela (oferta, fechamento, rodapé), pela prova social e pelo build (a trava de
- * publicação, em scripts/prerender.mjs). Uma regra só: o build nunca aprova o que a tela esconderia.
- */
+/** Validadores do conteúdo público da prova social e do rodapé. */
 // Marcador de pendência: "A DEFINIR", "A CONFIRMAR" ou um texto entre colchetes (`[CPF OU CNPJ]`), que é como a config
 // guarda o dado que ainda falta preencher.
 const PENDING_MARKER_PATTERN = /\bA[\s_-]+(?:DEFINIR|CONFIRMAR)\b|\[[^\]]*\]/i;
@@ -11,7 +8,7 @@ const PENDING_MARKER_PATTERN = /\bA[\s_-]+(?:DEFINIR|CONFIRMAR)\b|\[[^\]]*\]/i;
  * @param {unknown} value - Valor a conferir; qualquer tipo é aceito.
  * @returns {boolean} `true` quando é string não vazia e sem marcador de pendência.
  */
-export const isRealText = (value) =>
+const isRealText = (value) =>
   typeof value === "string" && value.trim() !== "" && !PENDING_MARKER_PATTERN.test(value);
 
 /**
@@ -50,12 +47,12 @@ const PRINT_FIELDS = ["print", "alt", "origin", "authorizationRef"];
 
 /**
  * Pendências de um depoimento (um print de cliente): os campos que impedem publicá-lo (vazio = publicável), com `approved` por
- * último. A tela só mostra o que não tem pendência e o build recusa a configuração com qualquer uma: a mesma regra dos dois lados.
+ * último. A tela só mostra o que não tem pendência.
  * `print: null` é uma vaga reservada (placeholder): não há pessoa nem conversa nela, então só o `id` é exigido.
  * @param {unknown} testimonial - Um item de `CONFIG.testimonials`.
  * @returns {string[]} Os campos pendentes.
  */
-export function getTestimonialIssues(testimonial) {
+function getTestimonialIssues(testimonial) {
   const record = /** @type {Record<string, unknown>} */ (testimonial ?? {});
   const issues = isRealText(record.id) ? [] : ["id"];
   if (record.print === null) return issues;

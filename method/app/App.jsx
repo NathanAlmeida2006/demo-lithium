@@ -27,7 +27,7 @@ import { SECTIONS_BY_ID } from "../content/sections.js";
 import { KEYBOARD_TARGET } from "./ui.js";
 
 /**
- * O registro em sections.js fixa ids, etapas e presença; a árvore preserva RF-L08.
+ * A árvore segue os IDs e a ordem de sections.js.
  * @returns {JSX.Element} A página inteira, na ordem das seções.
  */
 export function App() {

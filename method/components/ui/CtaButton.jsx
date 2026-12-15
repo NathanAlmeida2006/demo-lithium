@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { pulse } from "../../sensory/index.js";
-import { HOTMART_CHECKOUT_URL } from "../../../src/config/env.ts";
+import { HOTMART_CHECKOUT_URL } from "../../../src/config/links.ts";
 import { buildHotmartUrl } from "../../../src/lib/utm.ts";
 import { CTA_SHORT_VERB } from "../../infra/config.js";
 
@@ -49,7 +49,7 @@ const LABEL =
 
 /**
  * @param {object} props
- * @param {import("../../infra/contracts.js").CtaPosition} props.position - Posição do botão na página (dobra, espelho, doca...), enviada ao rastreador e a `data-posicao`.
+ * @param {string} props.position - Posição do botão na página (dobra, espelho, doca...), exposta em `data-posicao`.
  * @param {boolean} [props.isCompact=false] - Versão compacta, para a doca.
  * @param {boolean} [props.isGhost=false] - Variante em contorno, usada no rodapé.
  * @param {boolean} [props.isFullWidth=false] - Ocupa a largura total do pai.
@@ -67,8 +67,6 @@ export function CtaButton({
 }) {
   const buttonRef = useRef(null);
   function handleClick() {
-    // Daqui para baixo nada cancela nem atrasa a navegação: animação e tracker são síncronos e isolados
-    // um do outro. Nenhum dos dois lança para quem chama: `callChoreography` e `evento` já isolam o erro.
     pulse(buttonRef.current);
   }
 

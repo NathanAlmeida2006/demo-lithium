@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { Icon } from "../components/ui/Icon.jsx";
-import { APP_URL, HOTMART_CHECKOUT_URL } from "../config/env.ts";
+import { APP_URL, HOTMART_CHECKOUT_URL } from "../config/links.ts";
 import { isMotionReduced } from "../sensory/tokens.js";
 import { trackLandingClick } from "../lib/tracking.ts";
 import { buildHotmartUrl } from "../lib/utm.ts";

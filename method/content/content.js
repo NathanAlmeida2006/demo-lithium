@@ -87,8 +87,7 @@ const MECHANISM = {
   requiredSessions: 3,
   optionalSessions: 1,
 };
-// Preço e garantia saem da config (o mesmo número do recibo, da doca e da trava de publicação). As cifras do FAQ
-// são por semana e por treino obrigatório do ciclo.
+// O FAQ usa o mesmo preço e prazo do recibo. As cifras são por semana e por treino obrigatório do ciclo.
 const {
   currency: currency,
   offer: { price: price, installments: installments, installmentValue: installment },
@@ -151,7 +150,7 @@ export const CONTENT = {
     label: "como funciona na prática",
     cta: "Garantir meu acesso vitalício",
     states: [
-      // imagem: tela inicial do app · leitura: App Exclusivo (PWA) · origem: CONFIG.entrega
+      // Imagem da tela inicial do app.
       {
         cover: "01",
         src: "/images/image6.webp",
