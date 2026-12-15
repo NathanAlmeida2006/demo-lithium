@@ -26,7 +26,7 @@ export function MovementMedia({ guide, exerciseId, isOpen }) {
           srcSet={isOpen ? getFullImage(src) : undefined}
           onError={(event) => event.currentTarget.removeAttribute("srcset")}
           alt=""
-          decoding="async"
+          decoding={isOpen ? "async" : "sync"}
         />
       ))}
     </span>

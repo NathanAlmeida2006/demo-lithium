@@ -737,8 +737,13 @@
 .exercise-photo {
   margin: 0;
 }
+/* O fundo da posição guarda a foto leve (`style` do `PhotoFrame`): a nítida entra por cima sem passar pelo preto. */
 .exercise-photo > div {
   position: relative;
+  background-color: var(--photo-backdrop);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
 }
 .exercise-photo img {
   display: block;
@@ -747,7 +752,6 @@
   aspect-ratio: 3 / 4;
   max-height: min(72dvh, 640px);
   object-fit: contain;
-  background: var(--photo-backdrop);
 }
 
 .exercise-photo-caption {

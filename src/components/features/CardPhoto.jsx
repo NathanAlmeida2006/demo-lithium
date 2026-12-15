@@ -10,9 +10,9 @@ export function CardPhoto({ images }) {
   const [start, end] = images;
   return (
     <span className="pose-pair" aria-hidden="true">
-      <img src={start} alt="" width="480" height="640" decoding="async" />
+      <img src={start} alt="" width="720" height="960" decoding="sync" />
       {end && (
-        <img className="pose-end" src={end} alt="" width="480" height="640" decoding="async" />
+        <img className="pose-end" src={end} alt="" width="720" height="960" decoding="sync" />
       )}
     </span>
   );

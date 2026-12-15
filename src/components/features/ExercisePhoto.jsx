@@ -17,6 +17,7 @@ const POSES = [
  * @param {string} [props.className] - Classe do `figure`.
  * @param {string} [props.pose] - `start` ou `end` fixa uma posição; `auto` (padrão) deixa as duas alternarem.
  * @param {boolean} [props.isSharp] - Pede a versão de resolução máxima (`-full`); sem sinal e sem cópia guardada, volta para a leve do precache.
+ *   A leve também fica de fundo da posição (já está no aparelho): enquanto a nítida baixa e decodifica, o fundo mostra a pose em vez de preto.
  * @returns {import("react").JSX.Element} A figura com as posições.
  */
 export function PhotoFrame({ images, movement, className, pose = "auto", isSharp = false }) {
@@ -28,7 +29,7 @@ export function PhotoFrame({ images, movement, className, pose = "auto", isSharp
       data-pose={pose}
     >
       {images.map((src, i) => (
-        <div key={src}>
+        <div key={src} style={isSharp ? { backgroundImage: "url(" + src + ")" } : undefined}>
           <img
             src={isSharp ? getFullImage(src) : src}
             onError={
@@ -44,9 +45,9 @@ export function PhotoFrame({ images, movement, className, pose = "auto", isSharp
               ", posição " +
               (images.length > 1 ? CAPTIONS[i].toLowerCase() : "única")
             }
-            width="480"
-            height="640"
-            decoding="async"
+            width="720"
+            height="960"
+            decoding={isSharp ? "async" : "sync"}
           />
           {images.length > 1 && (
             <span className="exercise-photo-caption" aria-hidden="true">
