@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { getLocalDate, getMonthGrid, getNoon, addMonths } from "../../domain/calendar.js";
 import { RECORD_TYPES } from "../../domain/records.js";
+import { Icon } from "./Icon.jsx";
 
 const RECORD_TYPE_NAMES = { treino: "Treino", sono: "Sono", dieta: "Dieta", peso: "Peso" };
 const WEEKDAY_LETTERS = ["S", "T", "Q", "Q", "S", "S", "D"];
@@ -35,31 +36,35 @@ export function Calendar({ userData }) {
 
   return (
     <div className="calendar">
-      <div className="calendar-head flex items-center justify-between gap-3 mb-4">
-        <button
-          className="button-icon"
-          onClick={() => setMonth(addMonths(month, -1))}
-          aria-label="Mês anterior"
-        >
-          <span aria-hidden="true">‹</span>
-        </button>
+      <div className="calendar-head">
         <h3 aria-live="polite">{monthName}</h3>
-        <button
-          className="button-icon"
-          onClick={() => setMonth(addMonths(month, 1))}
-          disabled={month >= today.slice(0, 7)}
-          aria-label="Próximo mês"
-        >
-          <span aria-hidden="true">›</span>
-        </button>
+        <div className="calendar-nav">
+          <button
+            type="button"
+            className="button-icon"
+            onClick={() => setMonth(addMonths(month, -1))}
+            aria-label="Mês anterior"
+          >
+            <Icon name="seta" size={20} />
+          </button>
+          <button
+            type="button"
+            className="button-icon"
+            onClick={() => setMonth(addMonths(month, 1))}
+            disabled={month >= today.slice(0, 7)}
+            aria-label="Próximo mês"
+          >
+            <Icon name="seta" size={20} />
+          </button>
+        </div>
       </div>
-      <div className="calendar-summary flex items-center gap-4 mb-5 text-silver text-[14px]">
+      <div className="calendar-summary">
         <p>
           <strong>{loggedDays}</strong> de {elapsedDays} {elapsedDays === 1 ? "dia" : "dias"} com
           anotação
         </p>
         <div
-          className="calendar-bar [flex:1] h-[4px] bg-surface-2"
+          className="calendar-bar"
           role="img"
           aria-label={`${loggedDays} de ${elapsedDays} dias anotados`}
         >
@@ -70,16 +75,9 @@ export function Calendar({ userData }) {
           />
         </div>
       </div>
-      <ol
-        className="calendar-grid m-0 p-0 list-none grid grid-cols-[repeat(7,minmax(0,1fr))] gap-1"
-        aria-label={"Dias de " + monthName}
-      >
+      <ol className="calendar-grid" aria-label={"Dias de " + monthName}>
         {WEEKDAY_LETTERS.map((letter, i) => (
-          <li
-            key={"s" + i}
-            className="calendar-week pb-2 text-silver text-[12px] text-center"
-            aria-hidden="true"
-          >
+          <li key={"s" + i} className="calendar-week" aria-hidden="true">
             {letter}
           </li>
         ))}
@@ -98,27 +96,24 @@ export function Calendar({ userData }) {
               className="calendar-cell"
               role="img"
               aria-label={label}
-              data-hoje={day === today || undefined}
-              data-futuro={day > today || undefined}
-              data-nivel={types.length}
+              data-today={day === today || undefined}
+              data-future={day > today || undefined}
+              data-level={types.length}
             >
               <span>{Number(day.slice(8))}</span>
-              <span className="calendar-marks flex gap-[3px] min-h-[6px]" aria-hidden="true">
+              <span className="calendar-marks" aria-hidden="true">
                 {types.map((type) => (
-                  <i key={type} data-tipo={type} />
+                  <i key={type} data-type={type} />
                 ))}
               </span>
             </li>
           );
         })}
       </ol>
-      <ul
-        className="calendar-legend flex flex-wrap [gap:var(--space-2)_var(--space-4)] [margin:var(--space-4)_0_0] p-0 list-none text-silver text-[13px]"
-        aria-label="Dias por tipo neste mês"
-      >
+      <ul className="calendar-legend" aria-label="Dias por tipo neste mês">
         {RECORD_TYPES.map((type) => (
           <li key={type}>
-            <i data-tipo={type} />
+            <i data-type={type} />
             {RECORD_TYPE_NAMES[type]}
             <b>{daysOfType(type)}</b>
           </li>

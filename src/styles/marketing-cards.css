@@ -1,0 +1,148 @@
+/* Cards da landing encaixados como peças únicas nas telas da demo. */
+.demo-protocol-card,
+.demo-feature-card {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-inline-size: 0;
+  margin-inline: auto;
+  border: var(--hairline) solid var(--line-strong);
+  border-radius: var(--radius-card);
+  background: var(--surface-1);
+  color: var(--bone);
+  overflow: clip;
+}
+
+.demo-protocol-card {
+  width: min(100%, 480px);
+  min-height: 380px;
+  margin-block-end: var(--space-6);
+  padding: var(--space-6);
+}
+
+.demo-protocol-card__media {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+.demo-protocol-card__media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--void) 95%, transparent),
+    color-mix(in srgb, var(--void) 80%, transparent),
+    color-mix(in srgb, var(--void) 65%, transparent)
+  );
+}
+
+.demo-protocol-card__media img,
+.demo-feature-card__media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.demo-protocol-card__quote {
+  font: var(--weight-black) 48px/0.6 var(--font-secondary);
+  color: var(--accent-interface);
+}
+
+.demo-protocol-card__speech {
+  position: relative;
+  flex: auto;
+  font: var(--weight-semi) 23.76px/1.25 var(--font-secondary);
+  text-shadow: 0 1px 10px var(--void);
+}
+
+.demo-protocol-card__identity,
+.demo-protocol-card__index,
+.demo-protocol-card__quote {
+  position: relative;
+}
+
+.demo-protocol-card__identity {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.demo-protocol-card__identity h2 {
+  font: var(--weight-bold) 18px/1.2 var(--font-secondary);
+  text-transform: uppercase;
+}
+
+.demo-protocol-card__identity p {
+  font-size: 15.6px;
+  color: var(--silver);
+}
+
+.demo-protocol-card__index {
+  padding-block-start: var(--space-4);
+  border-block-start: var(--thread);
+  color: var(--silver);
+  font-size: 13.2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.demo-feature-card {
+  width: min(100%, 688px);
+  padding: var(--space-4);
+}
+
+.exercises-screen > .demo-feature-card {
+  width: min(calc(100% - 2 * var(--breath-side)), 688px);
+  margin-block-start: var(--space-6);
+}
+
+.demo-feature-card__label {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  color: var(--silver);
+  font: var(--weight-bold) 12px/1.25 var(--font-secondary);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.demo-feature-card__label > :last-child {
+  color: var(--accent-interface);
+  font-variant-numeric: tabular-nums;
+}
+
+.demo-feature-card h2 {
+  font: var(--weight-bold) 20px/1.25 var(--font-secondary);
+}
+
+.demo-feature-card p {
+  max-width: var(--measure-max);
+  color: var(--silver);
+  font: var(--copy-normal)/1.55 var(--font-tertiary);
+  hyphens: auto;
+  text-align: justify;
+}
+
+.demo-feature-card__media {
+  aspect-ratio: 11 / 6;
+  overflow: clip;
+}
+
+@media (min-width: 1024px) {
+  .demo-protocol-card {
+    min-height: 460px;
+    padding: var(--space-7);
+  }
+
+  .demo-protocol-card__speech {
+    font-size: 28.51px;
+    line-height: 1.15;
+  }
+
+  .demo-feature-card p {
+    font-size: var(--copy-medium);
+  }
+}

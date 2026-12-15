@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef } from "react";
 import { CATALOG } from "../content/catalog.js";
-import { start, useUserData } from "../data/infra/repository.ts";
+import { useUserData } from "../data/infra/repository.ts";
 import { getTodayAction } from "../domain/today.js";
-import { DemoTopBar } from "../demo/DemoTopBar.tsx";
 import { PaywallModal } from "../demo/PaywallModal.tsx";
 import { LockedPanel } from "../demo/LockedPanel.tsx";
 import { OPEN_SESSION_COUNT, getSessionFeature } from "../data/features.ts";
+import { openPaywall } from "../demo/paywall-store.ts";
 import { trackDemoView } from "../lib/tracking.ts";
 import { buildLink, padTwoDigits, splitInTwoLines } from "../components/ui/format.js";
 import { animateScreen, pulse } from "../sensory/reveal.js";
@@ -63,22 +63,17 @@ export function App() {
   const routeKey = route.join("/");
   const now = useTodayClock(screenId === "hoje");
   const hasUserData = Boolean(userData);
-  // A Home também acentua o protocolo em destaque (MOV-S15): a ação é calculada
-  // aqui, uma vez, e desce pronta para a tela e para o data-pilar do shell.
   const todayAction = useMemo(
     () => (screenId === "hoje" && userData ? getTodayAction(userData, now) : null),
     [screenId, userData, now],
   );
   // Registrar também é de um protocolo: o treino é da hipertrofia, a refeição e o peso da dieta, a noite do sono.
   const recordPillar = screenId === "anotar" ? PILLAR_BY_RECORD[segment] : null;
-  // O protocolo aberto pinta o app inteiro (`usePillarTheme`).
-  const themePillar = usePillarTheme(
+  const activePillar = usePillarTheme(
     !isInvalid && (recordPillar || (ROUTES[screenId]?.pillar ? pillar : null)),
   );
+  const themePillar = !isInvalid && (recordPillar || (ROUTES[screenId]?.pillar ? pillar : null));
 
-  useEffect(() => {
-    start();
-  }, []);
   useEffect(trackDemoView, []);
   useEffect(() => startLenis(), []);
   // O toque no botão responde com um degrau, em qualquer tela (o `pulse` da landing).
@@ -134,6 +129,10 @@ export function App() {
    * @param {string} [id]
    */
   const openRecord = (type, id) => {
+    if (type === "dieta" || type === "sono") {
+      openPaywall(type === "dieta" ? "diet" : "sleep");
+      return;
+    }
     window.location.hash = buildLink("anotar", type, id);
   };
   const editRecord = (/** @type {{type: string, id: string}} */ record) =>
@@ -159,7 +158,6 @@ export function App() {
         <TodayScreen
           userData={userData}
           action={/** @type {NonNullable<typeof todayAction>} */ (todayAction)}
-          theme={themePillar ?? "hipertrofia"}
         />
       );
     if (screenId === "trilha") {
@@ -203,7 +201,7 @@ export function App() {
     };
     return (
       <Loaded
-        key={screenId === "anotar" ? sessionId : undefined}
+        key={screenId === "anotar" ? routeKey : undefined}
         {...ROUTES[lazyRoute].props?.(context)}
       />
     );
@@ -218,8 +216,7 @@ export function App() {
       >
         Pular para o conteúdo
       </a>
-      <DemoTopBar />
-      {!isFocusMode && <SideNavigation screen={screenId} pillar={themePillar ?? "hipertrofia"} />}
+      {!isFocusMode && <SideNavigation screen={screenId} pillar={activePillar ?? "hipertrofia"} />}
       <div className="app-body">
         {!isFocusMode && <TopBar />}
         <main id="conteudo" tabIndex={-1} data-route={route.join("/")}>

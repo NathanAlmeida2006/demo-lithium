@@ -30,7 +30,7 @@ export const EXERCISE_CATEGORIES = [
   },
   {
     id: "empurrar-na-vertical",
-    name: "Empurrar na vertical",
+    name: "Vertical",
     imagem: "desenvolvimento-na-maquina",
     short: "Vertical",
     guide: "modulo-06-empurrar-na-vertical",
@@ -117,6 +117,7 @@ const EXERCISE_IMAGES = {
   "remada-baixa-na-polia-triangulo": "seated-cable-row",
   "remada-curvada-com-halteres": "dumbbell-bent-over-row",
   "remada-unilateral-serrote": "single-arm-dumbbell-row",
+  "levantamento-terra-romeno": "dumbbell-romanian-deadlift",
   "terra-romeno-no-smith": "smith-romanian-deadlift",
   "extensao-lombar-no-banco-45": "back-extension",
   "cadeira-flexora": "seated-leg-curl",
@@ -125,12 +126,18 @@ const EXERCISE_IMAGES = {
   "rosca-direta": "ez-bar-curl",
   "rosca-alternada": "alternating-dumbbell-curl",
   "rosca-na-polia": "cable-curl",
+  "triceps-corda": "cable-triceps-pushdown",
   "triceps-barra-na-polia": "cable-triceps-pushdown",
+  "triceps-frances-com-halter": "dumbbell-triceps-extension",
+  "panturrilha-em-pe": "standing-calf-raise",
   prancha: "plank",
   "abdominal-maquina": "machine-crunch",
   "elevacao-de-pernas": "lying-leg-raise",
+  "abdominal-crunch-no-solo-ou-maquina": "crunch",
   "agachamento-no-smith": "smith-squat",
   "crucifixo-inverso-com-halteres": "dumbbell-reverse-fly",
+  "elevacao-lateral": "dumbbell-lateral-raise",
+  "face-pull": "face-pull",
   "panturrilha-no-leg-press": "leg-press-calf-raise",
   "panturrilha-sentado": "seated-calf-raise",
   "caminhada-inclinada-na-esteira": "treadmill",
@@ -138,6 +145,8 @@ const EXERCISE_IMAGES = {
 /** Gesto parado ou imagem única: uma imagem só. */
 const SINGLE_IMAGE_IDS = new Set([
   "plank",
+  "lying-leg-raise",
+  "standing-calf-raise",
   "leg-press-calf-raise",
   "seated-calf-raise",
   "treadmill",
@@ -164,103 +173,8 @@ export function getExerciseImages(id) {
 }
 
 /**
- * Um movimento do plano, com só o que as duas funções abaixo leem dele. Não é o `PlanExercise` do domínio: lá o
- * `substitutes` e a troca da fase 3 têm outra forma, e as funções aceitam o JSON cru do plano.
- * @typedef {object} PlanMovement
- * @property {string} exerciseId
- * @property {string} name
- * @property {string} [guide]
- * @property {{options?: PlanMovement[]}} [substitutes]
- * @property {PlanMovement[]} [options] - Na tabela de substituições, as opções de cada linha.
- * @property {PlanMovement} [phase3Swap]
+ * A versão em resolução máxima de uma imagem de `getExerciseImages`, para quando ela aparece ampliada. Fica fora do precache.
+ * @param {string} src - Endereço da imagem normal.
+ * @returns {string} Endereço da imagem em resolução máxima.
  */
-
-/**
- * Um exercício da ficha, com a faixa que a lista mostra.
- * @typedef {PlanMovement & {range: {min: number, max: number, unit: string}}} PlanSheetExercise
- */
-
-/**
- * O plano do protocolo, como as duas funções o leem.
- * @typedef {object} PlanLike
- * @property {{name: string, exercises: PlanSheetExercise[]}[]} [sheets]
- * @property {PlanMovement[]} [substitutions]
- */
-
-/**
- * Todo exercício que o plano nomeia, com o guia dele: titulares, substitutos,
- * a troca da fase 3 e a tabela de substituições. A ficha vem primeiro, então a
- * grafia dela vence.
- * @param {PlanLike|null|undefined} plan - Plano do protocolo, com `sheets` e `substitutions`.
- * @returns {Map<string, {name: string, guide: string}>} Exercício por id, com nome e guia.
- */
-export function getPlanExercises(plan) {
-  const exercisesById = new Map();
-  /**
-   * @param {PlanMovement} exercise
-   * @param {string} [guide]
-   */
-  const addExercise = (exercise, guide) => {
-    if (!exercisesById.has(exercise.exerciseId))
-      exercisesById.set(exercise.exerciseId, {
-        name: exercise.name,
-        guide: exercise.guide || guide,
-      });
-  };
-  for (const sheet of plan?.sheets || [])
-    for (const exercise of sheet.exercises) {
-      addExercise(exercise);
-      for (const option of exercise.substitutes?.options || []) addExercise(option, exercise.guide);
-      if (exercise.phase3Swap) addExercise(exercise.phase3Swap, exercise.guide);
-    }
-  for (const substitution of plan?.substitutions || []) {
-    addExercise(substitution);
-    for (const option of substitution.options || []) addExercise(option, substitution.guide);
-  }
-  return exercisesById;
-}
-
-/**
- * O que cada exercício é na ficha, para a lista: `type` (titular, substituto ou
- * troca da fase 3) e uma linha com o contexto, como o treino e a faixa do
- * titular ou o titular que ele substitui. O titular vence, porque é o que a
- * pessoa vai achar na ficha.
- * @param {PlanLike|null|undefined} plan - Plano do protocolo, com `sheets`.
- * @returns {Map<string, {type: string, text: string}>} Papel por id do exercício.
- */
-export function getPlanRoles(plan) {
-  const roles = new Map();
-  /**
-   * @param {string} id
-   * @param {string} type
-   * @param {string} text
-   */
-  const addRole = (id, type, text) => {
-    if (!roles.has(id)) roles.set(id, { type, text });
-  };
-  /** @type {[{name: string}, PlanSheetExercise][]} */
-  const exercises = (plan?.sheets || []).flatMap((sheet) =>
-    sheet.exercises.map(
-      (exercise) => /** @type {[{name: string}, PlanSheetExercise]} */ ([sheet, exercise]),
-    ),
-  );
-  for (const [sheet, exercise] of exercises)
-    addRole(
-      exercise.exerciseId,
-      "titular",
-      sheet.name +
-        " · " +
-        exercise.range.min +
-        "–" +
-        exercise.range.max +
-        " " +
-        (exercise.range.unit === "reps" ? "repetições" : exercise.range.unit),
-    );
-  for (const [, exercise] of exercises) {
-    for (const option of exercise.substitutes?.options || [])
-      addRole(option.exerciseId, "substituto", "Substitui " + exercise.name);
-    if (exercise.phase3Swap)
-      addRole(exercise.phase3Swap.exerciseId, "fase3", "Entra no lugar de " + exercise.name);
-  }
-  return roles;
-}
+export const getFullImage = (src) => src.replace(/\.webp$/, "-full.webp");

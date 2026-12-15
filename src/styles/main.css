@@ -33,17 +33,22 @@
 @import "./fonts.css" layer(base);
 @import "./interface.css" layer(base);
 @import "./record.css" layer(base);
+@import "./me.css" layer(base);
+@import "./week.css" layer(base);
+@import "./body.css" layer(base);
 @import "./notes.css" layer(base);
 @import "./kit.css" layer(base);
 @import "./track.css" layer(base);
 @import "./exercises.css" layer(base);
 @import "./vibe.css" layer(base);
+@import "./today.css" layer(base);
 @import "./motion.css" layer(base);
 @import "./learning.css" layer(base);
 @import "./reading.css" layer(base);
 @import "./poster.css" layer(base);
 @import "./conversation.css" layer(base);
 @import "./demo.css" layer(base);
+@import "./marketing-cards.css" layer(base);
 
 /* `:hover` puro, como o CSS de antes. O `hover:` do Tailwind só vale em
    `@media (hover: hover)`, e no celular o estado tocado sumiria. */

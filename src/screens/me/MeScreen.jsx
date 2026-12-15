@@ -1,14 +1,12 @@
-import { useMemo, useState } from "react";
-import { ThisWeek, TwelveWeeks, PerformanceStatus } from "./Week.jsx";
-import { Body, PersonalRecords } from "./Body.jsx";
-import { getProgramWeeks } from "../../domain/indicators.js";
+import { WeekOverview } from "./Week.jsx";
+import { BodyOffer } from "./Body.jsx";
 import { DotField } from "../../components/ui/DotField.jsx";
 import { Icon } from "../../components/ui/Icon.jsx";
 import { buildLink } from "../../components/ui/format.js";
 import { PosterPanel } from "../../components/ui/PosterPanel.jsx";
 import { VibeWall } from "../../components/features/VibeWall.jsx";
 import { useVibe } from "../../components/ui/useVibe.js";
-import { buildExampleData } from "../../data/example-data.ts";
+import { Footer } from "../../components/ui/Footer.jsx";
 import { APP_URL } from "../../config/env.ts";
 import { openPaywall } from "../../demo/paywall-store.ts";
 
@@ -28,17 +26,18 @@ const TAB_MODELS = {
 };
 
 /**
- * A aba EU da demo: vitrine do que o app completo acompanha. Semana e Corpo mostram um histórico inventado, sem
- * campo nenhum; Vibe mostra uma amostra do mural; Ajustes é só de quem tem o plano pago.
+ * A aba EU mostra as anotações da visita e o mural de exemplo da landing.
+ * Os controles da conta ficam no app completo.
  * @param {object} props
+ * @param {import("../../domain/records.js").UserData} props.userData - Dados temporários da visita.
  * @param {string} [props.tab] - Parte aberta da EU (`semana`, `corpo`, `vibe` ou `ajustes`); ausente abre a Semana.
  * @returns {import("react").JSX.Element} A régua de abas e o cartaz da parte escolhida.
  */
-export function MeScreen({ tab }) {
+export function MeScreen({ tab, userData }) {
   const current = TAB_LIST.some(([id]) => id === tab) ? tab : "semana";
 
   return (
-    <div className="today-screen">
+    <div className={current === "ajustes" ? "today-screen" : "today-screen me-screen"}>
       <nav className="tabs-pillars tabs-self" aria-label="Partes da EU">
         {TAB_LIST.map(([id, name]) => (
           <a
@@ -51,80 +50,32 @@ export function MeScreen({ tab }) {
         ))}
       </nav>
 
-      {current === "semana" && <WeekTab />}
-      {current === "corpo" && <BodyTab />}
+      {current === "semana" && (
+        <>
+          <PosterPanel
+            id="eu-titulo"
+            kicker="semana"
+            titleLines={["Semana"]}
+            isTabEntry
+            model={TAB_MODELS.semana}
+          />
+          <WeekOverview userData={userData} />
+        </>
+      )}
+      {current === "corpo" && (
+        <>
+          <PosterPanel
+            id="eu-titulo"
+            kicker="corpo"
+            titleLines={["Corpo"]}
+            model={TAB_MODELS.corpo}
+          />
+          <BodyOffer />
+        </>
+      )}
       {current === "vibe" && <VibeSection />}
-      {current === "ajustes" && <SettingsTab />}
+      {current === "ajustes" ? <SettingsTab /> : <Footer />}
     </div>
-  );
-}
-
-function WeekTab() {
-  const [userData] = useState(() => buildExampleData());
-  const program = useMemo(() => getProgramWeeks(userData.records), [userData.records]);
-  return (
-    <>
-      <PosterPanel
-        id="eu-titulo"
-        kicker="semana"
-        titleLines={["Semana"]}
-        isTabEntry
-        model={TAB_MODELS.semana}
-      />
-      <Block label="a semana">
-        <Offer
-          title="Seu placar, semana a semana."
-          text="No app completo, o que você anota vira semana verde, régua das 12 semanas e comparação com os 7 dias de antes. Você contra você mesmo."
-          action="Quero meu placar"
-        />
-        <ThisWeek userData={userData} />
-        <TwelveWeeks program={program} />
-        <PerformanceStatus userData={userData} />
-      </Block>
-    </>
-  );
-}
-
-function BodyTab() {
-  const [userData] = useState(() => buildExampleData());
-  return (
-    <>
-      <PosterPanel id="eu-titulo" kicker="corpo" titleLines={["Corpo"]} model={TAB_MODELS.corpo} />
-      <Block label="o corpo">
-        <Offer
-          title="Veja o corpo responder."
-          text="Peso por semana, medidas e foto do mês no mesmo lugar, para acompanhar a tendência sem depender de um dia só."
-          action="Quero acompanhar"
-        />
-        <Body userData={userData} />
-      </Block>
-      <Block label="os recordes">
-        <PersonalRecords userData={userData} />
-      </Block>
-    </>
-  );
-}
-
-/**
- * O convite do app completo, no topo de uma aba de exemplo.
- * @param {{title: string, text: string, action: string}} props
- */
-function Offer({ title, text, action }) {
-  return (
-    <section className="panel offer">
-      <p className="overtitle">(exemplo ilustrativo)</p>
-      <h2>{title}</h2>
-      <p className="copy-secondary">{text}</p>
-      <button
-        type="button"
-        className="button primary"
-        data-seta="nenhuma"
-        onClick={() => openPaywall("profile")}
-      >
-        <Icon name="cadeado" size={18} />
-        {action}
-      </button>
-    </section>
   );
 }
 

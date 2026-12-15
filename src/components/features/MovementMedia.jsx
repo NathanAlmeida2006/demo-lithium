@@ -1,21 +1,34 @@
 import {
   EXERCISE_CATEGORIES,
   getExerciseImages,
+  getFullImage,
   getPatternImages,
 } from "../../content/exercises.js";
-import { SeamlessImage } from "../ui/SeamlessImage.jsx";
 
 /**
- * Miniatura na ficha. Se faltar a ilustração do próprio exercício, usa a do padrão.
- * @param {{guide: string, exerciseId: string}} props
+ * Mostra só a pose inicial na miniatura e carrega as poses em alta resolução ao ampliar.
+ * @param {{guide: string, exerciseId: string, isOpen: boolean}} props
+ * @returns {import("react").JSX.Element|null}
  */
-export function MovementMedia({ guide, exerciseId }) {
+export function MovementMedia({ guide, exerciseId, isOpen }) {
+  const exerciseImages = getExerciseImages(exerciseId);
   const pattern = EXERCISE_CATEGORIES.find((category) => category.guide === guide);
-  if (!pattern) return null;
-  const [image] = getExerciseImages(exerciseId);
+  const images = exerciseImages.length ? exerciseImages : pattern ? getPatternImages(pattern) : [];
+  if (!images.length) return null;
+
+  const visibleImages = isOpen ? images : images.slice(0, 1);
   return (
     <span className="exercise-media" aria-hidden="true">
-      <SeamlessImage src={image || getPatternImages(pattern)[0]} decoding="async" />
+      {visibleImages.map((src) => (
+        <img
+          key={src}
+          src={src}
+          srcSet={isOpen ? getFullImage(src) : undefined}
+          onError={(event) => event.currentTarget.removeAttribute("srcset")}
+          alt=""
+          decoding="async"
+        />
+      ))}
     </span>
   );
 }

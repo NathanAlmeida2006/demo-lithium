@@ -1,21 +1,24 @@
+import { FeatureHighlight } from "../../components/features/DemoHighlights.jsx";
 import { useState } from "react";
 import { getTypesDoneOnDay, getLastWeight } from "../../domain/indicators.js";
 import { getLocalDate, getPeriodDays, getNoon } from "../../domain/calendar.js";
 import { formatDate, formatNumber, getTypeIcon, buildLink } from "../../components/ui/format.js";
 import { Icon } from "../../components/ui/Icon.jsx";
+import { Footer } from "../../components/ui/Footer.jsx";
+import { PosterPanel } from "../../components/ui/PosterPanel.jsx";
+import { SegmentedControl } from "../../components/ui/SegmentedControl.jsx";
 import { RecordList } from "../../components/features/RecordList.jsx";
 import { Calendar } from "../../components/ui/Calendar.jsx";
 import { PeriodSelector } from "../../components/ui/PeriodSelector.jsx";
-import { DotField } from "../../components/ui/DotField.jsx";
-import { openPaywall } from "../../demo/paywall-store.ts";
 
-/** @type {[import("../../domain/records.js").RecordType, string, string][]} */
+/** @type {[import("../../domain/records.js").RecordType, string, string, string][]} */
 const SHORTCUTS = [
-  ["treino", "Treino", "Sua ficha, séries e cargas."],
-  ["sono", "Noite", "Como foi o seu sono."],
-  ["peso", "Peso", "Uma medida de cada vez."],
-  ["dieta", "Dieta", "Registre suas refeições."],
+  ["treino", "Treino", "Sua ficha, séries e cargas.", "Concluído"],
+  ["sono", "Sono", "Horários e sensação ao acordar.", "Anotado hoje"],
+  ["dieta", "Dieta", "Registre suas refeições.", "Anotado hoje"],
+  ["peso", "Peso", "Anote seu peso corporal.", "Anotado hoje"],
 ];
+/** @type {[string, string][]} */
 const FILTERS = [
   ["todos", "Todos"],
   ["treino", "Treino"],
@@ -31,17 +34,14 @@ const PERIODS = [
 ];
 const PAGE_SIZE = 20;
 
-/** O que é do app completo, com o que a trava abre.
- * @type {Record<string, "sleep"|"diet"|undefined>} */
-const LOCKED_TYPES = { sono: "sleep", dieta: "diet" };
-
 /**
- * O gesto vem primeiro e o histórico em seguida.
+ * O gesto vem primeiro e o histórico em seguida, na mesma língua de Hoje (cartaz, títulos de seção e listas de fios)
+ * e da Semana da EU (a chave deslizante de filtro).
  * @param {object} props
  * @param {import("../../domain/records.js").UserData} props.userData - Documento do leitor.
- * @param {(type: string) => void} props.onOpenRecord - Abre a anotação do tipo pedido.
- * @param {(record: object) => void} props.onEdit - Abre um registro existente para editar.
- * @returns {import("react").JSX.Element} A tela Registro: os atalhos do dia, o calendário e o histórico.
+ * @param {(type: string, id?: string) => void} props.onOpenRecord - Abre a anotação do tipo pedido.
+ * @param {(record: import("../../domain/records.js").UserRecord) => void} props.onEdit - Abre um registro existente para editar.
+ * @returns {import("react").JSX.Element} A tela Registro: o cartaz, as anotações do dia, o calendário e o histórico.
  */
 export function RecordsScreen({ userData, onOpenRecord, onEdit }) {
   const [typeFilter, setTypeFilter] = useState("todos");
@@ -52,143 +52,58 @@ export function RecordsScreen({ userData, onOpenRecord, onEdit }) {
     (entry) =>
       (typeFilter === "todos" || entry.type === typeFilter) && (!period || period.has(entry.date)),
   );
-  const lastWeight = getLastWeight(userData.records);
-  const today = getLocalDate();
-  const doneToday = getTypesDoneOnDay(userData.records, today);
-  const hasDraft = userData.records.some(
-    (entry) => entry.type === "treino" && entry.state === "draft" && entry.date === today,
-  );
   const isFiltered = typeFilter !== "todos" || days !== "todos";
   const clearFilters = () => {
     setTypeFilter("todos");
     setDays("todos");
     setLimit(PAGE_SIZE);
   };
-  /**
-   * @param {import("../../domain/records.js").RecordType} type
-   * @param {string} description
-   */
-  const shortcutHint = (type, description) => {
-    if (type === "peso" && lastWeight)
-      return "Último: " + formatNumber(lastWeight.kg, 1) + " kg em " + formatDate(lastWeight.date);
-    return description;
-  };
 
   return (
     <div className="today-screen record-screen">
-      <section className="record-startup" aria-labelledby="registro-titulo">
-        <DotField variant="estelar" />
-        <div className="record-envelope tab-entry">
-          <header className="note-heading">
-            <p className="overtitle">
-              {getNoon(today).toLocaleDateString("pt-BR", {
-                weekday: "long",
-                day: "numeric",
-                month: "long",
-              })}
-            </p>
-            <h1 id="registro-titulo" tabIndex={-1}>
-              Registro.
-            </h1>
-            <p className="copy-secondary">Nunca esqueça de anotar</p>
-          </header>
-          <div
-            className="grid grid-cols-4 gap-3 mt-6 [@media(max-width:767px)]:grid-cols-2"
-            role="group"
-            aria-label="Anotar no seu dia"
-          >
-            {SHORTCUTS.map(([type, name, description]) => {
-              const inProgress = type === "treino" && hasDraft;
-              const lockedFeature = LOCKED_TYPES[type];
-              return (
-                <button
-                  type="button"
-                  className="record-action"
-                  key={type}
-                  data-tipo={type}
-                  data-estado={inProgress ? "ongoing" : doneToday.has(type) ? "feito" : "vazio"}
-                  data-travado={Boolean(lockedFeature) || undefined}
-                  aria-label={lockedFeature ? name + " (bloqueado)" : name}
-                  aria-describedby={"registro-dica-" + type}
-                  onClick={() => (lockedFeature ? openPaywall(lockedFeature) : onOpenRecord(type))}
-                >
-                  <span className="record-action-top flex flex-wrap items-center justify-between gap-2 text-[12px] leading-[1.4] text-silver [@media(max-width:767px)]:[align-items:start]">
-                    {lockedFeature ? (
-                      <>
-                        <span className="record-lock-state">Bloqueado</span>
-                        <span className="record-lock-emblem">
-                          <Icon name="cadeado" size={24} />
-                        </span>
-                      </>
-                    ) : (
-                      <>
-                        <Icon name={getTypeIcon(type)} />
-                        <span className="record-action-state">
-                          {inProgress
-                            ? "Em andamento"
-                            : doneToday.has(type)
-                              ? "Anotado hoje"
-                              : "Anotar"}
-                        </span>
-                      </>
-                    )}
-                  </span>
-                  <strong className="mt-5 uppercase [font:700_40px/1_var(--font-secondary)] [@media(max-width:767px)]:mt-3 [@media(max-width:767px)]:text-[30px]">
-                    {name}
-                  </strong>
-                  <span
-                    className="mt-3 mb-5 text-[11.55px] leading-[1.6] text-silver [@media(max-width:767px)]:mb-3 [@media(max-width:767px)]:text-[10.7px] [@media(max-width:767px)]:leading-[1.45]"
-                    id={"registro-dica-" + type}
-                  >
-                    {shortcutHint(type, description)}
-                  </span>
-                  <span className="record-action-footer">
-                    {lockedFeature
-                      ? "Desbloquear"
-                      : inProgress
-                        ? "Continuar treino"
-                        : "Anotar " + name.toLocaleLowerCase("pt-BR")}
-                    <Icon name="seta" size={18} />
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </section>
+      <PosterPanel
+        id="record-title"
+        kicker={getNoon(getLocalDate()).toLocaleDateString("pt-BR", {
+          weekday: "long",
+          day: "numeric",
+          month: "long",
+        })}
+        titleLines={["Registro"]}
+        isTabEntry
+        model="/models-3d/cross-low-poly.glb"
+      />
 
-      <section className="ruler-block record-calendar" aria-labelledby="registro-calendario-titulo">
-        <DotField variant="estelar" />
-        <div className="ruler-grid">
-          <header className="ruler-head">
-            <p className="overtitle">(mês a mês)</p>
-            <h2 id="registro-calendario-titulo">Calendário</h2>
-            <p className="record-intro">
-              Cada marca é um registro, um por tipo anotado em cada dia.
-            </p>
-          </header>
-          <div className="record-core">
-            <Calendar userData={userData} />
-          </div>
-        </div>
-      </section>
+      <div className="record-overview">
+        <RecordShortcuts userData={userData} onOpenRecord={onOpenRecord} />
 
-      <section className="ruler-block record-history" aria-labelledby="registro-historico-titulo">
-        <DotField variant="estelar" />
-        <div className="ruler-grid">
-          <header className="ruler-head">
-            <p className="overtitle">(dia após dia)</p>
-            <h2 id="registro-historico-titulo">Histórico</h2>
-            <p className="record-intro">
-              O que aconteceu, do mais recente ao mais antigo. Você pode editar cada registro.
-            </p>
-            <a className="button-copy" href={buildLink("eu")}>
-              Ver um exemplo de evolução
-              <Icon name="seta" size={18} />
-            </a>
+        <FeatureHighlight feature="checklist" />
+
+        <section className="record-calendar" aria-labelledby="record-calendar-title">
+          <header className="today-section-heading">
+            <h2 id="record-calendar-title">Calendário</h2>
           </header>
-          <div className="record-core">
-            <div className="record-tools grid gap-4">
+          <Calendar userData={userData} />
+        </section>
+
+        <section className="record-history" aria-labelledby="record-history-title">
+          <header className="today-section-heading">
+            <h2 id="record-history-title">Histórico</h2>
+            <p className="record-count" role="status">
+              {`${records.length} ${records.length === 1 ? "registro" : "registros"}${limit < records.length ? ` · mostrando ${limit}` : ""}`}
+            </p>
+          </header>
+          <p className="copy-secondary">Anotações não ficam salvas nessa demo.</p>
+          <div className="record-controls">
+            <SegmentedControl
+              label="Filtrar registros"
+              options={FILTERS}
+              value={typeFilter}
+              onChange={(value) => {
+                setTypeFilter(value);
+                setLimit(PAGE_SIZE);
+              }}
+            />
+            <div className="record-toolbar">
               <PeriodSelector
                 label="Período"
                 value={days}
@@ -198,74 +113,168 @@ export function RecordsScreen({ userData, onOpenRecord, onEdit }) {
                 }}
                 options={PERIODS}
               />
-              <div className="tabs-data" role="group" aria-label="Filtrar registros">
-                {FILTERS.map(([id, name]) => (
-                  <button
-                    type="button"
-                    data-travado={Boolean(LOCKED_TYPES[id]) || undefined}
-                    aria-pressed={LOCKED_TYPES[id] ? undefined : typeFilter === id}
-                    onClick={() => {
-                      const lockedFeature = LOCKED_TYPES[id];
-                      if (lockedFeature) return openPaywall(lockedFeature);
-                      setTypeFilter(id);
-                      setLimit(PAGE_SIZE);
-                    }}
-                    key={id}
-                  >
-                    {LOCKED_TYPES[id] && <Icon name="cadeado" size={14} />}
-                    {name}
-                    {LOCKED_TYPES[id] && <span className="sr-only"> (bloqueado)</span>}
-                  </button>
-                ))}
-              </div>
-              <div className="record-result flex items-center justify-between gap-3 min-h-target text-[13px] text-silver">
-                <p role="status">
-                  {records.length
-                    ? `${records.length} ${records.length === 1 ? "registro" : "registros"}${limit < records.length ? ` · mostrando ${limit}` : ""}`
-                    : "Seu histórico"}
-                </p>
-                {isFiltered && (
-                  <button className="button-copy" onClick={clearFilters}>
-                    Limpar filtros
-                  </button>
-                )}
-              </div>
+              {isFiltered && (
+                <button type="button" className="today-feed__link" onClick={clearFilters}>
+                  Limpar filtros
+                </button>
+              )}
             </div>
-            <RecordList
-              records={records}
-              onEdit={onEdit}
-              limit={limit}
-              emptyText={
-                userData.records.length
-                  ? "Nenhum registro com esses filtros."
-                  : "O seu histórico começa no primeiro registro."
-              }
-              emptyAction={
-                isFiltered ? (
-                  <button className="button secondary" onClick={clearFilters}>
-                    Ver todo o histórico
-                    <Icon name="seta" />
-                  </button>
-                ) : (
-                  <button className="button secondary" onClick={() => onOpenRecord("treino")}>
-                    Anotar um treino
-                    <Icon name="seta" />
-                  </button>
-                )
-              }
-            />
+          </div>
+          <RecordList
+            records={records}
+            onEdit={onEdit}
+            limit={limit}
+            emptyText={
+              userData.records.length
+                ? "Nenhum registro com esses filtros."
+                : "O seu histórico começa no primeiro registro."
+            }
+            emptyAction={
+              isFiltered ? (
+                <button type="button" className="button secondary" onClick={clearFilters}>
+                  Ver todo o histórico
+                  <Icon name="seta" />
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="button secondary"
+                  onClick={() => onOpenRecord("treino")}
+                >
+                  Anotar um treino
+                  <Icon name="seta" />
+                </button>
+              )
+            }
+          />
+          <div className="today-section-action record-more">
             {records.length > limit && (
               <button
-                className="button secondary w-full mt-5"
+                type="button"
+                className="today-feed__link"
                 onClick={() => setLimit((value) => value + PAGE_SIZE)}
               >
                 Mostrar mais registros
-                <Icon name="mais" size={18} />
+                <Icon name="mais" size={16} />
               </button>
             )}
+            <a className="today-feed__link" href={buildLink("eu")}>
+              Ver evolução em EU
+              <Icon name="seta" size={16} />
+            </a>
           </div>
-        </div>
-      </section>
+        </section>
+      </div>
+      <Footer />
     </div>
+  );
+}
+
+/**
+ * Os quatro tipos que se anotam hoje, no formato das "Anotações do dia" da Hoje, com a dica do tipo embaixo do nome.
+ * @param {object} props
+ * @param {import("../../domain/records.js").UserData} props.userData - Documento do leitor.
+ * @param {(type: string, id?: string) => void} props.onOpenRecord - Abre a anotação do tipo pedido.
+ * @returns {import("react").JSX.Element} A seção "Anotar hoje".
+ */
+function RecordShortcuts({ userData, onOpenRecord }) {
+  const { records } = userData;
+  const today = getLocalDate();
+  const doneToday = getTypesDoneOnDay(records, today);
+  const lastWeight = getLastWeight(records);
+  const draft = records.find((entry) => entry.type === "treino" && entry.state === "draft");
+  /**
+   * @param {import("../../domain/records.js").RecordType} type
+   * @param {string} description
+   */
+  const getHint = (type, description) => {
+    if (type === "peso" && lastWeight)
+      return "Último: " + formatNumber(lastWeight.kg, 1) + " kg em " + formatDate(lastWeight.date);
+    return description;
+  };
+  // O treino aberto vem antes do "feito": quem tem rascunho retoma o treino em vez de abrir outro.
+  const shortcuts = SHORTCUTS.map(([type, name, description, doneLabel]) => {
+    const isInProgress = type === "treino" && Boolean(draft);
+    const isDone = !isInProgress && doneToday.has(type);
+    return {
+      type,
+      name,
+      isInProgress,
+      isLocked: type === "dieta" || type === "sono",
+      isDone,
+      openId: isInProgress ? draft?.id : undefined,
+      hint: isInProgress ? "Retomar treino" : getHint(type, description),
+      status:
+        type === "dieta" || type === "sono"
+          ? "No app completo"
+          : isInProgress
+            ? "Em andamento"
+            : isDone
+              ? doneLabel
+              : "",
+    };
+  });
+  const doneCount = shortcuts.filter(({ isDone }) => isDone).length;
+
+  return (
+    <section className="record-today" aria-labelledby="record-today-title">
+      <header className="today-section-heading">
+        <h2 id="record-today-title">Anotar hoje</h2>
+        {doneCount > 0 && (
+          <span className="today-records__summary">
+            <Icon name="check" size={14} />
+            {doneCount === 1 ? "1 tipo anotado" : `${doneCount} tipos anotados`}
+          </span>
+        )}
+      </header>
+      <ul className="today-records" role="list">
+        {shortcuts.map((shortcut) => (
+          <ShortcutRow key={shortcut.type} shortcut={shortcut} onOpenRecord={onOpenRecord} />
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/**
+ * Uma linha de "Anotar hoje". O nome acessível é só o tipo; a dica e o estado entram como descrição.
+ * @param {object} props
+ * @param {{type: import("../../domain/records.js").RecordType, name: string, hint: string, status: string, isInProgress: boolean, isLocked: boolean, isDone: boolean, openId?: string}} props.shortcut - O tipo, a dica, o estado do dia e o treino a retomar.
+ * @param {(type: string, id?: string) => void} props.onOpenRecord - Abre a anotação do tipo pedido.
+ * @returns {import("react").JSX.Element} O item da lista com o botão do tipo.
+ */
+function ShortcutRow({
+  shortcut: { type, name, hint, status, isInProgress, isLocked, isDone, openId },
+  onOpenRecord,
+}) {
+  return (
+    <li>
+      <button
+        type="button"
+        className="today-record record-shortcut"
+        data-state={isInProgress ? "active" : isDone ? "done" : undefined}
+        aria-label={isLocked ? name + " (bloqueado)" : name}
+        aria-describedby={"record-hint-" + type + (status ? " record-status-" + type : "")}
+        onClick={() => onOpenRecord(type, openId)}
+      >
+        <span className="today-record__icon">
+          <Icon name={getTypeIcon(type)} size={22} />
+        </span>
+        <span className="record-shortcut-copy">
+          <span className="record-shortcut-line">
+            <strong>{name}</strong>
+            {status && (
+              <span className="today-record__status" id={"record-status-" + type}>
+                {status}
+              </span>
+            )}
+          </span>
+          <span className="record-shortcut-hint" id={"record-hint-" + type}>
+            {hint}
+          </span>
+        </span>
+        <Icon name={isLocked ? "cadeado" : isDone ? "check" : "seta"} size={17} />
+      </button>
+    </li>
   );
 }

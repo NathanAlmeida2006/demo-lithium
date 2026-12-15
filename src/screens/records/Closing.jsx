@@ -1,7 +1,27 @@
 import { useState } from "react";
 import { removeRecord } from "../../data/infra/repository.ts";
 import { Icon } from "../../components/ui/Icon.jsx";
+import { ErrorPanel } from "../../components/ui/ErrorPanel.jsx";
 import { useOperation } from "../../components/ui/useOperation.js";
+
+/**
+ * A rota apontou um registro que não existe, ou que é de outro tipo: nada é criado nem convertido.
+ * @returns {import("react").JSX.Element} A tela de registro não encontrado.
+ */
+export function MissingRecord() {
+  return (
+    <ErrorPanel
+      kicker="erro · registro"
+      titleLines={["Registro", "não", "encontrado."]}
+      text="Este endereço não aponta um registro deste tipo. Abra o registro pelo histórico."
+      action={
+        <a href="#/registros" className="button primary" data-seta="back">
+          Voltar ao Registro
+        </a>
+      }
+    />
+  );
+}
 
 const RECORD_NAME = {
   treino: "este treino",
@@ -13,7 +33,7 @@ const RECORD_NAME = {
 /**
  * A volta e, quando já existe registro, a remoção dele.
  * @param {object} props
- * @param {import("../../domain/records.js").UserRecord & {revision: number}} [props.record] - Registro do dia, quando já foi gravado.
+ * @param {import("../../data/infra/repository.ts").StoredRecord} [props.record] - Registro do dia, quando já foi gravado.
  * @returns {import("react").JSX.Element} O rodapé da tela de anotar.
  */
 export function Closing({ record }) {
@@ -31,9 +51,9 @@ export function Closing({ record }) {
 }
 
 /**
- * Remover pede confirmação, e não tem volta. Serve ao treino e ao peso.
+ * Remover pede confirmação, e não tem volta. Serve ao treino e aos três registros de um toque.
  * @param {object} props
- * @param {import("../../domain/records.js").UserRecord & {revision: number}} props.record - Registro a remover, com `id` e `revision`.
+ * @param {import("../../data/infra/repository.ts").StoredRecord} props.record - Registro a remover, com `id` e `revision`.
  * @param {string} props.requestLabel - Texto do botão que pede a remoção.
  * @param {string} props.keepLabel - Texto do botão que desiste da remoção.
  * @returns {import("react").JSX.Element} O botão de remover, e a confirmação quando aberta.
@@ -43,7 +63,7 @@ export function RemoveRecord({ record, requestLabel, keepLabel }) {
   const { isBusy, error, run } = useOperation();
   const handleRemove = () =>
     run(async () => {
-      await removeRecord(record.id);
+      await removeRecord(record.id, record.revision);
       window.location.hash = "#/registros";
     });
 

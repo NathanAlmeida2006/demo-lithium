@@ -225,7 +225,7 @@ export function typeLetters(letters, { delay = 0, speed = 45 } = {}) {
   const list = Array.from(letters ?? []);
   if (!list.length || isMotionReduced()) return;
   utils.set(list, { opacity: 0 });
-  animate(list, {
+  return animate(list, {
     opacity: [0, 1],
     duration: 16,
     delay: stagger(speed, { start: delay }),
@@ -510,12 +510,12 @@ export function animateScreen(main, { delay = 0 } = {}) {
     revealInCascade(query(CARDS_SELECTORS), { delay: delay + 260 });
     revealInCascade(query(".roadmap-step"), { delay: delay + 200 });
     revealInCascade(
-      [...query(ROWS_SELECTOR)].filter((el) => !el.closest(".record-internal, .kit-screen")),
+      [...query(ROWS_SELECTOR)].filter((el) => !el.closest(".log-screen, .kit-screen")),
       { delay: delay + 420, interval: 45 },
     );
   }
 
-  drawStroke(document.querySelectorAll(".nav-main a[aria-current] path"), {
+  drawStroke(document.querySelectorAll(".nav-main a[aria-current]:not([data-icon-motion]) path"), {
     isImmediate: true,
     delay: delay + 100,
   });
@@ -531,7 +531,9 @@ export function celebrate(section) {
   if (!section) return;
   stamp(section.querySelector("h1"), { isImmediate: true, delay: 420, rotation: -2 });
   revealInCascade(
-    section.querySelectorAll(".note-envelope > :is(p, .celebration-track), .actions-form > *"),
+    section.querySelectorAll(
+      ".celebration-summary > :is(p, .celebration-track), .actions-form > *",
+    ),
     { delay: 640 },
   );
   ensureVisibility();

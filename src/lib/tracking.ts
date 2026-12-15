@@ -1,5 +1,4 @@
 import type { PaywallFeature } from "../data/features.ts";
-import { readSession, writeSession } from "./session-storage.ts";
 
 type EventProperties = Record<string, string | number>;
 
@@ -20,21 +19,22 @@ async function send(event: string, properties?: EventProperties): Promise<void> 
   }
 }
 
-/** A marca fica no `sessionStorage`: nem o efeito duplo do StrictMode nem recarregar a página repetem o evento. */
-function sendOncePerSession(event: string, properties: EventProperties): void {
-  const key = `lithium-demo:sent:${event}`;
-  if (readSession(key)) return;
-  // Sem Zaraz nada foi enviado: não marca, e a próxima oportunidade tenta de novo.
-  if (window.zaraz?.track || import.meta.env.DEV) writeSession(key, "1");
+const sentEvents = new Set<string>();
+
+/** O efeito duplo do StrictMode não repete o evento na mesma página. */
+function sendOncePerPage(event: string, properties: EventProperties): void {
+  if (sentEvents.has(event)) return;
+  // Sem Zaraz, a próxima oportunidade pode tentar novamente.
+  if (window.zaraz?.track || import.meta.env.DEV) sentEvents.add(event);
   void send(event, properties);
 }
 
 export function trackDemoView(): void {
-  sendOncePerSession("ViewContent", { content_name: "demo_app" });
+  sendOncePerPage("ViewContent", { content_name: "demo_app" });
 }
 
 export function trackFirstInteraction(): void {
-  sendOncePerSession("Demo_FirstInteraction", {
+  sendOncePerPage("Demo_FirstInteraction", {
     device: window.innerWidth < 768 ? "mobile" : "desktop",
   });
 }

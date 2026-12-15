@@ -24,6 +24,13 @@
 .learning .copy-module {
   max-width: 65ch;
 }
+/* A composição usa leitura contínua. As fichas ocupam a largura disponível no celular. */
+.unit-content .copy-module > * + * {
+  margin-top: var(--space-4);
+}
+.unit-items {
+  margin-top: var(--space-6);
+}
 .learning .copy-module p {
   line-height: 1.7;
 }
@@ -39,6 +46,18 @@
 /* Dossiê de cuidados: nenhuma condição depende de interação para aparecer. */
 .learning--care .learning-bar {
   min-height: 56px;
+}
+/* A cruz de aviso: pequena, no canto da cabeça da leitura, longe do texto. */
+.massive-head {
+  position: relative;
+}
+.notice-cross {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 72px;
+  height: 72px;
+  pointer-events: none;
 }
 .care-seal span {
   text-align: center;
@@ -83,6 +102,208 @@
   margin-top: var(--space-4);
 }
 
+/* Mito: a explicação e as ressalvas abrem juntas. */
+.myth-claim {
+  position: relative;
+  background: var(--surface-2);
+  border: var(--thread);
+  padding: var(--space-6);
+  overflow: hidden;
+}
+.myth-signal {
+  display: block;
+  font: 700 100px/0.9 var(--font-secondary);
+  color: var(--silver);
+  margin-bottom: var(--space-5);
+}
+.myth-claim .overtitle {
+  margin-bottom: var(--space-4);
+}
+.myth-claim .copy-module ul {
+  padding-left: var(--space-4);
+}
+.myth-claim .copy-module li {
+  font-family: var(--font-secondary);
+  font-size: 28px;
+  line-height: 1.3;
+}
+.myth-reveal {
+  justify-content: space-between;
+}
+.myth-explanation > p {
+  margin-bottom: var(--space-4);
+}
+
+/* Mesa de exploração: seletor + ficha, sem arrastar e sem depender de hover. */
+.explorer > * + * {
+  margin-top: var(--space-5);
+}
+.explorer > .copy-module:first-child p {
+  font: 600 26px/1.3 var(--font-secondary);
+}
+/* Sem borda própria: .table-explorable já é a moldura do grupo (MOV-S14). A
+   superfície, não o fio, separa cada estação. */
+.table-selector button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 56px;
+  min-width: 0;
+  padding: var(--space-3);
+  text-align: left;
+  background: var(--surface-1);
+  font-size: var(--copy-small);
+  overflow-wrap: anywhere;
+}
+.table-selector button[aria-pressed="true"] {
+  background: var(--accent-interface);
+  color: var(--on-accent);
+  border-color: var(--accent-interface);
+}
+.table-selector button > svg {
+  margin-left: auto;
+}
+.table-sheet h3 {
+  font-size: 30px;
+  margin-top: var(--space-3);
+}
+.table-sheet dl {
+  margin: var(--space-5) 0 0;
+}
+.table-sheet dl > div {
+  padding-block: var(--space-3);
+  border-top: var(--thread);
+}
+.table-sheet dt {
+  font-size: var(--copy-small);
+  color: var(--silver);
+  margin-bottom: var(--space-2);
+}
+.table-sheet dd {
+  margin: 0;
+  font-size: var(--copy-normal);
+}
+.table-explorable > .copy-module {
+  max-width: none;
+  padding: var(--space-3);
+}
+
+/* Diagramas conceituais: a forma demonstra a relação entre as partes. */
+.map-concept {
+  margin-bottom: var(--space-6);
+  border: var(--thread);
+  padding: var(--space-5);
+  background: var(--void);
+}
+.map-concept-heading {
+  font: 600 26px/1.2 var(--font-secondary);
+  margin-bottom: var(--space-5);
+}
+.map-concept-pieces {
+  display: flex;
+  gap: var(--space-2);
+}
+/* Sem borda: o grupo já tem moldura em .map-concept, e um nível chega (MOV-S14).
+   Separação por espaço (gap) e superfície, como a variante --plate já faz. */
+.map-concept-pieces button {
+  flex: 1;
+  min-height: 96px;
+  min-width: 0;
+  background: var(--surface-1);
+  padding: var(--space-4);
+  text-align: left;
+}
+.map-concept-pieces button[aria-pressed="true"] {
+  color: var(--on-accent);
+  background: var(--accent-interface);
+  border-color: var(--accent-interface);
+}
+.map-concept-pieces span {
+  display: block;
+  font-size: var(--copy-small);
+  margin-bottom: var(--space-3);
+}
+.map-concept-pieces strong {
+  font: 650 30px/1 var(--font-secondary);
+}
+.map-concept-legend {
+  font-size: var(--copy-small);
+  min-height: 3.2em;
+  margin-top: var(--space-4);
+}
+.map-concept-diagram {
+  margin-top: var(--space-5);
+  padding-top: var(--space-5);
+  border-top: var(--thread);
+}
+.map-concept-hint {
+  margin-top: var(--space-4);
+  color: var(--silver);
+  font-size: var(--copy-small);
+}
+.map-concept--floors .map-concept-pieces {
+  flex-direction: column-reverse;
+  align-items: center;
+  padding-bottom: var(--space-3);
+  border-bottom: 3px solid var(--silver);
+}
+.map-concept--floors .map-concept-pieces button {
+  min-height: 64px;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+}
+.map-concept--floors .map-concept-pieces button span {
+  margin: 0;
+}
+.map-concept--floors .map-concept-pieces button:nth-child(2) {
+  width: 86%;
+}
+.map-concept--floors .map-concept-pieces button:nth-child(3) {
+  width: 72%;
+}
+.map-concept--plate .map-concept-pieces {
+  border: 2px solid var(--silver);
+  border-radius: 50%;
+  aspect-ratio: 1;
+  max-width: 290px;
+  margin: auto;
+  padding: var(--space-5);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+  overflow: hidden;
+}
+.map-concept--plate .map-concept-pieces button {
+  min-height: 0;
+  padding: var(--space-3);
+  text-align: center;
+  border: 0;
+}
+.map-concept--plate .map-concept-pieces button:first-child {
+  border-top-left-radius: 100%;
+  padding-top: var(--space-5);
+  padding-left: var(--space-5);
+}
+.map-concept--plate .map-concept-pieces button:last-child {
+  border-bottom-left-radius: 100%;
+  padding-bottom: var(--space-5);
+  padding-left: var(--space-5);
+}
+.map-concept--plate .map-concept-pieces button:nth-child(2) {
+  grid-row: 1 / 3;
+  grid-column: 2;
+  border-radius: 0 100% 100% 0;
+}
+.map-concept--plate strong {
+  font-size: 24px;
+}
+.map-concept--plate span {
+  font-size: 12px;
+}
+
 /* Progresso, missões e revisão aproveitam o estado já persistido. */
 progress::-webkit-progress-bar {
   background: var(--line);
@@ -97,6 +318,18 @@ progress::-moz-progress-bar {
   display: flex;
   align-items: center;
   gap: var(--space-3);
+}
+.option-letter {
+  display: grid;
+  place-items: center;
+  min-width: 36px;
+  height: 36px;
+  border: var(--thread);
+  font: 600 24px/1 var(--font-secondary);
+}
+.option.selected .option-letter {
+  background: var(--accent-interface);
+  color: var(--on-accent);
 }
 
 /* ============================================================================
@@ -114,6 +347,18 @@ progress::-moz-progress-bar {
 @keyframes thread-open {
   from {
     transform: scaleX(0);
+  }
+}
+@keyframes clip-rise {
+  from {
+    transform: translateY(24px);
+    clip-path: inset(0 0 100% 0);
+  }
+}
+@keyframes verdict {
+  from {
+    opacity: 0;
+    transform: rotate(-14deg) scale(1.5);
   }
 }
 
@@ -144,24 +389,22 @@ progress::-moz-progress-bar {
   letter-spacing: -0.005em;
   hyphens: manual;
 }
+.stage--scenes .copy-module .headline {
+  font-size: clamp(26px, 3vw, 36px);
+}
 /* Escala de titulo nao justifica: em linha curta, a justificacao abre rios entre as palavras. */
 .learning .copy-module .headline,
-.learning .copy-module blockquote {
+.learning .copy-module blockquote,
+.explorer > .copy-module:first-child p,
+.myth-claim .copy-module li {
   text-align: left;
 }
 /* Item curto em coluna estreita tambem nao justifica: duas ou tres palavras por linha viram buracos. */
-.care-group .copy-module li {
+.care-group .copy-module li,
+.stage .copy-module li,
+.explorer .copy-module li {
   text-align: left;
 }
-.headline .word {
-  transition:
-    opacity var(--motion-fast) var(--ease-cut-2),
-    color var(--motion-fast) var(--ease-cut-2);
-}
-.headline[data-acendendo] .word:not(.word--lit) {
-  opacity: 0.16;
-}
-
 /* Textura de marca, a mesma camada da landing: atras do conteudo, nunca sobre texto corrido. */
 .grain::before {
   content: "";
@@ -173,12 +416,330 @@ progress::-moz-progress-bar {
   mix-blend-mode: overlay;
 }
 
+/* ============================================================================
+   O palco de leitura: a prova e as doze semanas da landing
+   ----------------------------------------------------------------------------
+   Sem capa: a leitura comeca no texto. A mesa tem a regua que gruda e
+   acompanha a parte do meio da tela no monitor, e o fio da calha que cresce com
+   a rolagem. Nenhum paragrafo fica apagado esperando a rolagem chegar.
+   ========================================================================== */
+
+.stage-table::before {
+  content: "";
+  position: absolute;
+  top: var(--space-7);
+  bottom: var(--space-7);
+  left: calc(var(--space-6) + 168px + var(--space-7) / 2);
+  width: 1px;
+  background: var(--line-strong);
+  transform-origin: top;
+}
+
+.stage-number > span {
+  display: block;
+  padding-top: 0.06em;
+  animation: stamp var(--motion-celebration) var(--ease-cut-3) backwards;
+  transform-origin: left bottom;
+}
+.stage-ruler li {
+  flex: 1;
+  height: 6px;
+  margin: 0;
+  border: 1px solid var(--line-strong);
+  transition:
+    background-color var(--motion-fast) var(--ease-cut-2),
+    border-color var(--motion-fast) var(--ease-cut-2);
+}
+.stage-ruler li.lit {
+  background: var(--silver);
+  border-color: var(--silver);
+}
+.stage-ruler li.current {
+  background: var(--accent-interface);
+  border-color: var(--accent-interface);
+}
+.stage-name {
+  animation: cut-rise var(--motion-base) var(--ease-cut-2);
+}
+
+.stage-excerpt::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: var(--line-strong);
+  transform-origin: left;
+}
+.stage .copy-module {
+  max-width: 62ch;
+}
+
+/* O negrito do texto: termo sublinhado em fio, sem acento. */
+.stage .copy-module strong {
+  text-decoration: underline 2px var(--line-strong);
+  text-underline-offset: 5px;
+}
+
+/* Citacao em escala de titulo, com as aspas gigantes do dialogo atras. */
+.stage .copy-module blockquote {
+  position: relative;
+  isolation: isolate;
+  background: transparent;
+  border-left: 2px solid var(--accent-interface);
+  padding: var(--space-6) 0 var(--space-5) var(--space-6);
+  font: 600 clamp(22px, 2.4vw, 30px)/1.3 var(--font-secondary);
+}
+.stage .copy-module blockquote::before {
+  content: "\201C";
+  position: absolute;
+  top: -0.05em;
+  left: var(--space-3);
+  z-index: -1;
+  font: var(--weight-black) 140px/1 var(--font-secondary);
+  color: var(--line);
+}
+
+/* Listas numeradas como os passos do recibo: indice grande, fio tracejado. */
+.stage .copy-module :is(ul, ol) {
+  list-style: none;
+  padding: 0;
+  counter-reset: item;
+}
+.stage .copy-module li {
+  position: relative;
+  counter-increment: item;
+  margin: 0;
+  padding: var(--space-3) 0 var(--space-3) var(--space-8);
+  border-top: 1px dashed var(--line-strong);
+}
+.stage .copy-module li::before {
+  content: counter(item, decimal-leading-zero);
+  position: absolute;
+  left: 0;
+  top: var(--space-3);
+  font: 700 24px/1.1 var(--font-secondary);
+  color: var(--silver);
+}
+
+/* O fim aponta para o botao que continua. */
+
+/* Fios ligados a rolagem, onde o navegador sabe fazer sem JavaScript. Sem
+   suporte, os fios ficam inteiros: e grade, nao informacao. */
+@supports (animation-timeline: view()) {
+  .stage-excerpt::before {
+    animation: thread-open linear both;
+    animation-timeline: view();
+    animation-range: entry 5% cover 35%;
+  }
+  .stage-table::before {
+    animation: thread-descend linear both;
+    animation-timeline: view();
+    animation-range: cover 5% cover 80%;
+  }
+}
+
+/* ---- Mito: o dialogo das objecoes ---------------------------------------- */
+.myth-claim {
+  overflow: clip;
+}
+.myth-claim > :not(.myth-signal) {
+  position: relative;
+}
+.myth-claim .myth-signal {
+  position: absolute;
+  top: -0.1em;
+  right: var(--space-5);
+  margin: 0;
+  font: var(--weight-black) clamp(160px, 20vw, 260px)/1 var(--font-secondary);
+  color: var(--line);
+  pointer-events: none;
+  user-select: none;
+}
+.myth-explanation {
+  animation: cut-rise var(--motion-base) var(--ease-cut-2);
+}
+.myth-explanation .copy-module > * {
+  animation: cut-rise var(--motion-base) var(--ease-cut-2) backwards;
+}
+.myth-explanation .copy-module > :nth-child(2) {
+  animation-delay: 60ms;
+}
+.myth-explanation .copy-module > :nth-child(3) {
+  animation-delay: 120ms;
+}
+.myth-explanation .copy-module > :nth-child(n + 4) {
+  animation-delay: 180ms;
+}
+
+/* O selo da garantia: fio duplo, cruzes de registro nos vertices, torto. */
+.seal-verdict {
+  position: absolute;
+  top: var(--space-4);
+  right: var(--space-5);
+  z-index: 1;
+  padding: var(--space-2) var(--space-4);
+  border: 2px solid var(--accent-interface);
+  outline: 1px solid var(--bone);
+  outline-offset: 3px;
+  color: var(--bone);
+  font: var(--weight-black) 20px/1 var(--font-secondary);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transform: rotate(-6deg);
+  animation: verdict var(--motion-celebration) var(--ease-cut-3) 120ms backwards;
+  pointer-events: none;
+}
+.seal-verdict i {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+}
+.seal-verdict i::before,
+.seal-verdict i::after {
+  content: "";
+  position: absolute;
+  background: var(--accent-interface);
+}
+.seal-verdict i::before {
+  left: 4px;
+  width: 1px;
+  height: 9px;
+}
+.seal-verdict i::after {
+  top: 4px;
+  width: 9px;
+  height: 1px;
+}
+.seal-verdict i:nth-child(1) {
+  top: -14px;
+  left: -14px;
+}
+.seal-verdict i:nth-child(2) {
+  top: -14px;
+  right: -14px;
+}
+.seal-verdict i:nth-child(3) {
+  bottom: -14px;
+  left: -14px;
+}
+.seal-verdict i:nth-child(4) {
+  bottom: -14px;
+  right: -14px;
+}
+.myth-explanation > .overtitle {
+  padding-right: 150px;
+}
+
+/* ---- Diagrama: pecas que pedem o toque ---------------------------------- */
+.map-concept-pieces button {
+  transition:
+    background-color var(--motion-fast) var(--ease-cut-2),
+    color var(--motion-fast) var(--ease-cut-2),
+    border-color var(--motion-fast) var(--ease-cut-2);
+}
+.map-concept:not(.map-concept--plate) .map-concept-pieces button {
+  position: relative;
+  padding-right: var(--space-7);
+}
+.map-concept:not(.map-concept--plate) .map-concept-pieces button::after {
+  content: "→";
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  font: 400 20px/1 var(--font-tertiary);
+  transition: transform var(--motion-fast) var(--ease-cut-2);
+}
+.map-concept:not(.map-concept--plate) .map-concept-pieces button:hover::after {
+  transform: translateX(var(--space-1));
+}
+.map-concept:not(.map-concept--plate) .map-concept-pieces button[aria-pressed="true"]::after {
+  transform: rotate(90deg);
+}
+.map-concept--floors .map-concept-pieces button::after {
+  top: 50%;
+  margin-top: -10px;
+}
+.map-concept--links .map-concept-pieces {
+  gap: var(--space-6);
+}
+.map-concept--links .map-concept-pieces button + button::before {
+  content: "→";
+  position: absolute;
+  top: 50%;
+  left: calc(-1 * var(--space-6));
+  width: var(--space-6);
+  margin-top: -12px;
+  text-align: center;
+  font: 400 24px/1 var(--font-tertiary);
+  color: var(--bone);
+  pointer-events: none;
+}
+.map-concept-legend > span {
+  display: block;
+  animation: cut-rise var(--motion-base) var(--ease-cut-2);
+}
+
+/* Opcoes da checagem: letra em caixa, seta que aponta, retorno que carimba. */
+
+/* ---- A ficha e o recibo da oferta ---------------------------------------- */
+.table-selector button {
+  transition:
+    background-color var(--motion-fast) var(--ease-cut-2),
+    color var(--motion-fast) var(--ease-cut-2),
+    border-color var(--motion-fast) var(--ease-cut-2);
+}
+.table-sheet .sheet-entry h3 {
+  animation: clip-rise 520ms var(--ease-expo) backwards;
+}
+.table-sheet .sheet-entry dl > div {
+  border-top: 1px dashed var(--line-strong);
+  animation: cut-rise var(--motion-base) var(--ease-cut-2) backwards;
+}
+.table-sheet .sheet-entry dl > div:nth-child(2) {
+  animation-delay: 60ms;
+}
+.table-sheet .sheet-entry dl > div:nth-child(3) {
+  animation-delay: 120ms;
+}
+.table-sheet .sheet-entry dl > div:nth-child(n + 4) {
+  animation-delay: 180ms;
+}
+
 @media (max-width: 1100px) {
   .care-seal span {
     text-align: left;
   }
+  .table-selector {
+    flex-direction: row;
+    flex-wrap: wrap;
+    border-right: 0;
+    border-bottom: var(--thread);
+  }
+  .table-selector button {
+    flex: 1 1 120px;
+  }
+}
+@media (max-width: 760px) {
+  /* No celular a mesa desmonta (utilitarios em CardAprendizado.jsx): a regua sai e cada parte traz o proprio rotulo. */
+  .stage-table::before {
+    display: none;
+  }
+  .stage .copy-module li {
+    padding-left: var(--space-7);
+  }
 }
 @media (max-width: 600px) {
+  .unit-content .table-adapted td {
+    display: block;
+    padding-block: var(--space-1);
+  }
+  .unit-content .table-adapted td::before {
+    margin-inline-end: var(--space-2);
+  }
+  .unit-content .table-adapted tr {
+    padding: var(--space-2);
+    margin-bottom: var(--space-2);
+  }
   .learning-bar {
     flex-wrap: wrap;
     padding-block: var(--space-2);
@@ -190,10 +751,77 @@ progress::-moz-progress-bar {
   .care-group .copy-module ul {
     grid-template-columns: 1fr;
   }
+  .myth-claim {
+    padding: var(--space-4);
+    min-height: 0;
+  }
+  .map-concept {
+    padding: var(--space-4);
+  }
+  .map-concept--links .map-concept-pieces {
+    flex-direction: column;
+  }
+  .map-concept--links .map-concept-pieces button + button::before {
+    content: "↓";
+    top: calc(-1 * var(--space-6));
+    left: 50%;
+    margin: 0 0 0 calc(-1 * var(--space-6) / 2);
+    height: var(--space-6);
+    display: grid;
+    place-items: center;
+  }
+  .map-concept-pieces button {
+    min-height: var(--target);
+  }
+  .map-concept--plate .map-concept-pieces {
+    padding: var(--space-3);
+  }
+  .map-concept--plate .map-concept-pieces button {
+    padding: var(--space-2);
+  }
+  .map-concept--plate strong {
+    font-size: 20px;
+  }
+  .map-concept--floors .map-concept-pieces button {
+    padding: var(--space-3) var(--space-7) var(--space-3) var(--space-3);
+  }
+  .map-concept--floors strong {
+    font-size: 24px;
+  }
+  .map-concept--floors .map-concept-pieces button:nth-child(3) {
+    width: 82%;
+  }
+  .myth-explanation > .overtitle {
+    padding: var(--space-8) 0 0;
+  }
+  .table-selector button {
+    flex-basis: 100%;
+  }
+  .seal-verdict {
+    right: var(--space-4);
+    font-size: 16px;
+  }
+  .option-letter {
+    min-width: 28px;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .learning * {
     transition: none;
+  }
+}
+
+/* A aposta do mito, antes da explicacao. */
+.myth-bet > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+@media (max-width: 600px) {
+  .myth-bet > div {
+    grid-template-columns: 1fr;
   }
 }
 
@@ -216,94 +844,6 @@ progress::-moz-progress-bar {
   min-height: var(--target);
 }
 
-/* -------------------------------------------------------------------------
-   A sessão em cartões (25/09/2026, `docs/specs/session-cards.md`)
-
-   Um cartão por tela, como um Reels (28/09/2026): cada parte da Regra dos 5 vira
-   os cartões que a leitura pede, e a trava magnética passa de um para o outro. A casca fica na altura exata da tela e só o carrossel rola.
-   ------------------------------------------------------------------------- */
-.app-body:has(.session-page) {
-  height: 100dvh;
-  min-height: 0;
-}
-/* Base zero: a altura vem da tela, nunca do conteúdo. */
-main:has(> .session-screen) {
-  display: flex;
-  flex-direction: column;
-  flex: 1 1 0;
-  min-height: 0;
-}
-.session-screen {
-  flex: 1;
-  min-height: 0;
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-  grid-template-columns: minmax(0, 1fr);
-}
-.session-range .note-navigation {
-  margin-bottom: 0;
-}
-.session-page,
-.ruler-session {
-  grid-area: 2 / 1;
-}
-/* `overflow-x` explícito: com o `y` em auto, o `x` viraria auto também, e uma peça larga faria o carrossel escorregar de lado. */
-.session-page {
-  overflow-y: auto;
-  overflow-x: hidden;
-  overscroll-behavior-y: contain;
-  scroll-snap-type: y mandatory;
-  scrollbar-width: none;
-}
-.session-page::-webkit-scrollbar {
-  display: none;
-}
-.session-page:focus-visible {
-  outline-offset: -2px;
-}
-.session-card {
-  min-height: 100%;
-  display: flex;
-  flex-direction: column;
-  scroll-snap-align: start;
-  scroll-snap-stop: always;
-}
-/* O cartão de leitura é exatamente a tela (28/09/2026): o texto que não cabe vira outro cartão (Sessao.jsx). Só uma
-   peça sozinha maior que a tela, uma tabela, rola por dentro. O fecho segue crescendo com o texto. */
-.session-card[data-parte] {
-  height: 100%;
-  overflow-y: auto;
-  scrollbar-width: none;
-}
-.session-card[data-parte]::-webkit-scrollbar {
-  display: none;
-}
-/* O cartaz da Home dentro do cartão: a altura é a da tela, e o título tem o mesmo tamanho da Home. */
-.session-cover {
-  height: 100%;
-  overflow: hidden;
-}
-.session-cover .today-panel {
-  height: 100%;
-  min-height: 0;
-}
-/* Mesmo tamanho da Home; só encolhe o bastante para a palavra mais longa (≈.5em por letra) caber na linha. */
-/* O haltere ocupa o cartaz inteiro, atrás do texto: quanto mais espaço, maior ele cabe. */
-.session-cover .today-center {
-  position: static;
-}
-.session-cover .today-center > :not(.session-dumbbell) {
-  position: relative;
-  z-index: 2;
-}
-.celebration {
-  position: relative;
-  overflow: clip;
-}
-.celebration > .note-envelope {
-  position: relative;
-  z-index: 2;
-}
 .session-dumbbell {
   position: absolute;
   inset: 0;
@@ -311,36 +851,107 @@ main:has(> .session-screen) {
   width: auto;
   pointer-events: none;
 }
-.session-cover .today-display {
-  font-size: min(
-    clamp(72px, 27vw, 240px),
-    calc((min(100vw, 1080px) - 2 * var(--breath-side)) / (var(--letters) * 0.5))
-  );
-}
 
-/* Os cinco pontinhos: quadrados (raio 0), nas cores da régua que eles substituem. Informam, não navegam. */
-.ruler-session {
-  align-self: center;
-  justify-self: end;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  padding: 0 var(--space-2);
-  pointer-events: none;
+/* -------------------------------------------------------------------------
+   O massivo como seção de landing (REF-36)
+
+   Fora do painel: nenhum massivo tem ancestral com borda. A peça que o roadmap
+   declarou no módulo de abertura da unidade escolhe a composição, e a altura
+   útil desconta as barras do app. Um acento por viewport: quem o carrega é a
+   cabeça da seção, e mais nada. O teto de seis telas por massivo (T-05) manda
+   sobre qualquer ambição de composição: nada aqui pode esticar a leitura.
+   ------------------------------------------------------------------------- */
+.activity--massive {
+  padding: 0;
+  border: 0;
+  background: transparent;
 }
-.ruler-session > span {
-  width: 6px;
-  height: 6px;
-  background: var(--line);
+.massive {
+  display: grid;
+  gap: var(--space-4);
 }
-.ruler-session > span[data-passada] {
-  background: var(--silver);
+/* O mesmo ritmo que a unidade tinha dentro do painel: a seção não afrouxa a leitura. */
+.massive .copy-module > * + * {
+  margin-top: var(--space-4);
 }
-.ruler-session > span[data-atual] {
-  background: var(--accent-interface);
+/* Coluna de leitura: no monitor o texto não atravessa a página inteira, como na landing.
+   Tabela e figura ficam de fora, porque nelas a largura é informação. */
+.massive .copy-module > :is(p, ul, ol, blockquote, h3) {
+  max-width: 62ch;
+}
+.massive .copy-module p {
+  line-height: 1.7;
+}
+.massive-closing {
+  display: block;
+  height: 1px;
 }
 .copy-heading {
   font: 600 var(--copy-medium)/1.2 var(--font-secondary);
   margin-top: var(--space-6);
+}
+
+/* Abertura: a tela inteira quando o texto é curto, o nome da sessão em escala de cartaz. */
+.massive[data-composicao="abertura"] {
+  min-height: calc(100svh - var(--height-bar-top) - var(--height-bar-bottom) - var(--space-8));
+  align-content: start;
+}
+.massive[data-composicao="abertura"] .headline {
+  font: 650 clamp(28px, 7vw, 52px)/1.05 var(--font-secondary);
+  text-transform: uppercase;
+}
+
+/* Manifesto, baralho e ziguezague: coluna de leitura e o fio no que o protocolo vira. */
+.massive[data-composicao="manifesto"] .copy-module > p {
+  max-width: 46ch;
+}
+.massive[data-composicao="manifesto"] .copy-module > blockquote {
+  border-left: 2px solid var(--accent-interface);
+  padding-left: var(--space-4);
+}
+
+/* Prova: a afirmação pinada, a evidência correndo por baixo. */
+.massive[data-composicao="prova"] .headline {
+  font: 650 clamp(22px, 5vw, 34px)/1.1 var(--font-secondary);
+  border-bottom: 2px solid var(--accent-interface);
+  padding-bottom: var(--space-3);
+  position: sticky;
+  top: calc(var(--height-bar-top) + var(--space-3));
+  background: var(--void);
+  z-index: 1;
+}
+.massive[data-composicao="prova"] .copy-module > :is(ul, ol) {
+  border-left: var(--thread);
+  padding-left: var(--space-5);
+}
+
+/* Diálogo: duas vozes, nada colapsado. */
+.massive[data-composicao="dialogo"] .copy-module > blockquote {
+  border-left: 2px solid var(--accent-interface);
+  padding-left: var(--space-4);
+}
+
+/* Aviso de saúde: prosa sóbria e inteira, sem peça nenhuma em volta. */
+.massive[data-composicao="aviso"] .copy-module {
+  max-width: 62ch;
+}
+.massive[data-composicao="aviso"] .copy-module > p {
+  font-size: var(--copy-small);
+  line-height: 1.75;
+}
+
+/* No celular a seção encosta nas bordas da coluna: é a largura total do app. */
+@media (max-width: 899px) {
+  .massive {
+    margin-inline: calc(var(--breath-side) * -1);
+    padding-inline: var(--breath-side);
+  }
+}
+
+/* Movimento reduzido: nada gruda, e todo o texto fica visível. A especificidade
+   acompanha a da composição, senão a regra não vence e a manchete continua presa. */
+@media (prefers-reduced-motion: reduce) {
+  .massive[data-composicao] .headline {
+    position: static;
+  }
 }

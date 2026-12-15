@@ -1,76 +1,4 @@
-/* O que é só da demo: a barra fixa, o Paywall e os controles travados. Usa os tokens do app. */
-
-:root {
-  --height-demo-bar: calc(52px + env(safe-area-inset-top, 0px));
-}
-html {
-  scroll-padding-top: calc(var(--height-demo-bar) + var(--space-5));
-}
-
-/* ---- Barra da demo ------------------------------------------------------- */
-.demo-bar {
-  position: fixed;
-  inset: 0 0 auto;
-  z-index: 40;
-  height: var(--height-demo-bar);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-  padding: env(safe-area-inset-top, 0px) var(--space-4) 0;
-  border-bottom: var(--thread);
-  background: var(--void);
-}
-.demo-badge {
-  padding: var(--space-1) var(--space-2);
-  border: 1px solid var(--crimson);
-  font: 700 12px/1.1 var(--font-secondary);
-  letter-spacing: 0.08em;
-}
-.demo-unlock {
-  border-radius: var(--radius-control);
-  min-height: 44px;
-  padding: var(--space-2) var(--space-4);
-  border: 1px solid var(--crimson);
-  background: var(--crimson);
-  color: var(--on-crimson);
-  font: 700 14px/1.1 var(--font-secondary);
-  letter-spacing: 0.04em;
-}
-
-body:has(.workout-internal, [data-treino-em-andamento]) .demo-unlock {
-  background: transparent;
-  color: var(--bone);
-}
-
-/* A barra entra na conta da altura de cima, que as telas usam para caber na primeira dobra. */
-.app-shell {
-  --height-bar-top: calc(76px + var(--height-demo-bar));
-}
-.app-shell:not([data-foco]) .app-body {
-  padding-top: var(--height-demo-bar);
-}
-.app-shell[data-foco] {
-  --height-bar-top: var(--height-demo-bar);
-}
-.app-shell .bar-top {
-  min-height: calc(var(--height-bar-top) - var(--height-demo-bar));
-}
-@media (min-width: 900px) {
-  .app-shell .navigation-side {
-    top: var(--height-demo-bar);
-    height: calc(100dvh - var(--height-demo-bar));
-  }
-}
-@media (max-width: 899px) {
-  .app-shell:not([data-foco]) {
-    --height-bar-top: calc(65px + var(--height-demo-bar));
-  }
-  /* A área segura de cima já está na barra da demo. */
-  .app-shell .bar-top {
-    padding-top: var(--space-2);
-  }
-}
+/* O que é só da demo: o Paywall e os controles travados. Usa os tokens do app. */
 
 /* ---- Controles travados -------------------------------------------------- */
 button.is-locked {
@@ -78,11 +6,6 @@ button.is-locked {
 }
 .queries-session .is-locked {
   min-height: 44px;
-}
-button.card-day {
-  width: 100%;
-  text-align: left;
-  font: inherit;
 }
 button.roadmap-node {
   width: 100%;
@@ -100,109 +23,6 @@ button.cz-closing-sources {
   width: 100%;
   background: transparent;
 }
-/* A miniatura reservada é a própria área de toque. */
-.vibe-wall .vibe-wall__clips > li .vibe-wall__clip--locked {
-  grid-template-columns: minmax(0, 1fr);
-  align-content: center;
-  justify-items: center;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  gap: var(--space-3);
-  padding: var(--space-4);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-card);
-  background: radial-gradient(ellipse at top, var(--surface-2), transparent 80%), var(--surface-1);
-  text-align: center;
-}
-.locked-clip-emblem {
-  display: grid;
-  place-items: center;
-  width: 52px;
-  aspect-ratio: 1;
-  border-radius: 12px;
-  background: var(--void);
-  color: var(--bone);
-}
-.locked-clip-copy {
-  display: grid;
-  gap: var(--space-1);
-  min-width: 0;
-}
-.locked-clip-copy strong {
-  font: 600 1rem/1.3 var(--font-tertiary);
-  text-wrap: balance;
-}
-.locked-clip-access {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-1);
-  color: var(--silver);
-  font-size: 0.8125rem;
-  line-height: 1.35;
-}
-.vibe-wall .vibe-wall__clips > li .vibe-wall__clip--locked:is(:hover, :focus-visible) {
-  border-color: var(--silver);
-}
-.vibe-wall__clip--locked:is(:hover, :focus-visible) .locked-clip-access {
-  color: var(--bone);
-}
-
-/* Noite e Dieta têm a cor do protocolo na moldura e no selo de acesso. */
-.record-action[data-travado] {
-  border-color: color-mix(in srgb, var(--color) 54%, var(--line-strong));
-  border-top: 3px solid var(--color);
-  background: color-mix(in srgb, var(--color) 12%, var(--surface-1));
-}
-.record-action[data-travado] .record-action-top {
-  width: 100%;
-  align-items: center;
-  gap: var(--space-1);
-}
-.record-lock-state {
-  color: var(--bone);
-  font-size: 0.75rem;
-  font-weight: 700;
-}
-.record-lock-emblem {
-  border-radius: var(--radius-detail);
-  display: grid;
-  place-items: center;
-  width: 40px;
-  aspect-ratio: 1;
-  flex: none;
-  border: 1px solid var(--color);
-  background: color-mix(in srgb, var(--color) 22%, var(--surface-1));
-  color: var(--bone);
-}
-.record-action[data-travado] .record-action-footer {
-  border-radius: var(--radius-control);
-  min-height: 40px;
-  padding: var(--space-2);
-  border: 1px solid color-mix(in srgb, var(--color) 54%, var(--line-strong));
-  background: var(--void);
-  font: 700 0.8125rem/1.15 var(--font-tertiary);
-  text-transform: none;
-  letter-spacing: normal;
-  overflow-wrap: anywhere;
-}
-.record-action[data-travado] .record-action-footer svg {
-  flex: none;
-}
-.record-action[data-travado]:is(:hover, :focus-visible) {
-  border-color: var(--color);
-}
-.record-action[data-travado]:is(:hover, :focus-visible) .record-action-footer {
-  background: color-mix(in srgb, var(--color) 24%, var(--surface-1));
-}
-.record-tools .tabs-data button[data-travado] {
-  color: var(--bone);
-}
-.record-tools .tabs-data button[data-travado] svg {
-  color: var(--silver);
-}
-
 /* ---- Ofertas da aba EU --------------------------------------------------- */
 .offer {
   display: grid;
@@ -211,52 +31,34 @@ button.cz-closing-sources {
   border-top: 3px solid var(--crimson);
 }
 
-/* ---- Paywall ------------------------------------------------------------- */
+/* ---- Paywall -------------------------------------------------------------
+   Popup centralizado, curto e sem rolagem. Só o que decide a compra: o que o app dá (título e três linhas), o preço, o botão,
+   a garantia e os selos. Duas colunas quando cabe, uma só no celular; em tela baixa o secundário sai, nunca a oferta.
+   Entra em camadas (fundo, painel, título, blocos) e não usa desfoque nem gradiente: só planos e filetes. */
 html:has(.paywall[open]) {
   overflow: hidden;
 }
 .paywall {
-  --paywall-inset-top: max(12px, env(safe-area-inset-top));
-  --paywall-inset-bottom: max(12px, env(safe-area-inset-bottom));
-  --paywall-padding: clamp(16px, 5vw, 28px);
-  inset-block: var(--paywall-inset-top) var(--paywall-inset-bottom);
-  width: min(480px, calc(100% - 24px));
-  max-height: calc(100dvh - var(--paywall-inset-top) - var(--paywall-inset-bottom));
+  --paywall-padding: clamp(20px, 4vw, 36px);
+  container: paywall / inline-size;
+  width: min(860px, calc(100% - 24px));
+  max-height: calc(
+    100dvh - max(12px, env(safe-area-inset-top)) - max(12px, env(safe-area-inset-bottom))
+  );
   margin: auto;
   padding: 0;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-dialog);
   background: var(--surface-1);
   color: var(--bone);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .paywall[open] {
-    animation: panel-rise var(--motion-slow) var(--ease-expo);
-  }
+  overflow: hidden;
 }
 .paywall::backdrop {
-  background: var(--background-modal);
-  backdrop-filter: blur(4px);
-}
-.paywall-header {
-  position: relative;
-  display: grid;
-  gap: var(--space-2);
-  padding: var(--space-5) var(--paywall-padding);
-  padding-inline-end: calc(var(--paywall-padding) + 48px);
-  border-bottom: var(--thread);
-  background:
-    radial-gradient(
-      ellipse at 12% 0%,
-      color-mix(in srgb, var(--crimson) 32%, transparent),
-      transparent 80%
-    ),
-    var(--void);
+  background: rgb(0 0 0 / 0.78);
 }
 .paywall-close {
   position: absolute;
+  z-index: 2;
   inset-block-start: var(--space-3);
   inset-inline-end: var(--space-3);
   width: 44px;
@@ -264,43 +66,142 @@ html:has(.paywall[open]) {
   border: 1px solid var(--line-strong);
   background: var(--surface-1);
 }
+.paywall-panel {
+  display: grid;
+}
+@container paywall (min-width: 720px) {
+  .paywall-panel {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  }
+  .paywall-buy {
+    border-block-start: 0;
+    border-inline-start: var(--thread);
+  }
+}
+
+/* O que o app dá: o selo, o título e três linhas. */
+.paywall-pitch {
+  position: relative;
+  container: paywall-col / inline-size;
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+  padding: var(--space-6) var(--paywall-padding);
+  overflow: hidden;
+}
+/* A palavra gigante vazada ao fundo, a mesma régua dos cartões do app: enfeite, não ocupa altura. */
+.paywall-word {
+  position: absolute;
+  inset: auto auto calc(-0.2em - 10px) -0.04em;
+  color: transparent;
+  -webkit-text-stroke: 1px color-mix(in srgb, var(--bone) 6%, transparent);
+  font: 800 clamp(120px, 48cqi, 280px) / 0.8 var(--font-secondary);
+  text-transform: uppercase;
+  pointer-events: none;
+}
 .paywall-access {
-  font-size: 0.8125rem;
-  font-weight: 650;
-  color: var(--bone);
+  position: relative;
+  justify-self: start;
+  padding: var(--space-1) var(--space-2);
+  background: var(--crimson);
+  color: var(--on-crimson);
+  font: 700 0.75rem / 1.3 var(--font-secondary);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
 }
 .paywall-title {
-  font: 800 clamp(2rem, 8vw, 2.75rem)/1.05 var(--font-secondary);
+  position: relative;
+  max-width: 20ch;
+  font: 800 clamp(1.6rem, 4vw, 2.25rem) / 1.05 var(--font-secondary);
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
   text-wrap: balance;
 }
-.paywall-body {
-  display: grid;
-  gap: var(--space-4);
-  padding: var(--space-4) var(--paywall-padding) var(--space-3);
+.paywall-title[data-brand] {
+  font-size: clamp(2.25rem, 6.4vw, 3.5rem);
+  line-height: 1;
 }
 .paywall-benefits {
+  position: relative;
   display: grid;
   gap: var(--space-2);
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 0.875rem;
 }
+/* Cada linha é um cartão: o ícone na cor do protocolo, o que vende em destaque e um fio vermelho que se desenha ao entrar. */
 .paywall-benefits li {
+  position: relative;
   display: flex;
-  align-items: flex-start;
-  gap: var(--space-2);
-}
-.paywall-benefits svg {
-  margin-top: 2px;
-  color: var(--success);
-}
-.paywall-offer {
-  display: grid;
+  align-items: center;
   gap: var(--space-3);
-  padding: var(--space-4);
-  border: var(--thread);
-  border-radius: var(--radius-card);
+  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-2);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--void);
+  color: var(--silver);
+  /* Uma linha só: o corpo encolhe com a largura da coluna, até 15px. */
+  font-size: min(15px, calc((100cqi - 100px) / 22.5));
+  line-height: 1.35;
+  white-space: nowrap;
+}
+.paywall-benefits li::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  background: var(--crimson);
+  transform-origin: left;
+}
+.paywall-benefits b {
+  color: var(--bone);
+  font-weight: 700;
+}
+.paywall-benefit__tile {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  width: 56px;
+  height: 36px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-detail);
+  background: var(--surface-1);
+}
+.paywall-benefit__tile span {
+  display: grid;
+}
+/* Estreito, sem a folga do cartão: uma lista simples, com o corpo na largura toda. */
+@container paywall (max-width: 719px) {
+  .paywall-benefits li {
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: min(15px, calc((100cqi - 28px) / 21.5));
+  }
+  .paywall-benefits li::after,
+  .paywall-benefit__tile {
+    display: none;
+  }
+  .paywall-benefits li::before {
+    content: "";
+    flex: none;
+    width: 6px;
+    height: 6px;
+    background: var(--crimson);
+  }
+}
+
+/* A compra: o preço, o botão, a garantia e os dois links. */
+.paywall-buy {
+  container: paywall-buy / inline-size;
+  display: grid;
+  align-content: center;
+  gap: var(--space-4);
+  padding: var(--space-5) var(--paywall-padding);
+  border-block-start: var(--thread);
   background: var(--void);
 }
 .paywall-price {
@@ -309,56 +210,268 @@ html:has(.paywall[open]) {
   align-items: baseline;
   column-gap: var(--space-2);
   color: var(--silver);
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
+  white-space: nowrap;
 }
 .paywall-price strong {
   color: var(--bone);
-  font: 800 clamp(2rem, 8vw, 2.5rem)/1 var(--font-secondary);
-}
-.paywall-installments,
-.paywall-terms {
-  color: var(--silver);
-  font-size: 0.8125rem;
-  line-height: 1.4;
+  font: 800 clamp(2.5rem, 7vw, 3.25rem) / 1 var(--font-secondary);
 }
 .paywall-installments {
   margin-top: var(--space-1);
+  color: var(--silver);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  white-space: nowrap;
 }
 .button.primary.paywall-cta {
   justify-content: space-between;
-  min-height: 52px;
-  padding-inline: var(--space-3);
+  min-height: 56px;
+  padding-inline: var(--space-4);
   background: var(--crimson);
   border-color: var(--crimson);
   color: var(--on-crimson);
-  font: 700 0.9375rem/1.25 var(--font-tertiary);
-  letter-spacing: normal;
-  text-transform: none;
+  /* Uma linha só: o corpo encolhe com a largura da coluna, até 17px. */
+  font: 800 min(17px, calc((100cqi - 90px) / 13)) / 1.2 var(--font-secondary);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   text-align: left;
+  white-space: nowrap;
 }
 .button.primary.paywall-cta:hover {
   background: color-mix(in srgb, var(--crimson) 84%, #000);
 }
-.paywall-terms {
-  text-align: center;
-  text-wrap: balance;
-}
-.paywall-links {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  column-gap: var(--space-3);
-  margin-top: calc(-1 * var(--space-2));
+.paywall-guarantee {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: var(--space-3);
   color: var(--silver);
   font-size: 0.8125rem;
+  line-height: 1.45;
+  text-align: justify;
+  hyphens: auto;
+}
+.paywall-guarantee strong {
+  color: var(--bone);
+}
+/* A frase da garantia numa linha separada do título dela. */
+.paywall-guarantee__terms {
+  display: block;
+}
+.paywall-guarantee__shield {
+  display: grid;
+  color: var(--crimson);
+}
+.paywall-links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
 }
 .paywall-links a {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
   min-height: 44px;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-control);
+  font: 700 0.875rem / 1.1 var(--font-secondary);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+/* Texto à esquerda e seta à direita, na mesma altura nos dois botões. */
+.paywall-links a::after {
+  content: "→";
+  font: 400 1rem / 1 var(--font-tertiary);
+  transition: translate var(--motion-fast) var(--ease-cut-2);
 }
 .paywall-links a:is(:hover, :focus-visible) {
-  color: var(--bone);
+  border-color: var(--bone);
+}
+.paywall-links a:is(:hover, :focus-visible)::after {
+  translate: 4px;
+}
+
+/* Os selos da landing, numa faixa fina: três colunas iguais, cada uma com o ícone no mesmo ponto e o texto logo abaixo. */
+.paywall-seals {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-top: var(--thread);
+  color: var(--silver);
+  font-size: 0.6875rem;
+  line-height: 1.25;
+  text-align: center;
+}
+.paywall-seals span {
+  display: grid;
+  grid-template-rows: 18px auto;
+  justify-items: center;
+  align-content: start;
+  gap: var(--space-1);
+}
+.paywall-seals svg {
+  width: 18px;
+  height: 18px;
+  color: var(--crimson);
+}
+/* No desktop o texto cabe numa linha: o ícone vai ao lado e tudo se centra na mesma altura. */
+@container paywall (min-width: 720px) {
+  .paywall-seals {
+    align-items: center;
+    padding-block: var(--space-4);
+    font-size: 0.8125rem;
+  }
+  .paywall-seals span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    white-space: nowrap;
+  }
+}
+
+/* Sem rolagem: em tela baixa o secundário sai (as três linhas, depois os selos). */
+@media (max-height: 720px) {
+  @container paywall (max-width: 719px) {
+    .paywall-benefits {
+      display: none;
+    }
+  }
+}
+@media (max-height: 560px) {
+  .paywall-benefits,
+  .paywall-seals {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .paywall[open] {
+    animation: paywall-in 560ms var(--ease-expo);
+  }
+  .paywall[open]::backdrop {
+    animation: paywall-scrim 320ms ease-out;
+  }
+  .paywall-word {
+    animation: paywall-word 900ms var(--ease-expo) 120ms backwards;
+  }
+  .paywall-access {
+    animation: paywall-up 520ms var(--ease-expo) 140ms backwards;
+  }
+  .paywall-title {
+    animation: paywall-title 760ms var(--ease-expo) 200ms backwards;
+  }
+  .paywall-buy,
+  .paywall-seals {
+    animation: paywall-up 560ms var(--ease-expo) calc(320ms + var(--i, 0) * 90ms) backwards;
+  }
+  .paywall-benefits li {
+    animation: paywall-slide 600ms var(--ease-expo) calc(360ms + var(--i, 0) * 110ms) backwards;
+  }
+  .paywall-benefits li::after {
+    animation: paywall-draw 900ms var(--ease-expo) calc(520ms + var(--i, 0) * 110ms) backwards;
+  }
+  /* O anel do botão que fecha a compra, contido no respiro do painel. */
+  .paywall-cta {
+    --pulse: 210 32 44;
+    animation: paywall-ping 3.2s cubic-bezier(0.2, 0.6, 0.3, 1) 1.6s infinite;
+  }
+  .paywall-cta:hover {
+    animation-play-state: paused;
+  }
+}
+/* Ao fechar o popup recua e some, e o fundo clareia, antes de o `<dialog>` fechar de fato. */
+@media (prefers-reduced-motion: no-preference) {
+  .paywall[data-closing] {
+    animation: paywall-out 240ms cubic-bezier(0.5, 0, 0.75, 0) forwards;
+    pointer-events: none;
+  }
+  .paywall[data-closing]::backdrop {
+    animation: paywall-scrim-out 240ms ease-in forwards;
+  }
+}
+@keyframes paywall-out {
+  to {
+    opacity: 0;
+    transform: translateY(20px) scale(0.97);
+  }
+}
+@keyframes paywall-scrim-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes paywall-in {
+  from {
+    opacity: 0;
+    transform: translateY(28px) scale(0.97);
+  }
+}
+@keyframes paywall-ping {
+  0% {
+    outline: 2px solid rgb(var(--pulse) / 0.95);
+    outline-offset: 0;
+  }
+  60%,
+  100% {
+    outline: 2px solid rgb(var(--pulse) / 0);
+    outline-offset: 12px;
+  }
+}
+@keyframes paywall-scrim {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes paywall-word {
+  from {
+    opacity: 0;
+    translate: -24px;
+  }
+}
+@keyframes paywall-slide {
+  from {
+    opacity: 0;
+    transform: translateX(-18px);
+  }
+}
+@keyframes paywall-draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes paywall-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@keyframes paywall-title {
+  from {
+    opacity: 0;
+    clip-path: inset(0 0 100% 0);
+    transform: translateY(0.35em);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+/* O botão da barra de cima, que leva à oferta. */
+.bar-unlock {
+  min-height: 44px;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--crimson);
+  border-radius: var(--radius-control);
+  background: var(--crimson);
+  color: var(--on-crimson);
+  font: 700 14px / 1.1 var(--font-secondary);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
 }

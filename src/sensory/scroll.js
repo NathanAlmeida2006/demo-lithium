@@ -69,8 +69,7 @@ export function startLenis() {
  * @returns {() => void} Cancela a rolagem quando outro cartão abre ou a tela sai.
  */
 export function scrollToTarget(target) {
-  const barHeight = document.querySelector(".demo-bar")?.getBoundingClientRect().height ?? 0;
-  const inset = Math.max(barHeight + 24, window.innerHeight * 0.18);
+  const inset = Math.max(24, window.innerHeight * 0.18);
   const duration = isMotionReduced() ? 0 : getDuration("--motion-celebration");
   const input = new window.AbortController();
   let frame = 0;

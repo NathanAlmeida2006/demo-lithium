@@ -102,6 +102,17 @@
 .nav-mark {
   animation: stamp var(--motion-celebration) var(--ease-cut-3) both;
 }
+@keyframes nav-icon-settle {
+  from {
+    transform: scale(0.92);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+.nav-main a[data-icon-motion="settle"][aria-current] > svg {
+  animation: nav-icon-settle var(--motion-base) var(--ease-default);
+}
 .option.selected input {
   animation: stamp var(--motion-celebration) var(--ease-cut-3);
 }
@@ -191,15 +202,16 @@
   border-color: var(--line-strong);
 }
 
-/* Cabeçalhos e ações das abas entram juntos, sem atraso. */
+/* Só o conteúdo se desloca. O painel fica opaco para a textura continuar mesclada ao mesmo fundo. */
 @media (prefers-reduced-motion: no-preference) {
-  .tab-entry {
+  .tab-entry > :is(.today-center, .today-action, .gym-wrap),
+  .track-cover.tab-entry > :not(.track-cover__title),
+  .track-cover.tab-entry .track-cover__title > * {
     animation: tab-entry var(--motion-slow) var(--ease-default);
   }
 
   @keyframes tab-entry {
     from {
-      opacity: 0.45;
       transform: translateY(8px);
     }
   }

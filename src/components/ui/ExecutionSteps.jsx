@@ -1,15 +1,7 @@
 /**
- * Os passos de execução e o erro comum: a mesma peça da tela de Exercícios e do Kit. O estilo mora em exercises.css.
+ * Os passos de execução e o erro comum: a mesma peça da tela de Exercícios. O estilo mora em exercises.css: os passos são
+ * uma linha do tempo (um trilho com um marco por passo) e o erro comum é a placa de aviso ao fim dela.
  */
-
-const STEPS_CLASS = "execute-steps [counter-reset:passo] list-none m-0 p-0 grid gap-3";
-const STEP_CLASS =
-  "[counter-increment:passo] grid grid-cols-[40px_minmax(0,1fr)] gap-x-3 pt-3 pr-4 pb-3 pl-3 [border:var(--thread)] bg-surface-1";
-const STEP_TITLE_CLASS =
-  "col-start-2 mb-1 text-silver [font:700_12px/1.2_var(--font-tertiary)] tracking-[.08em] uppercase";
-const STEP_TEXT_CLASS = "m-0 col-start-2 text-[17px] leading-[1.45]";
-const MISTAKE_CLASS =
-  "execute-error py-3 px-4 [border-left:3px_solid_var(--accent-interface)] bg-surface-1";
 
 /**
  * Lista numerada de passos de execução. Cada passo traz `stepKey`, `title` (opcional) e `text`, as chaves dos JSON de conteúdo.
@@ -20,11 +12,11 @@ const MISTAKE_CLASS =
  */
 export function ExecutionSteps({ label, steps }) {
   return (
-    <ol className={STEPS_CLASS} aria-label={label}>
-      {steps.map(({ stepKey, title, text }) => (
-        <li key={stepKey} className={STEP_CLASS}>
-          {title && <span className={STEP_TITLE_CLASS}>{title}</span>}
-          <p className={STEP_TEXT_CLASS}>{text}</p>
+    <ol className="execute-steps" aria-label={label}>
+      {steps.map(({ stepKey, title, text }, index) => (
+        <li key={stepKey} style={/** @type {import("react").CSSProperties} */ ({ "--i": index })}>
+          {title && <span className="execute-step-title">{title}</span>}
+          <p>{text}</p>
         </li>
       ))}
     </ol>
@@ -32,11 +24,11 @@ export function ExecutionSteps({ label, steps }) {
 }
 
 /**
- * O aviso de erro comum, ao lado dos passos.
+ * O aviso de erro comum, ao fim dos passos.
  * @param {object} props
  * @param {import("react").ReactNode} props.children - Texto do aviso.
  * @returns {import("react").JSX.Element} O bloco de aviso.
  */
 export function CommonMistake({ children }) {
-  return <aside className={MISTAKE_CLASS}>{children}</aside>;
+  return <aside className="execute-error">{children}</aside>;
 }

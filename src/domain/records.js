@@ -583,3 +583,13 @@ export function validateRecordSlot(records, candidate) {
   );
   if (sameDay.length >= limit) refuse(message);
 }
+
+/**
+ * Confere se o registro apontado pela rota existe e tem o tipo esperado.
+ * @param {UserRecord[]} records
+ * @param {RecordType} type
+ * @param {string} [recordId]
+ */
+export const isEditTarget = (records, type, recordId) =>
+  recordId === undefined ||
+  records.some((record) => record.id === recordId && record.type === type);

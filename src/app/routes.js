@@ -58,6 +58,7 @@ export const ROUTES = {
     carregar: () => import("../screens/me/MeScreen.jsx").then((module) => module.MeScreen),
     props: (context) => ({
       tab: context.segment,
+      userData: context.userData,
     }),
   },
   kit: {

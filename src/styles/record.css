@@ -1,457 +1,484 @@
-/* Registro compartilha a tipografia de Hoje/EU e a grade de Espelho.jsx.
-   A capa é curta para manter os gestos diários perto da primeira dobra. */
-.record-startup {
-  position: relative;
-  isolation: isolate;
-  overflow: clip;
-}
-.record-startup > .dot-field {
-  z-index: -1;
-}
-.record-envelope {
-  max-width: 1080px;
-  margin-inline: auto;
-  padding: var(--space-7) var(--breath-side);
-}
-.record-action {
-  border-radius: var(--radius-card);
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  padding: var(--space-5);
-  border: var(--thread);
-  background: var(--surface-1);
-  color: var(--bone);
-  text-align: left;
-}
-/* Cada cartão leva a cor do seu pilar: selo de estado e tom de fundo. Nada disso muda a altura. */
-.record-action {
-  --color: var(--bone);
-  position: relative;
-  overflow: clip;
-  isolation: isolate;
-  transition:
-    background 0.2s,
-    border-color 0.2s,
-    transform 0.2s;
-}
-.record-action[data-tipo="treino"] {
-  --color: var(--crimson);
-}
-.record-action[data-tipo="sono"] {
-  --color: var(--vigil);
-}
-.record-action[data-tipo="dieta"] {
-  --color: var(--pest);
-}
-.record-action[data-estado="feito"],
-.record-action[data-estado="ongoing"] {
-  background: color-mix(in srgb, var(--color) 9%, var(--surface-1));
-}
-.record-action:hover {
-  border-color: var(--color);
-  background: color-mix(in srgb, var(--color) 14%, var(--surface-1));
-  transform: translateY(-2px);
-}
-.record-action:active {
-  transform: none;
-}
-.record-action-top > svg {
-  color: var(--color);
-}
-.record-action-state {
-  white-space: nowrap;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 0 8px;
-  box-shadow: inset 0 0 0 1px var(--line);
-  border-radius: 999px;
-}
-.record-action-state::before {
-  content: "";
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--line-strong);
-}
-.record-action[data-estado="feito"] .record-action-state {
-  color: var(--bone);
-  box-shadow: inset 0 0 0 1px var(--color);
-}
-.record-action[data-estado="feito"] .record-action-state::before {
-  background: var(--success);
-}
-.record-action[data-estado="ongoing"] .record-action-state {
-  color: var(--bone);
-  box-shadow: inset 0 0 0 1px var(--warning);
-}
-.record-action[data-estado="ongoing"] .record-action-state::before {
-  background: var(--warning);
-  animation: record-pulse 1.6s ease-in-out infinite;
-}
-.record-action-footer svg {
-  transition: transform 0.2s;
-}
-.record-action:hover .record-action-footer svg {
-  transform: translateX(4px);
-}
-@keyframes record-pulse {
-  50% {
-    opacity: 0.3;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .record-action,
-  .record-action-footer svg {
-    transition: none;
-  }
-  .record-action[data-estado="ongoing"] .record-action-state::before {
-    animation: none;
-  }
-  .record-action:hover {
-    transform: none;
-  }
-}
-.record-action-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-  width: 100%;
-  min-height: var(--target);
-  margin-top: auto;
-  padding: var(--space-3) 0 0;
-  border: 0;
-  border-top: var(--thread);
-  background: transparent;
-  color: var(--bone);
-  font: 600 16px/1.2 var(--font-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
-}
-.record-intro {
-  max-width: 32ch;
-  margin-block: var(--space-5) var(--space-3);
-  color: var(--silver);
-}
-.record-core {
-  min-width: 0;
-}
-.record-tools .period {
-  justify-content: space-between;
-}
-.record-tools .period select {
-  max-width: 100%;
-}
-.record-tools .tabs-data {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 0;
-  margin: 0;
-  border-bottom: var(--thread);
-}
-.record-tools .tabs-data button {
-  padding-inline: var(--space-2);
-  border: 0;
-  border-bottom: 2px solid transparent;
-  font-weight: 500;
-}
-.record-tools .tabs-data button[aria-pressed="true"] {
-  border-bottom-color: var(--bone);
-  background: var(--surface-2);
-  color: var(--bone);
-}
-.record-result .button-copy {
-  font-size: 14px;
-}
-.record-screen .list-records > li {
-  display: block;
-}
-/* Linha do tempo: um trilho à esquerda por dia, e cada registro com a cor do seu pilar (a mesma do calendário). */
-.record-screen .list-records {
+/* O Registro fala a língua de Hoje e da Semana (EU): o cartaz de abertura, os títulos de seção em caixa alta, as listas de
+   fios e a chave deslizante do filtro. A tipografia e os fios vêm dos tokens e das classes de Hoje (`today-section-heading`,
+   `today-records`, `today-feed__link`); aqui entra só o que o Registro tem de próprio. */
+.record-screen {
   --color-workout: var(--crimson);
   --color-sleep: var(--vigil);
   --color-diet: var(--pest);
   --color-weight: var(--bone);
 }
-.record-screen .list-records > li {
-  position: relative;
-  margin-left: var(--space-3);
-  padding-left: var(--space-5);
-  border-left: var(--thread);
+
+/* O cartaz é baixo, no Registro e nas telas de Anotar (`.log-head`): o conteúdo fica à vista logo abaixo dele. "REGISTRO"
+   tem 8 letras (cerca de 3,3 em de largura no peso 800), então o corpo do título acompanha a largura do próprio cartaz
+   (`cqi`, como na Hoje) em vez de usar o tamanho cheio, que passaria da borda com a navegação lateral aberta.
+   ponytail: 28,5cqi vale só para a palavra "REGISTRO"; outro título pede outro fator, ou medir a largura em JS. */
+:is(.record-screen > .today-panel, .log-head .today-panel) {
+  min-height: 0;
 }
-.record-day {
-  position: relative;
-  padding-block: var(--space-6) var(--space-3);
-  font: 600 14px/1.5 var(--font-tertiary);
+:is(.record-screen > .today-panel, .log-head .today-panel):not(:has(.today-action)) .today-center {
+  padding-bottom: var(--space-4);
 }
-.record-day::before {
-  content: "";
-  position: absolute;
-  left: calc(-1 * var(--space-5) - 5px);
-  top: calc(var(--space-6) + 7px);
-  width: 9px;
-  height: 9px;
-  background: var(--bone);
+:is(.record-screen, .log-head) .today-center {
+  container-type: inline-size;
 }
-.record-day time {
+.record-screen .today-display {
+  font-size: min(clamp(72px, 27vw, 240px), 28.5cqi);
+}
+@media (max-height: 700px) {
+  .record-screen .today-display {
+    font-size: min(clamp(56px, 20vw, 120px), 28.5cqi);
+  }
+}
+
+/* A coluna das seções: a mesma medida e o mesmo respiro da Semana. */
+.record-overview {
+  width: calc(100% - 2 * var(--breath-side));
+  max-width: calc(1080px - 2 * var(--breath-side));
+  margin-inline: auto;
+  container-type: inline-size;
+  padding-block: clamp(32px, 5vw, 56px) var(--space-8);
+  display: grid;
+  gap: clamp(48px, 7vw, 80px);
+}
+.record-overview .today-section-heading {
+  padding-block: 0 var(--space-5);
+}
+
+/* ---- Anotar hoje: as linhas de Hoje, com a dica do tipo embaixo do nome --------------------------------------- */
+/* `today.css` vem depois deste arquivo: a classe dupla garante o tamanho e o reset do botão sobre `.today-record`. */
+.today-record.record-shortcut {
+  width: 100%;
+  min-height: 64px;
+  padding: var(--space-3) 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.record-shortcut-copy {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+.record-shortcut-line {
   display: flex;
-  flex-direction: column;
-  font: 700 24px/1.1 var(--font-secondary);
-  text-transform: uppercase;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
 }
-.record-day time::first-letter {
-  text-transform: uppercase;
+.record-shortcut-line > strong {
+  font: var(--weight-semi) var(--copy-normal) / 1.3 var(--font-tertiary);
 }
-.record-day time span {
-  margin-top: var(--space-1);
+.record-shortcut-hint {
   color: var(--silver);
-  font: 400 13px/1.4 var(--font-tertiary);
-  text-transform: none;
+  font-size: 13px;
+  line-height: 1.4;
 }
-.record-day-summary {
+.record-shortcut[data-state="active"] .today-record__status {
+  color: var(--warning);
+}
+.record-shortcut[data-state="active"] .today-record__status::before {
+  content: "";
+  display: inline-block;
+  inline-size: 6px;
+  block-size: 6px;
+  margin-inline-end: var(--space-1);
+  border-radius: 50%;
+  background: currentColor;
+  vertical-align: 1px;
+}
+@keyframes record-ongoing-pulse {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 55%, transparent);
+  }
+  65%,
+  to {
+    box-shadow: 0 0 0 7px transparent;
+  }
+}
+
+/* ---- Calendário: uma agenda de fios, como a da Semana, com uma marca por tipo anotado ------------------------- */
+.calendar-head {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
-  margin-top: var(--space-2);
-  color: var(--silver);
-  font: 400 13px/1.4 var(--font-tertiary);
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
 }
-.record-day-marks {
+.calendar-head h3 {
+  margin: 0;
+  font: 750 clamp(22px, 6cqi, 28px) / 1.1 var(--font-secondary);
+  text-transform: uppercase;
+}
+.calendar-nav {
   display: flex;
-  gap: 4px;
+  gap: var(--space-2);
 }
-.record-day-marks i {
-  display: block;
-  width: 8px;
-  height: 8px;
-  background: var(--color-weight);
+.calendar-nav .button-icon:first-child svg {
+  rotate: 180deg;
 }
-.record-line {
-  border-radius: var(--radius-control);
-  position: relative;
+.calendar-summary {
   display: flex;
   align-items: center;
   gap: var(--space-4);
-  margin-bottom: var(--space-2);
-  padding: var(--space-3) var(--space-4);
-  border: var(--thread);
-  border-left: 3px solid var(--color-weight);
-  background: var(--surface-1);
-  cursor: pointer;
+  margin-bottom: var(--space-5);
+  color: var(--silver);
+  font-size: var(--copy-small);
 }
-.record-line:hover {
-  background: var(--surface-2);
-  border-color: var(--line-strong);
-  border-left-color: var(--color-weight);
-}
-.record-line[data-tipo="treino"],
-.record-day-marks i[data-tipo="treino"] {
-  --color-weight: var(--color-workout);
-}
-.record-line[data-tipo="sono"],
-.record-day-marks i[data-tipo="sono"] {
-  --color-weight: var(--color-sleep);
-}
-.record-line[data-tipo="dieta"],
-.record-day-marks i[data-tipo="dieta"] {
-  --color-weight: var(--color-diet);
-}
-.record-day-marks i[data-tipo="sono"] {
-  border-radius: 50%;
-}
-.record-day-marks i[data-tipo="dieta"] {
-  transform: rotate(45deg) scale(0.85);
-}
-/* O cartão inteiro é o alvo do toque; o botão "Editar" continua sendo o controle acessível. */
-.record-line > .button-copy::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-}
-.record-line:has(.button-copy:focus-visible) {
-  outline: 2px solid var(--bone);
-  outline-offset: 2px;
-}
-.record-screen .record-description strong {
-  font-size: 16px;
-}
-.record-screen .record-description .copy-secondary {
-  margin-top: var(--space-1);
-}
-/* No celular a seta some e o "Editar" ficava com 36px de largura: o alvo mínimo, com o texto no mesmo lugar. */
-.record-line > .button-copy {
-  flex-shrink: 0;
-  min-width: var(--target);
-  justify-content: flex-end;
-}
-.record-screen .state-empty {
-  border-radius: var(--radius-card);
-  margin-top: var(--space-4);
-  padding: var(--space-6);
-  border: 1px dashed var(--line-strong);
-}
-.record-screen .state-empty > p {
-  max-width: 30ch;
-  font-size: 18px;
-}
-.record-screen .state-empty .button {
-  margin-top: var(--space-5);
-}
-/* Calendário: uma casa por dia, uma marca por tipo anotado. A cor repete o acento de cada pilar, e o nome vai no rótulo. */
-.calendar {
-  --color-workout: var(--crimson);
-  --color-sleep: var(--vigil);
-  --color-diet: var(--pest);
-  --color-weight: var(--bone);
-}
-.calendar-head h3 {
-  font: 700 24px/1.1 var(--font-secondary);
-  text-transform: uppercase;
-}
-.calendar-head .button-icon {
-  border: var(--thread);
-  font-size: 22px;
-}
-/* Cada casa é um mapa de calor: quanto mais pilares anotados no dia, mais clara a casa. Só leitura. */
 .calendar-summary p {
   flex-shrink: 0;
   margin: 0;
 }
 .calendar-summary strong {
   color: var(--bone);
-  font: 900 32px/1 var(--font-secondary);
+  font: var(--weight-black) 28px / 1 var(--font-secondary);
 }
-.calendar .calendar-bar i {
+.calendar-bar {
+  flex: 1;
+  height: 4px;
+  background: var(--surface-2);
+}
+.calendar-bar i {
   display: block;
   height: 100%;
-  background: var(--bone);
-  transition: width 0.4s;
-  transform: none;
-  border-radius: 0;
+  background: var(--accent-interface);
+}
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  border-block: var(--thread);
+  list-style: none;
+}
+.calendar-grid > li:not(.calendar-week) {
+  border-top: var(--thread);
+}
+.calendar-week {
+  padding-block: var(--space-2);
+  color: var(--silver);
+  font-size: 12px;
+  font-weight: var(--weight-medium);
+  text-align: center;
 }
 .calendar-cell {
-  border-radius: var(--radius-detail);
-  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   gap: var(--space-1);
   min-height: 56px;
-  padding: var(--space-2) 0;
-  border: var(--thread);
-  background: var(--surface-1);
+  padding-block: var(--space-2);
   color: var(--bone);
-  font: 600 15px/1 var(--font-secondary);
+  font: var(--weight-semi) 18px / 1 var(--font-secondary);
   font-variant-numeric: tabular-nums;
 }
-.calendar-cell[data-nivel="1"] {
-  background: color-mix(in srgb, var(--bone) 7%, var(--surface-1));
-}
-.calendar-cell[data-nivel="2"] {
-  background: color-mix(in srgb, var(--bone) 13%, var(--surface-1));
-}
-.calendar-cell[data-nivel="3"] {
-  background: color-mix(in srgb, var(--bone) 20%, var(--surface-1));
-}
-.calendar-cell[data-nivel="4"] {
-  background: color-mix(in srgb, var(--bone) 28%, var(--surface-1));
-  border-color: var(--line-strong);
-}
-.calendar-cell[data-nivel="0"] {
+/* Quanto mais tipos anotados no dia, mais clara a casa. Só leitura. */
+.calendar-cell[data-level="0"] {
   color: var(--silver);
 }
-.calendar-cell[data-futuro] {
-  background: transparent;
-  border-style: dashed;
+.calendar-cell[data-level="1"] {
+  background: color-mix(in srgb, var(--bone) 5%, transparent);
+}
+.calendar-cell[data-level="2"] {
+  background: color-mix(in srgb, var(--bone) 9%, transparent);
+}
+.calendar-cell[data-level="3"] {
+  background: color-mix(in srgb, var(--bone) 13%, transparent);
+}
+.calendar-cell[data-level="4"] {
+  background: color-mix(in srgb, var(--bone) 17%, transparent);
+}
+.calendar-cell[data-future] {
   color: var(--silver);
   opacity: 0.4;
 }
-.calendar-cell[data-hoje] {
-  border-color: var(--bone);
-  box-shadow: inset 0 -3px 0 var(--bone);
+/* Hoje: o fio no acento e o fundo da coluna do dia atual na Semana. */
+.calendar-cell[data-today] {
+  background: var(--surface-1);
+  box-shadow: inset 0 2px 0 var(--accent-interface);
+  color: var(--bone);
 }
-.calendar i {
+.calendar-marks {
+  display: flex;
+  gap: 3px;
+  min-height: 6px;
+}
+/* Uma forma por tipo, além da cor, para o tipo não depender só dela. */
+:is(.calendar-marks, .calendar-legend, .record-day-marks) i {
   display: block;
   width: 6px;
   height: 6px;
   background: var(--color-weight);
 }
-.calendar i[data-tipo="treino"] {
+:is(.calendar-legend, .record-day-marks) i {
+  width: 8px;
+  height: 8px;
+}
+:is(.calendar-marks, .calendar-legend, .record-day-marks) i[data-type="treino"] {
   background: var(--color-workout);
 }
-.calendar i[data-tipo="sono"] {
+:is(.calendar-marks, .calendar-legend, .record-day-marks) i[data-type="sono"] {
   background: var(--color-sleep);
   border-radius: 50%;
 }
-.calendar i[data-tipo="dieta"] {
+:is(.calendar-marks, .calendar-legend, .record-day-marks) i[data-type="dieta"] {
   background: var(--color-diet);
   transform: rotate(45deg) scale(0.85);
 }
-.calendar-legend li {
+.calendar-legend {
   display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  color: var(--silver);
+  font-size: 12px;
+  list-style: none;
+}
+.calendar-legend li {
+  display: inline-flex;
   align-items: center;
   gap: var(--space-2);
 }
 .calendar-legend b {
   color: var(--bone);
-  font-weight: 600;
+  font-weight: var(--weight-semi);
   font-variant-numeric: tabular-nums;
 }
-@media (max-width: 599px) {
-  .calendar-cell {
-    min-height: 48px;
-    font-size: 14px;
+
+/* ---- Histórico: a chave de filtro da Semana, o período e a lista de fios -------------------------------------- */
+.record-count {
+  margin: 0;
+  color: var(--silver);
+  font-size: var(--copy-small);
+}
+.record-controls {
+  display: grid;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+  margin-bottom: var(--space-5);
+}
+/* A chave de "Histórico de atividade" (EU > Semana), de `SegmentedControl`: a pastilha clara desliza até a opção ativa.
+   `--k` é o índice da opção ativa e `--n` o total. Vale também para a escolha de ficha e fase do treino. */
+.segmented {
+  --k: 0;
+  --n: 2;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  border: var(--thread);
+  border-radius: var(--radius-control);
+  background: var(--surface-1);
+}
+.segmented::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  z-index: -1;
+  width: calc(100% / var(--n));
+  border-radius: var(--radius-control);
+  background: var(--bone);
+  translate: calc(var(--k) * 100%) 0;
+}
+.segmented button {
+  min-height: var(--target);
+  padding-inline: var(--space-1);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--silver);
+  font-size: var(--copy-small);
+  font-weight: var(--weight-medium);
+}
+.segmented button:is(:hover, :focus-visible) {
+  color: var(--bone);
+}
+.segmented button[aria-pressed="true"] {
+  color: var(--void);
+}
+.segmented button:focus-visible {
+  outline: 2px solid var(--accent-interface);
+  outline-offset: -4px;
+}
+.record-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-4);
+}
+.record-toolbar select {
+  width: auto;
+  max-width: 100%;
+  border: var(--thread);
+  background: var(--surface-1);
+}
+.record-more {
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.list-records {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.record-day {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+  padding-block: var(--space-6) var(--space-3);
+}
+.list-records > li:first-child > .record-day {
+  padding-top: 0;
+}
+.record-day time {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  font: 750 clamp(22px, 6cqi, 26px) / 1.1 var(--font-secondary);
+  text-transform: uppercase;
+}
+.record-day time span {
+  color: var(--silver);
+  font: 400 13px / 1.4 var(--font-tertiary);
+  text-transform: none;
+}
+.record-day-summary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--silver);
+  font: 400 13px / 1.4 var(--font-tertiary);
+}
+.record-day-marks {
+  display: flex;
+  gap: 4px;
+}
+.record-line {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 64px;
+  padding-block: var(--space-3);
+  border-bottom: var(--thread);
+  cursor: pointer;
+}
+.record-day + .record-line {
+  border-top: var(--thread);
+}
+.record-line:hover {
+  background: var(--surface-1);
+}
+.record-icon {
+  display: grid;
+  flex: 0 0 24px;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  color: var(--silver);
+}
+.record-description {
+  flex: 1;
+  min-width: 0;
+}
+.record-description strong {
+  display: block;
+  font-size: var(--copy-normal);
+  overflow-wrap: anywhere;
+}
+.record-description span {
+  display: block;
+}
+.record-description .copy-secondary {
+  margin-top: var(--space-1);
+}
+/* O cartaz inteiro é o alvo do toque; o botão "Editar" continua sendo o controle acessível. */
+.record-line > .button-copy {
+  flex-shrink: 0;
+  justify-content: flex-end;
+  min-width: var(--target);
+  padding-inline: 0;
+  color: var(--silver);
+  font-size: 15px;
+  text-decoration: none;
+}
+.record-line:hover > .button-copy {
+  color: var(--bone);
+}
+.record-line > .button-copy::after,
+.record-line > .button-copy:hover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: none;
+}
+.record-line:has(.button-copy:focus-visible) {
+  outline: 2px solid var(--bone);
+  outline-offset: -2px;
+}
+
+/* A lista vazia no cartão da Semana ("Sua semana começa no primeiro treino anotado"). */
+.state-empty {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-4);
+  padding: clamp(20px, 4vw, 32px);
+  border: var(--thread);
+  border-radius: var(--radius-card);
+  background: var(--surface-1);
+}
+.state-empty > svg {
+  color: var(--accent-interface);
+}
+.state-empty > p {
+  max-width: 36ch;
+  margin: 0;
+  font-size: var(--copy-normal);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .segmented::before {
+    transition: translate var(--motion-slow) var(--ease-default);
+  }
+  .segmented button {
+    transition: color var(--motion-fast) linear;
+  }
+  .calendar-bar i {
+    transition: width 400ms var(--ease-default);
+  }
+  .record-shortcut[data-state="active"] .today-record__status::before {
+    animation: record-ongoing-pulse 2s var(--ease-default) infinite;
   }
 }
-@media (min-width: 1024px) {
-  .record-core {
-    grid-column: 6 / -1;
-  }
-}
-@media (max-width: 1199px) {
-  .record-action {
-    padding: var(--space-4);
-  }
-}
+
 @media (max-width: 767px) {
-  .record-envelope {
-    padding-block: var(--space-6);
-  }
-  .record-action {
-    padding: var(--space-3);
-    min-height: 204px;
-  }
-  .record-action-top > span {
-    text-align: right;
-  }
-  .record-screen .ruler-block {
-    padding-block: var(--space-7);
-  }
-  .record-screen .ruler-head {
-    margin-bottom: var(--space-5);
-  }
-  .record-intro {
-    margin-top: var(--space-4);
-    max-width: 44ch;
-  }
-  .record-line {
-    gap: var(--space-3);
-  }
+  /* No celular a seta some e o "Editar" fica só no texto, com o alvo mínimo. */
   .record-line > .button-copy svg {
     display: none;
   }
-  .record-screen .state-empty {
-    padding: var(--space-5);
+}
+@media (max-width: 359px) {
+  .calendar-cell {
+    font-size: 16px;
+  }
+  .segmented button {
+    font-size: 13px;
   }
 }
-/* Em duas colunas, o miolo do cartão é estreito: o selo ("Em andamento") nunca quebra, e cede a linha ao ícone se não couber. */
-@media (max-width: 420px) {
-  .record-action-state {
-    gap: 4px;
-    padding: 0 6px;
-    font-size: 11px;
+@media (min-width: 600px) {
+  .calendar-cell {
+    min-height: 64px;
+    font-size: 20px;
   }
 }

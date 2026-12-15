@@ -1,13 +1,13 @@
-import { useState } from "react";
+import { useEffect, useRef } from "react";
 import { getSetUnit, hasRule12 } from "../../domain/workout.js";
 import { MAX_WORKOUT_SETS, WORKOUT_SET_LIMIT_ERROR } from "../../domain/records.js";
 import { NumberStepper } from "../../components/ui/NumberStepper.jsx";
 import { padTwoDigits, formatNumber, pluralize } from "../../components/ui/format.js";
 import { Icon } from "../../components/ui/Icon.jsx";
+import { isMotionReduced } from "../../sensory/tokens.js";
 import { MovementMedia } from "../../components/features/MovementMedia.jsx";
 import { RestTimer } from "./RestTimer.jsx";
 import { Rule12 } from "./Rule12.jsx";
-import { WorkoutExecution } from "./WorkoutExecution.jsx";
 
 /** O ajuste da carga é granularidade da tela, não o menor salto do protocolo, que a academia define. */
 const LOAD_STEP = 1;
@@ -44,8 +44,27 @@ export function ExerciseEntry({
   isSubstituting,
   actions,
 }) {
-  const [isExecutionOpen, setIsExecutionOpen] = useState(false);
-  const { open, adjust, input, confirm, undo, substitute, toggleSubstitution } = actions;
+  const { open, adjust, input, confirm, undo, substitute, toggleSubstitution, seriesError } =
+    actions;
+  const alertReveal = useRef(/** @type {HTMLDivElement|null} */ (null));
+  useEffect(() => {
+    const reveal = alertReveal.current;
+    if (!isOpen || !seriesError || !reveal) return;
+
+    let cancelled = false;
+    const animations = reveal.getAnimations?.() ?? [];
+    Promise.allSettled(animations.map((animation) => animation.finished)).then(() => {
+      if (!cancelled) {
+        reveal.scrollIntoView({
+          block: "nearest",
+          behavior: isMotionReduced() ? "instant" : "smooth",
+        });
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, seriesError]);
   const remaining = exercise.planned - doneSets.length;
   const atSetLimit = doneSets.length >= MAX_WORKOUT_SETS;
   const sets = Array.from(
@@ -62,24 +81,26 @@ export function ExerciseEntry({
   return (
     <li className="log-exercise" data-estado={state} data-aberto={isOpen}>
       <button className="log-heading" onClick={open} aria-expanded={isOpen}>
-        <MovementMedia guide={guide} exerciseId={movement.exerciseId} />
-        <span className="log-heading-copy">
-          <span className="log-order">{padTwoDigits(order)}</span>
-          <strong>{movement.name}</strong>
-          <span className="copy-secondary">
-            {pluralize(exercise.planned, "série", "séries")} · {rangeText}
+        <span className="log-heading-row">
+          <MovementMedia guide={guide} exerciseId={movement.exerciseId} isOpen={isOpen} />
+          <span className="log-heading-copy">
+            <span className="log-order">{padTwoDigits(order)}</span>
+            <strong>{movement.name}</strong>
+            <span className="copy-secondary">
+              {pluralize(exercise.planned, "série", "séries")} · {rangeText}
+            </span>
+            <span className="sr-only">
+              {pluralize(doneSets.length, "série anotada", "séries anotadas")}
+            </span>
           </span>
-          <span className="sr-only">
-            {pluralize(doneSets.length, "série anotada", "séries anotadas")}
+          <span className="exercise-state">
+            {remaining <= 0 ? "Feito" : isOpen ? "Em foco" : "Abrir"}
+            {remaining <= 0 ? (
+              <Icon name="check" size={18} />
+            ) : (
+              <span aria-hidden="true">{isOpen ? "−" : "+"}</span>
+            )}
           </span>
-        </span>
-        <span className="exercise-state">
-          {remaining <= 0 ? "Feito" : isOpen ? "Em foco" : "Abrir"}
-          {remaining <= 0 ? (
-            <Icon name="check" size={18} />
-          ) : (
-            <span aria-hidden="true">{isOpen ? "−" : "+"}</span>
-          )}
         </span>
       </button>
 
@@ -120,7 +141,7 @@ export function ExerciseEntry({
                 <button
                   className="button primary log-confirm"
                   data-seta="nenhuma"
-                  onClick={(event) => confirm(event.currentTarget)}
+                  onClick={confirm}
                   disabled={atSetLimit}
                 >
                   <Icon name="check" />
@@ -130,6 +151,21 @@ export function ExerciseEntry({
                       ? "Série " + (doneSets.length + 1) + " de " + exercise.planned + " feita"
                       : "Anotar mais uma série"}
                 </button>
+                {seriesError && (
+                  <div className="log-series-reveal log-series-alert-reveal" ref={alertReveal}>
+                    <div>
+                      <div className="log-series-alert" role="alert">
+                        <span className="log-series-alert-icon">
+                          <Icon name="alerta" size={20} />
+                        </span>
+                        <div>
+                          <strong>Revise os valores da série</strong>
+                          <p>{seriesError}</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
                 {restStartedAt && exercise.rest && (
                   <div className="log-series-reveal">
                     <div>
@@ -146,17 +182,8 @@ export function ExerciseEntry({
                     </div>
                   </div>
                 )}
-                <div className="log-support">
-                  <button
-                    type="button"
-                    className="button secondary"
-                    data-seta="nenhuma"
-                    aria-haspopup="dialog"
-                    onClick={() => setIsExecutionOpen(true)}
-                  >
-                    Como executar
-                  </button>
-                  {exercise.substitutes.length > 0 && (
+                {exercise.substitutes.length > 0 && (
+                  <div className="log-support">
                     <button
                       type="button"
                       className="button secondary"
@@ -166,15 +193,7 @@ export function ExerciseEntry({
                     >
                       Aparelho ocupado?
                     </button>
-                  )}
-                </div>
-                {isOpen && isExecutionOpen && (
-                  <WorkoutExecution
-                    key={movement.exerciseId}
-                    movement={movement}
-                    guide={guide}
-                    onClose={() => setIsExecutionOpen(false)}
-                  />
+                  </div>
                 )}
                 {isSubstituting && (
                   <ul className="log-substitutes" aria-label={"Substituir " + movement.name}>

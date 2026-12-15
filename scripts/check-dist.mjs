@@ -17,6 +17,8 @@ const FORBIDDEN_TEXT = [
   "resend",
   "send-preview",
   "IndexedDB",
+  "localStorage",
+  "sessionStorage",
   "lithium-device",
   "lithium-photos",
   // Só o acesso real: o React DOM cita "serviceworker" entre os valores de `<link as>`.

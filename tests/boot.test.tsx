@@ -13,7 +13,7 @@ it("saves the UTMs before the first render, so the paywall links carry them", as
 
   await act(async () => void (await import("../src/main.tsx")));
   await findTitle(/^Projeto Lithium$/);
-  await click(screen.getByRole("button", { name: "DESBLOQUEAR" }));
+  await click(screen.getByRole("button", { name: /^Sono/ }));
   const dialog = within(screen.getByRole("dialog"));
   const getUrl = (name: RegExp) =>
     new URL(dialog.getByRole("link", { name }).getAttribute("href") ?? "");
@@ -27,10 +27,9 @@ it("saves the UTMs before the first render, so the paywall links carry them", as
     src: "meta",
     sck: "ad1",
   });
-  expect(Object.fromEntries(getUrl(/Conhecer o método/).searchParams)).toEqual({
-    utm_source: "meta",
-    utm_content: "ad1",
-    utm_campaign: "launch",
-  });
+  // O método fica no código da demo: o link não sai dela, e o checkout dele lê as mesmas UTMs da sessão.
+  expect(dialog.getByRole("link", { name: /Conhecer mais/ }).getAttribute("href")).toBe(
+    "/metodo.html",
+  );
   root.remove();
 }, 15000);

@@ -3,10 +3,10 @@ import { NUMBER_COLUMN_PATTERN, readTableRows } from "../../domain/tables.js";
 
 /**
  * O texto das sessões chega do pipeline em markdown mínimo, e vira elemento
- * aqui. Sem HTML cru: o conteúdo nunca é interpretado como HTML.
+ * aqui, sempre como JSX: o conteúdo nunca é interpretado como HTML.
  */
 
-// Negrito, itálico e código. A nota numerada `[12]` sai do card: a fonte segue no Kit.
+// Negrito, itálico e código. A nota numerada `[12]` sai do card: as referências ficam em Ajustes.
 const INLINE_MARKS = /(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`)/g;
 const NOTE_PATTERN = /\s*\[\d{1,2}\]/g;
 const ITEM_START_PATTERN = /^\s*(?:\d+\.|[-·])\s/;
@@ -34,15 +34,28 @@ const splitIntoWords = (text, key) =>
  * @param {object} props
  * @param {string} props.text - Texto com marcas de markdown mínimo.
  * @param {boolean} [props.shouldSplitWords=false] - Envolve cada palavra num `span` para a manchete acender.
+ * @param {boolean} [props.shouldSplitLetters=false] - Envolve as letras para o efeito de digitação.
  * @returns {import("react").ReactNode} O texto já com as marcas viradas em elementos (uma lista de nós, como `Fragment`s).
  */
-export function InlineText({ text, shouldSplitWords = false }) {
+export function InlineText({ text, shouldSplitWords = false, shouldSplitLetters = false }) {
   /**
    * @param {string} segment
    * @param {number} index
    */
-  const renderSegment = (segment, index) =>
-    shouldSplitWords ? splitIntoWords(segment, index) : segment;
+  const renderSegment = (segment, index) => {
+    if (shouldSplitLetters) {
+      return Array.from(segment.normalize("NFC"), (letter, position) =>
+        /\s/u.test(letter) ? (
+          letter
+        ) : (
+          <span data-impact-letter="" key={position}>
+            {letter}
+          </span>
+        ),
+      );
+    }
+    return shouldSplitWords ? splitIntoWords(segment, index) : segment;
+  };
   return String(text)
     .replace(NOTE_PATTERN, "")
     .split(INLINE_MARKS)
@@ -50,7 +63,10 @@ export function InlineText({ text, shouldSplitWords = false }) {
       if (part.startsWith("**"))
         return <strong key={i}>{renderSegment(part.slice(2, -2), i)}</strong>;
       if (part.startsWith("*")) return <em key={i}>{renderSegment(part.slice(1, -1), i)}</em>;
-      if (part.startsWith("`")) return <span key={i}>{part.slice(1, -1)}</span>;
+      if (part.startsWith("`")) {
+        const code = part.slice(1, -1);
+        return <span key={i}>{shouldSplitLetters ? renderSegment(code, i) : code}</span>;
+      }
       return <Fragment key={i}>{renderSegment(part, i)}</Fragment>;
     });
 }

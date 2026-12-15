@@ -1,0 +1,643 @@
+/* ============================================================================
+   CSS residual · o que o Tailwind não expressa em classe
+   ============================================================================
+   Tudo o mais vive em classes utilitárias nos .jsx. Aqui ficam só três tipos de
+   coisa, que o Tailwind não expressa em classe:
+
+     1. Custom properties com um SVG ou uma curva dentro (serrilha, grão, expo).
+     2. Regras globais de base: o foco, a seleção e a pausa.
+     3. Keyframes: as pontas soltas, a cortina de introdução e a entrada do herói.
+   ========================================================================== */
+
+/* ---- 0. Custom properties -------------------------------------------------
+   --ease-expo: a curva de movimento de layout (a mesma do Lenis).
+   --serrated-edge-*: os dentes do recibo.
+   --grain: a textura. */
+:root {
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Reserva para navegador sem `svh`: onde há suporte, vence o `min-h-svh` do painel (ui.js). */
+@layer components {
+  .panel-cover {
+    min-height: 100vh;
+  }
+}
+
+/* A altura real da barra inclui texto ampliado e área segura. A regra fica
+   fora das camadas para prevalecer sobre o scroll-padding fixo do HTML. */
+html:has(body.com-doca) {
+  scroll-padding-bottom: calc(var(--dock-height, var(--space-9)) + var(--space-3));
+}
+
+/* ---- 0b. Serrilha do recibo ------------------------------------------------
+   Dente de 4px, altura 6px (micro-registro do §7). É `background-image`, e NÃO
+   `mask`: a máscara promove o recibo a camada composta, o texto de tudo o que vem
+   depois perde o antialiasing por subpixel e fica cinza. A cor do papel (o
+   `--surface-1` do Sigilo, #121215) vai escrita dentro do SVG porque um SVG
+   embutido não enxerga custom property. */
+:root {
+  --serrated-edge-dark-top: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='6'%3E%3Cpath d='M0 6 L4 0 L8 6 Z' fill='%23121215'/%3E%3C/svg%3E");
+  --serrated-edge-dark-bottom: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='6'%3E%3Cpath d='M0 0 L4 6 L8 0 Z' fill='%23121215'/%3E%3C/svg%3E");
+}
+
+/* ---- 1. Textura de grão -------------------------------------------------
+   Camada única reutilizável (RNF-G14), consumida por
+   `before:bg-(image:--grain)`. NUNCA sobre texto corrido (RNF-G08). */
+:root {
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23g)' opacity='0.55'/%3E%3C/svg%3E");
+}
+
+@layer base {
+  /* ---- 3. Foco visível em 100% dos interativos (RNF-L11 / RNF-G04) ------- */
+  :focus-visible {
+    outline: 2px solid var(--bone);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: var(--accent);
+    color: var(--void);
+  }
+}
+
+/* ---- 4b. Pausa pedida pelo visitante (WCAG 2.2.2) -------------------------
+   `sensory/pause.js` escreve `data-pausado` no <html>; as animações de CSS (as pontas
+   soltas) congelam aqui, e as de JavaScript (seta, campos) escutam o mesmo
+   estado. */
+@layer base {
+  [data-pausado] *,
+  [data-pausado] *::before,
+  [data-pausado] *::after {
+    animation-play-state: paused !important;
+  }
+}
+
+/* ---- 4c. Fora da tela, as animações infinitas param ----------------------------
+   `components/visuals/CoverBackground.jsx` põe `data-fora` na seção (dobra, pilhas de valor, vídeo) quando ela sai da tela, e
+   as pontas soltas, a seta, o brilho do título, do conector e do preço e o anel do play congelam onde estão: o Chrome reavalia o estilo de cada animação
+   de CSS a cada quadro em que a thread principal desenha qualquer coisa, e quem ninguém vê não precisa
+   disso. `!important` pelo mesmo motivo da pausa acima: `animation` é atalho, e `animate-*` mora numa
+   camada mais forte que a de base. */
+@layer base {
+  [data-fora] :is(.tip, .animate-arrow, .color-vivid [data-line], .shine-swept, .aberration) {
+    animation-play-state: paused !important;
+  }
+  [data-fora] button::before {
+    animation-play-state: paused !important;
+  }
+}
+
+/* ---- 5. As pontas soltas do fechamento -------------------------------------
+   Dez triângulos vagando pela seção (vem da Hoje do app), cada um com duração e
+   atraso próprios: o desalinho de fase lê como aleatório, sem laço de JS.
+   Ornamento: somem sob movimento reduzido (`motion-reduce:hidden`). */
+@theme {
+  --animate-drift-1: drift-1 19s ease-in-out infinite;
+  --animate-drift-2: drift-2 24s -8s ease-in-out infinite;
+  --animate-drift-3: drift-3 27s -16s ease-in-out infinite;
+  --animate-drift-4: drift-4 21s -4s ease-in-out infinite;
+  --animate-drift-5: drift-5 25s -12s ease-in-out infinite;
+  --animate-drift-6: drift-6 30s -20s ease-in-out infinite;
+  --animate-drift-7: drift-7 17s -6s ease-in-out infinite;
+  --animate-drift-8: drift-8 23s -14s ease-in-out infinite;
+  --animate-drift-9: drift-9 26s -2s ease-in-out infinite;
+  --animate-drift-10: drift-10 29s -18s ease-in-out infinite;
+
+  @keyframes drift-1 {
+    0%,
+    100% {
+      opacity: 0;
+      transform: translate(0, 0) rotate(0deg);
+    }
+    12% {
+      opacity: 0.55;
+    }
+    50% {
+      opacity: 0.7;
+      transform: translate(9vw, -6vh) rotate(70deg);
+    }
+    88% {
+      opacity: 0.4;
+    }
+  }
+  @keyframes drift-2 {
+    0%,
+    100% {
+      opacity: 0;
+      transform: translate(0, 0) rotate(0deg);
+    }
+    15% {
+      opacity: 0.6;
+    }
+    50% {
+      opacity: 0.75;
+      transform: translate(-11vw, 8vh) rotate(-95deg);
+    }
+    85% {
+      opacity: 0.35;
+    }
+  }
+  @keyframes drift-3 {
+    0%,
+    100% {
+      opacity: 0;
+      transform: translate(0, 0) rotate(0deg);
+    }
+    18% {
+      opacity: 0.5;
+    }
+    50% {
+      opacity: 0.65;
+      transform: translate(6vw, 10vh) rotate(50deg);
+    }
+    82% {
+      opacity: 0.3;
+    }
+  }
+  @keyframes drift-4 {
+    0%,
+    100% {
+      opacity: 0;
+      transform: translate(0, 0) rotate(0deg);
+    }
+    14% {
+      opacity: 0.5;
+    }
+    50% {
+      opacity: 0.68;
+      transform: translate(-8vw, 7vh) rotate(-60deg);
+    }
+    86% {
+      opacity: 0.32;
+    }
+  }
+  @keyframes drift-5 {
+    0%,
+    100% {
+      opacity: 0;
+      transform: translate(0, 0) rotate(0deg);
+    }
+    16% {
+      opacity: 0.6;
+    }
+    50% {
+      opacity: 0.72;
+      transform: translate(10vw, 5vh) rotate(85deg);
+    }
+    84% {
+      opacity: 0.38;
+    }
+  }
+  @keyframes drift-6 {
+    0%,
+    100% {
+      opacity: 0;
+      transform: translate(0, 0) rotate(0deg);
+    }
+    20% {
+      opacity: 0.45;
+    }
+    50% {
+      opacity: 0.6;
+      transform: translate(-7vw, -8vh) rotate(-40deg);
+    }
+    80% {
+      opacity: 0.28;
+    }
+  }
+  @keyframes drift-7 {
+    0%,
+    100% {
+      opacity: 0;
+      transform: translate(0, 0) rotate(0deg);
+    }
+    13% {
+      opacity: 0.5;
+    }
+    50% {
+      opacity: 0.65;
+      transform: translate(8vw, 9vh) rotate(55deg);
+    }
+    87% {
+      opacity: 0.3;
+    }
+  }
+  @keyframes drift-8 {
+    0%,
+    100% {
+      opacity: 0;
+      transform: translate(0, 0) rotate(0deg);
+    }
+    17% {
+      opacity: 0.55;
+    }
+    50% {
+      opacity: 0.7;
+      transform: translate(-9vw, -7vh) rotate(-75deg);
+    }
+    83% {
+      opacity: 0.34;
+    }
+  }
+  @keyframes drift-9 {
+    0%,
+    100% {
+      opacity: 0;
+      transform: translate(0, 0) rotate(0deg);
+    }
+    19% {
+      opacity: 0.5;
+    }
+    50% {
+      opacity: 0.62;
+      transform: translate(7vw, -8vh) rotate(65deg);
+    }
+    81% {
+      opacity: 0.3;
+    }
+  }
+  @keyframes drift-10 {
+    0%,
+    100% {
+      opacity: 0;
+      transform: translate(0, 0) rotate(0deg);
+    }
+    11% {
+      opacity: 0.5;
+    }
+    50% {
+      opacity: 0.68;
+      transform: translate(-10vw, 6vh) rotate(-50deg);
+    }
+    89% {
+      opacity: 0.32;
+    }
+  }
+}
+
+/* ---- 5b. O anel do play ----------------------------------------------------
+   Um anel que sai do botão e some, devagar. Ornamento: parado (e invisível) sob movimento reduzido. */
+@theme {
+  --animate-ring: ring 2.8s ease-out infinite;
+  /* A barra de progresso do vídeo: a duração (VIDEO_MS) vai inline. */
+  --animate-progress: progress 1s linear both;
+  /* O corte do vídeo: um círculo que nasce no centro e cobre a seção (75% = a meia diagonal, com folga). */
+  /* Os takes finais do vídeo (sections/video/Takes.jsx). */
+  --animate-sign: sign 320ms var(--ease-expo) both; /* uma anilha cai na barra */
+  --animate-tick: tick 280ms var(--ease-expo) both;
+  --animate-grow: grow 1000ms var(--ease-expo) both;
+  --animate-enter-side: enter-side 450ms var(--ease-expo) both;
+  --animate-roulette: roulette 800ms cubic-bezier(0.12, 0.8, 0.2, 1) both;
+  --animate-mark: mark 320ms var(--ease-expo) both;
+  --animate-finger: finger 480ms cubic-bezier(0.25, 0.6, 0.35, 1) infinite; /* o finger que arrasta */
+  --animate-glitch-a: glitch-a 130ms steps(4) both;
+  --animate-glitch-b: glitch-b 130ms steps(4) both;
+  --animate-beat: beat 260ms var(--ease-expo) both; /* a logo a cada quadro */
+  --animate-cut: cut 450ms var(--ease-expo) both;
+  /* O triângulo do play vira um L enorme (Big Shoulders): 6 pontos nos dois, e o clip-path interpola ponto a ponto. */
+  --animate-letter: letter 800ms var(--ease-expo) 1500ms both;
+  --animate-ithium-letter: ithium 380ms var(--ease-expo) both; /* uma letter do "ithium"; o atraso de cada uma vai inline */
+  /* A onda que sai do play ao clique. */
+  --animate-wave: wave 750ms var(--ease-expo) both;
+  --animate-rise: rise 600ms var(--ease-expo) both; /* o aviso de cookies rise da base */
+
+  /* `--u` (definida no botão) é a unidade do conjunto: o menor entre 1% da altura e 1,7% da largura da tela. */
+  @keyframes letter {
+    from {
+      width: 50%;
+      height: 50%;
+      clip-path: polygon(35% 17%, 62% 33.5%, 89% 50%, 62% 66.5%, 35% 83%, 35% 50%);
+    }
+    to {
+      width: calc(30 * var(--u));
+      height: calc(62 * var(--u));
+      clip-path: polygon(0 0, 38% 0, 38% 85%, 100% 85%, 100% 100%, 0 100%);
+    }
+  }
+  @keyframes rise {
+    from {
+      transform: translateY(100%);
+    }
+  }
+  @keyframes wave {
+    from {
+      transform: scale(1);
+      opacity: 0.8;
+    }
+    to {
+      transform: scale(2.6);
+      opacity: 0;
+    }
+  }
+  @keyframes ithium {
+    from {
+      opacity: 0;
+      clip-path: inset(0 0 100% 0);
+    }
+    to {
+      opacity: 1;
+      clip-path: inset(0);
+    }
+  }
+  @keyframes sign {
+    from {
+      opacity: 0;
+      transform: translateY(-45%) scale(1.25);
+    }
+  }
+  @keyframes tick {
+    from {
+      opacity: 0;
+      transform: scale(1.45);
+    }
+  }
+  @keyframes grow {
+    from {
+      transform: scale(0.12);
+    }
+  }
+  @keyframes enter-side {
+    from {
+      opacity: 0;
+      transform: translateX(calc(var(--side, -1) * 40%));
+    }
+  }
+  @keyframes roulette {
+    to {
+      transform: translateY(calc(var(--final) * -1em));
+    }
+  }
+  @keyframes mark {
+    from {
+      opacity: 0;
+      transform: scale(0.6);
+      background-color: var(--accent);
+    }
+    55% {
+      transform: scale(1.12);
+    }
+  }
+  @keyframes finger {
+    0% {
+      transform: translateY(0) scale(0.6);
+      opacity: 0;
+    }
+    15% {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+    80% {
+      transform: translateY(-28svh) scale(1);
+      opacity: 1;
+    }
+    100% {
+      transform: translateY(-32svh) scale(0.85);
+      opacity: 0;
+    }
+  }
+  @keyframes glitch-a {
+    from {
+      transform: translateX(-3.5%);
+    }
+  }
+  @keyframes glitch-b {
+    from {
+      transform: translateX(3.5%);
+    }
+  }
+  @keyframes beat {
+    from {
+      transform: scale(1.06);
+    }
+  }
+  @keyframes cut {
+    from {
+      clip-path: circle(0% at 50% 50%);
+    }
+    to {
+      clip-path: circle(75% at 50% 50%);
+    }
+  }
+  @keyframes progress {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+  @keyframes ring {
+    0% {
+      transform: scale(1);
+      opacity: 0.5;
+    }
+    100% {
+      transform: scale(1.35);
+      opacity: 0;
+    }
+  }
+}
+
+/* ---- 6. A cortina de introdução -------------------------------------------
+   Valores lidos do CSS de produção do lenis.dev: letras em
+   `translateY(100% + índice * 5%)`, 1,5 s expo-out com 75 ms por índice; a
+   cortina sobe aos 1,5 s, e o bloco sobe mais rápido que ela. Tudo em
+   keyframes, para não depender do pacote de JavaScript (o `inline` deixa o
+   `var(--index)` resolver na letra, e não em `:root`). */
+@theme inline {
+  --animate-intro-letter: intro-letter 1.5s var(--ease-expo) calc(60ms + var(--index) * 75ms) both;
+  --animate-intro-exit: intro-exit 1.5s var(--ease-expo) 1.5s both;
+  --animate-intro-block: intro-block 1.5s var(--ease-expo) 1.5s both;
+}
+
+@keyframes intro-letter {
+  from {
+    transform: translate3d(0, calc(var(--index) * 5% + 100%), 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+@keyframes intro-exit {
+  from {
+    visibility: visible;
+  }
+  to {
+    transform: translateY(-100%);
+    visibility: hidden;
+  }
+}
+@keyframes intro-block {
+  to {
+    transform: translateY(-90vh);
+  }
+}
+
+/* ---- 7. A entrada do herói ---------------------------------------------------
+   Era `openPanel` (JavaScript), e o `h1` ficava em `opacity: 0` até o pacote
+   hidratar: o LCP esperava o JS. Agora é CSS, com as mesmas durações, atrasos e curvas
+   (revelação em expo-out; linhas em expo-out; riscos em out-quad), e não
+   depende de nada para acontecer.
+
+   `--delay` é o atraso de cada peça e `--base` empurra tudo 300 ms enquanto a cortina
+   cobre a tela (o herói compõe DEBAIXO dela). `backwards`, e não `both`: antes de
+   começar vale o `from`, depois volta ao estilo natural do elemento. Com `both` o
+   navegador deixaria cada peça como camada composta para sempre, e o texto perderia o
+   antialiasing por subpixel. */
+@theme inline {
+  --animate-reveal: reveal 400ms var(--ease-expo) calc(var(--delay, 0ms) + var(--base, 0ms))
+    backwards;
+  --animate-raise: raise 500ms var(--ease-expo) calc(var(--delay, 0ms) + var(--base, 0ms)) backwards;
+  --animate-draw: draw 560ms cubic-bezier(0.5, 1, 0.89, 1)
+    calc(var(--delay, 0ms) + var(--base, 0ms)) backwards;
+  --animate-draw-thread: draw 620ms cubic-bezier(0.5, 1, 0.89, 1)
+    calc(var(--delay, 0ms) + var(--base, 0ms)) backwards;
+  --animate-emerge: emerge var(--motion-fast) linear backwards;
+  --animate-arrow: arrow 1800ms cubic-bezier(0.45, 0, 0.55, 1) calc(1400ms + var(--base, 0ms))
+    infinite backwards;
+}
+
+/* Voltando de uma página legal (classe escrita no <html> pelo script do index.html): o herói já abre parado. A seta
+   (`animate-arrow`) segue pulsando; ela é ornamento, não entrada. */
+html.without-entry :is(.animate-reveal, .animate-raise, .animate-draw, .animate-draw-thread) {
+  animation: none;
+}
+
+/* Só `transform`: nenhum texto nem CTA da dobra nasce invisível, ou o Chrome só conta o LCP no fim da animação. */
+@keyframes reveal {
+  from {
+    transform: translateY(12px);
+  }
+}
+@keyframes emerge {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes raise {
+  from {
+    transform: translateY(110%);
+  }
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes arrow {
+  0% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 0.35;
+    transform: translateY(0);
+  }
+}
+
+/* ---- 8. A cor viva do "Vitalício" ------------------------------------------
+   Gradiente osso -> acento -> osso deslizando por dentro do texto. Sem movimento
+   (`prefers-reduced-motion`) fica parado no osso.
+   O gradiente vai na linha (`[data-line]`, criada pelo `splitText`), nunca no título: `background-clip: text`
+   no pai, com os filhos do `splitText` (texto oculto para leitores de tela, recorte, transform),
+   e frágil em navegador de celular. */
+@keyframes color-vivid {
+  to {
+    background-position: -200% 0;
+  }
+}
+.color-vivid [data-line] {
+  background: linear-gradient(
+      90deg,
+      var(--bone-pure) 0 25%,
+      var(--accent) 50%,
+      var(--bone-pure) 75% 100%
+    )
+    0 0 / 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: color-vivid 3.5s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .color-vivid [data-line] {
+    animation: none;
+    background: none;
+    color: var(--bone-pure);
+  }
+}
+
+/* ---- 9. O brilho varrido do "Vitalício" -------------------------------------
+   Texto em acento com uma faixa fina de luz que o cruza e descansa; sem movimento
+   fica em acento, parado. */
+@keyframes shine-swept {
+  0% {
+    background-position: 100% 0;
+  }
+  45%,
+  100% {
+    background-position: 0 0;
+  }
+}
+.shine-swept {
+  background: linear-gradient(
+      105deg,
+      var(--accent) 0 42%,
+      var(--color-emphasis) 50%,
+      var(--accent) 58% 100%
+    )
+    100% 0 / 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shine-swept 3.2s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .shine-swept {
+    animation: none;
+    background: none;
+    color: var(--accent);
+  }
+}
+
+/* A cor de realce do brilho varrido: branco puro. */
+.shine-swept {
+  --color-emphasis: var(--bone-pure);
+}
+
+/* ---- 10. A aberração do preço -------------------------------------------------
+   Duas cópias em acento se abrem para os lados do número e voltam, em curva suave,
+   como desalinhamento de cor de impressão. Sem movimento fica alinhado e parado. */
+@keyframes aberration {
+  0%,
+  100% {
+    text-shadow:
+      0 0 0 transparent,
+      0 0 0 transparent;
+  }
+  50% {
+    text-shadow:
+      -0.04em 0 0 var(--accent),
+      0.04em 0 0 color-mix(in srgb, var(--accent) 45%, transparent);
+  }
+}
+.aberration {
+  color: var(--bone-pure);
+  animation: aberration 4.5s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .aberration {
+    animation: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ithium-letter {
+    animation-delay: 0ms !important;
+  }
+}

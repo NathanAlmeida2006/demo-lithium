@@ -1,8 +1,4 @@
-import { useEffect, useState } from "react";
-import { CATALOG } from "../content/catalog.js";
-import { readSession, writeSession } from "../lib/session-storage.ts";
-
-const PROTOCOL_KEY = "lithium-demo:protocol";
+import { useState } from "react";
 
 export const DEFAULT_PILLAR = "hipertrofia";
 
@@ -13,13 +9,7 @@ export const DEFAULT_PILLAR = "hipertrofia";
  * @returns {string} O protocolo que pinta o app neste momento.
  */
 export function usePillarTheme(target) {
-  const [themePillar, setThemePillar] = useState(() => {
-    const stored = readSession(PROTOCOL_KEY);
-    return stored && Object.hasOwn(CATALOG, stored) ? stored : DEFAULT_PILLAR;
-  });
+  const [themePillar, setThemePillar] = useState(DEFAULT_PILLAR);
   if (target && target !== themePillar) setThemePillar(target);
-  useEffect(() => {
-    if (target) writeSession(PROTOCOL_KEY, target);
-  }, [target]);
   return themePillar;
 }

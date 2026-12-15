@@ -1,0 +1,78 @@
+.me-chart-options,
+.me-segments {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.me-chart-options {
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+
+.me-segments {
+  flex: 1 0 auto;
+  padding: var(--space-1);
+  border-radius: var(--radius-control);
+  background: var(--void);
+}
+
+.me-segments button {
+  flex: 1;
+  min-height: var(--target);
+  padding-inline: var(--space-2);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--silver);
+  font-size: var(--copy-small);
+}
+
+.me-segments button[aria-pressed="true"] {
+  background: var(--surface-2);
+  color: var(--bone);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
+.me-chart {
+  margin: 0;
+}
+
+.me-chart-bars {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  align-items: end;
+  gap: clamp(2px, 0.8vw, 8px);
+  height: 132px;
+  padding-inline: var(--space-1);
+  border-bottom: var(--thread);
+  background: repeating-linear-gradient(
+    to top,
+    transparent 0 calc(33.333% - 1px),
+    var(--line) calc(33.333% - 1px) 33.333%
+  );
+}
+
+.me-chart-bars > span {
+  justify-self: center;
+  width: min(100%, 36px);
+  height: 2px;
+  background: var(--line-strong);
+}
+
+.me-chart-bars > [data-value] {
+  height: max(3px, calc(100% * var(--part)));
+  border-radius: 4px 4px 0 0;
+  background: var(--accent-interface);
+}
+
+.me-chart figcaption {
+  display: flex;
+  justify-content: space-between;
+  padding-block: var(--space-2);
+}
+
+.me-chart figcaption {
+  color: var(--silver);
+  font-size: var(--copy-small);
+}

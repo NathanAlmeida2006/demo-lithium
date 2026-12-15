@@ -1,4 +1,5 @@
-import { Cards, Impact, Lead, Headline, Pairs, Heading } from "./pieces.jsx";
+import { Cards, Impact } from "./pieces.jsx";
+import { OPENING_COPY, OPENING_NOTICE_TITLE } from "./opening.js";
 import { healthNotice } from "./s00.jsx";
 
 /**
@@ -40,42 +41,58 @@ const SYSTEM = [
  * @returns {import("react").JSX.Element[]} Uma peça por página do cartaz, na ordem.
  */
 export const buildPages = () => [
-  ...healthNotice("Interrompa"),
-  <Impact>
-    As quantidades deste protocolo são referências gerais para adultos saudáveis, não uma dieta
-    individualizada. Nenhum suplemento é necessário, e nenhum substitui refeição.
+  ...healthNotice("dieta"),
+  <>
+    <h2 className={OPENING_NOTICE_TITLE}>Quantidades do protocolo</h2>
+    <p className={OPENING_COPY}>
+      As quantidades deste protocolo são referências gerais para adultos saudáveis, não uma dieta
+      individualizada.
+    </p>
+    <p className="text-normal text-silver">
+      Nenhum suplemento é necessário, e nenhum substitui refeição.
+    </p>
+  </>,
+  <>
+    <h2 className={OPENING_NOTICE_TITLE}>Na mesma tarde</h2>
+    <p className={OPENING_COPY}>Dez vidas de conteúdo de nutrição, todas na mesma tarde.</p>
+    {CONTRADICTIONS.map(([first, second]) => (
+      <div
+        key={first}
+        className="[border-top:var(--thread)] pt-3 grid gap-2 md:grid-cols-[repeat(2,minmax(0,1fr))] md:gap-4"
+      >
+        <p className="text-normal">{first}</p>
+        <p className="text-normal text-silver">{second}</p>
+      </div>
+    ))}
+  </>,
+  <Impact isLeft shouldType>
+    Você não está mal informado: está informado demais e organizado de menos.
   </Impact>,
   <>
-    <Heading>Na mesma tarde</Heading>
-    <Lead>Dez vidas de conteúdo de nutrição, todas na mesma tarde.</Lead>
-    <Pairs pairs={CONTRADICTIONS} />
-  </>,
-  <Impact>Você não está mal informado: está informado demais e organizado de menos.</Impact>,
-  <>
-    <Heading>Só um sistema dá</Heading>
-    <Cards items={SYSTEM} />
+    <h2 className={OPENING_NOTICE_TITLE}>Só um sistema dá</h2>
+    <Cards items={SYSTEM} isOpening />
   </>,
   <>
-    <Headline>Quatro da tarde</Headline>
-    <Lead>Uma terça-feira qualquer, e você conhece essa cena também.</Lead>
-    <p className="cz-initial">
+    <h2 className={OPENING_NOTICE_TITLE}>Quatro da tarde</h2>
+    <p className={OPENING_COPY}>Uma terça-feira qualquer, e você conhece essa cena também.</p>
+    <p className={OPENING_COPY}>
       O estágio se arrasta, a atenção sobra, o celular abre sozinho no aplicativo de delivery. Vinte
       minutos depois tem um pacote na portaria: salgado, refrigerante, alguma coisa doce para
       “fechar”. À noite, depois da janta da sua mãe, ainda rola um complemento na frente da tela:
       biscoito, mais um copo de refrigerante, o que tiver.
     </p>
-    <p className="cz-wide">
+    <p className={OPENING_COPY}>
       A conta não fecha porque você está olhando para a parcela errada. O problema{" "}
       <strong>não é o almoço, não é o arroz com feijão, não é a comida da sua casa.</strong> E não é
       falta de força de vontade sua.
     </p>
   </>,
   <>
-    <Impact isLeft>
+    <Impact isLeft shouldType>
       O físico que você admira se constrói na cozinha, e a cozinha que você precisa já existe na sua
       casa. O que faltava não era comida. Era um sistema.
     </Impact>
-    <Impact size="p">Sua primeira vitória não precisa nem de fogão.</Impact>
+    <p className="text-normal text-silver">Sua primeira vitória não precisa nem de fogão.</p>
   </>,
 ];
 
@@ -85,7 +102,7 @@ export const BACKGROUNDS = {
   2: "estelar",
   3: "estelar",
   4: "estelar",
-  5: "capa",
+  5: "estelar",
   6: "estelar",
   7: "capa",
   8: "estelar",

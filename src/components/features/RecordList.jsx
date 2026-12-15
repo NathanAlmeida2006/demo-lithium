@@ -71,7 +71,7 @@ function DaySummary({ items }) {
     <span className="record-day-summary">
       <span className="record-day-marks" aria-hidden="true">
         {types.map((type) => (
-          <i key={type} data-tipo={type} />
+          <i key={type} data-type={type} />
         ))}
       </span>
       {items.length} {items.length === 1 ? "registro" : "registros"}
@@ -120,7 +120,7 @@ export function RecordList({
     recordsByDay.get(record.date).push(record);
   }
   return (
-    <ul className="list-records">
+    <ul className="list-records" role="list">
       {list.map((record, i) => (
         <li key={record.id}>
           {(i === 0 || list[i - 1].date !== record.date) && (
@@ -134,7 +134,7 @@ export function RecordList({
               <DaySummary items={recordsByDay.get(record.date)} />
             </h3>
           )}
-          <div className="record-line" data-tipo={record.type}>
+          <div className="record-line" data-type={record.type}>
             <span className="record-icon">
               <Icon name={getTypeIcon(record.type)} />
             </span>

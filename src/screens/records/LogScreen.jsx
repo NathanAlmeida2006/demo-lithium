@@ -1,5 +1,7 @@
 import { getLocalDate } from "../../domain/calendar.js";
 import { LockedPanel } from "../../demo/LockedPanel.tsx";
+import { isEditTarget } from "../../domain/records.js";
+import { MissingRecord } from "./Closing.jsx";
 import { WeightLog } from "./WeightLog.jsx";
 
 /**
@@ -12,7 +14,12 @@ import { WeightLog } from "./WeightLog.jsx";
  * @returns {import("react").JSX.Element} O registro de peso, ou a tela travada.
  */
 export function LogScreen({ userData, type, recordId, day = getLocalDate() }) {
-  if (type === "peso") return <WeightLog userData={userData} recordId={recordId} day={day} />;
+  if (type === "peso")
+    return isEditTarget(userData.records, "peso", recordId) ? (
+      <WeightLog userData={userData} recordId={recordId} day={day} />
+    ) : (
+      <MissingRecord />
+    );
   const isSleep = type === "sono";
   return (
     <LockedPanel

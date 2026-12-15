@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { getLocalDate } from "../../domain/calendar.js";
 import { pluralize } from "../../components/ui/format.js";
 import { Icon } from "../../components/ui/Icon.jsx";
@@ -6,25 +7,18 @@ import { ExerciseEntry } from "./ExerciseEntry.jsx";
 import { WorkoutGuidance } from "./WorkoutGuidance.jsx";
 import { ContentState } from "../../components/ui/ModuleText.jsx";
 import { LogHeader } from "../../components/ui/LogHeader.jsx";
-import { DotField } from "../../components/ui/DotField.jsx";
+import { PILLAR_MODELS } from "../../content/catalog.js";
 import { useWorkoutSheet } from "./useWorkoutSheet.js";
-import { RemoveRecord } from "./Closing.jsx";
-import { LockedButton } from "../../demo/LockedButton.tsx";
+import { MissingRecord, RemoveRecord } from "./Closing.jsx";
+import { isEditTarget } from "../../domain/records.js";
 
 /** @typedef {import("../../domain/records.js").UserData} UserData */
 /** @typedef {import("../../domain/records.js").WorkoutRecord} WorkoutRecord */
-/** @typedef {import("../../domain/records.js").UserRecord & {revision: number}} StoredRecord */
-/** @typedef {import("../../domain/workout.js").WorkoutPlan} WorkoutPlan */
-/** @typedef {import("../../domain/workout.js").WorkoutLetter} WorkoutLetter */
-
-/** Só o Treino A e a Fase 1 são liberados; o resto aparece com cadeado. */
-const LOCKED_SHEETS = ["B", "C", "D"];
-const LOCKED_PHASES = ["2 · Construir", "3 · Consolidar"];
-
+/** @typedef {import("../../data/infra/repository.ts").StoredRecord} StoredRecord */
 /**
  * Anotar o treino: a ficha da vez abre pronta e cada série é um toque. Tela de
  * rota, e não diálogo, porque um treino dura mais de uma hora: o voltar do
- * aparelho funciona, e o rascunho sobrevive a fechar o app no meio.
+ * aparelho funciona e o rascunho continua disponível durante a visita.
  *
  * A carga que aparece é a da última vez, e o registro guarda os valores confirmados na ficha.
  * @param {object} props
@@ -34,13 +28,25 @@ const LOCKED_PHASES = ["2 · Construir", "3 · Consolidar"];
  * @returns {import("react").JSX.Element} A tela de anotar o treino.
  */
 export function WorkoutLogScreen({ userData, recordId, day = getLocalDate() }) {
+  // Decidido ao abrir: o treino desfeito nesta tela não troca a ficha pelo aviso antes de sair da rota.
+  const [isTarget] = useState(() => isEditTarget(userData.records, "treino", recordId));
+  if (!isTarget) return <MissingRecord />;
+  return <WorkoutLog userData={userData} recordId={recordId} day={day} />;
+}
+
+/**
+ * A ficha do treino, já com o alvo conferido.
+ * @param {object} props
+ * @param {UserData} props.userData - Documento do leitor.
+ * @param {string} [props.recordId] - Id do treino a abrir.
+ * @param {string} props.day - Dia do treino quando não há id.
+ * @returns {import("react").JSX.Element} A tela de anotar o treino.
+ */
+function WorkoutLog({ userData, recordId, day }) {
   const {
     loadState,
-    plan,
     sheet,
     record,
-    letter,
-    phase,
     error,
     rest,
     substituting,
@@ -49,21 +55,12 @@ export function WorkoutLogScreen({ userData, recordId, day = getLocalDate() }) {
     doneSetsOf,
     movementOf,
     proposal,
-    choose,
     finish,
     actionsOf,
   } = useWorkoutSheet({ userData, recordId, day });
 
-  if (!sheet)
-    return (
-      <section className="panel">
-        <p className="overtitle">ANOTAR</p>
-        <h1 tabIndex={-1}>Seu treino de hoje.</h1>
-        <ContentState loadState={loadState} />
-      </section>
-    );
+  if (!sheet) return <WorkoutLoading loadState={loadState} record={record} day={day} />;
 
-  const isFixed = Boolean(record?.exercises.length);
   const doneCount = sheet.exercises.reduce(
     (count, exercise) => count + doneSetsOf(exercise).length,
     0,
@@ -72,12 +69,10 @@ export function WorkoutLogScreen({ userData, recordId, day = getLocalDate() }) {
   const isDone = record?.state === "finished";
 
   return (
-    <section className="log record-internal workout-internal">
-      <DotField variant="estelar" />
-      {/* Depois da 1ª série a ficha e a fase ficam fixas: a escolha e a explicação recolhem, e a fase sobe para o sobretítulo. */}
+    <section className="log-screen workout-internal">
       <LogHeader
-        type={"ficha de treino" + (isFixed ? " · fase " + phase : "")}
-        title={"Treino " + sheet.workout}
+        type="ficha de treino"
+        titleLines={["Treino " + sheet.workout]}
         isWorkout
         date={record?.date || day}
         progress={
@@ -87,26 +82,10 @@ export function WorkoutLogScreen({ userData, recordId, day = getLocalDate() }) {
               ? doneCount + " de " + plannedCount + " séries"
               : plannedCount + " séries na ficha"
         }
-        description={
-          /** @type {string|undefined} */ (
-            isFixed
-              ? null
-              : "Um exercício de cada vez. Ajuste os valores e marque cada série quando terminar."
-          )
-        }
-      >
-        {!isFixed && (
-          // A ficha só existe com o plano carregado (`sheet = plan && ...`), e esta escolha só aparece com ela.
-          <Choice
-            plan={/** @type {WorkoutPlan} */ (plan)}
-            letter={letter}
-            phase={phase}
-            onChoose={choose}
-          />
-        )}
-      </LogHeader>
+        model={PILLAR_MODELS.hipertrofia}
+      />
 
-      <div className="note-envelope workout-content">
+      <div className="record-overview">
         <div className="workout-prep">
           <WorkoutGuidance phase={sheet.phase} />
           <div className="workout-progress">
@@ -124,35 +103,38 @@ export function WorkoutLogScreen({ userData, recordId, day = getLocalDate() }) {
             />
           </div>
         </div>
-        <p className="workout-condition copy-secondary">Cargas de exemplo: ajuste à sua força</p>
-
         {error && (
           <p className="error" role="alert">
             {error}
           </p>
         )}
 
-        <ol className="log-list">
-          {sheet.exercises.map((exercise, index) => (
-            <ExerciseEntry
-              key={exercise.exerciseId}
-              exercise={exercise}
-              order={index + 1}
-              movement={movementOf(exercise)}
-              doneSets={doneSetsOf(exercise)}
-              logged={logged(exercise)}
-              proposal={proposal(exercise)}
-              isOpen={index === openIndex}
-              restStartedAt={
-                rest?.exerciseId === exercise.exerciseId
-                  ? /** @type {{startedAt: number}} */ (rest).startedAt
-                  : null
-              }
-              isSubstituting={substituting === exercise.exerciseId}
-              actions={actionsOf(exercise, index)}
-            />
-          ))}
-        </ol>
+        <section aria-labelledby="workout-sheet-title">
+          <header className="today-section-heading">
+            <h2 id="workout-sheet-title">Exercícios</h2>
+          </header>
+          <ol className="log-list">
+            {sheet.exercises.map((exercise, index) => (
+              <ExerciseEntry
+                key={exercise.exerciseId}
+                exercise={exercise}
+                order={index + 1}
+                movement={movementOf(exercise)}
+                doneSets={doneSetsOf(exercise)}
+                logged={logged(exercise)}
+                proposal={proposal(exercise)}
+                isOpen={index === openIndex}
+                restStartedAt={
+                  rest?.exerciseId === exercise.exerciseId
+                    ? /** @type {{startedAt: number}} */ (rest).startedAt
+                    : null
+                }
+                isSubstituting={substituting === exercise.exerciseId}
+                actions={actionsOf(exercise, index)}
+              />
+            ))}
+          </ol>
+        </section>
 
         {isDone ? (
           // `isDone` só é verdadeiro com o treino gravado (`record?.state`).
@@ -177,47 +159,27 @@ export function WorkoutLogScreen({ userData, recordId, day = getLocalDate() }) {
 }
 
 /**
- * Na demo só o Treino A na Fase 1 abre; os outros treinos e fases aparecem com cadeado. Depois da primeira
- * série a ficha fica fixa, e esta escolha some da tela.
+ * A ficha enquanto o plano do protocolo não chegou: a capa já abre, e o conteúdo espera.
  * @param {object} props
- * @param {WorkoutPlan} props.plan - Plano do protocolo, com as fases.
- * @param {WorkoutLetter} props.letter - Letra da ficha em uso.
- * @param {number} props.phase - Fase em uso.
- * @param {(change: {workout?: WorkoutLetter, phase?: number}) => void} props.onChoose - Troca a ficha (`{ workout }`) ou a fase (`{ phase }`).
- * @returns {import("react").JSX.Element} Os dois grupos de escolha: a ficha e a fase.
+ * @param {ReturnType<typeof useWorkoutSheet>["loadState"]} props.loadState - Situação do conteúdo do protocolo.
+ * @param {WorkoutRecord|undefined} props.record - Treino da rota, quando ela traz um.
+ * @param {string} props.day - Dia do treino quando não há registro.
+ * @returns {import("react").JSX.Element} A capa e o aviso de carregamento.
  */
-function Choice({ plan, letter, phase, onChoose }) {
+function WorkoutLoading({ loadState, record, day }) {
   return (
-    <div className="log-choice">
-      <p className="workout-choice-label">Ficha de treino</p>
-      <div className="tabs-data workout-choice-sheets" role="group" aria-label="Qual treino">
-        <button aria-pressed={letter === "A"} onClick={() => onChoose({ workout: "A" })}>
-          Treino A
-        </button>
-        {LOCKED_SHEETS.map((id) => (
-          <LockedButton key={id} feature="week_2" className="choice-locked">
-            Treino {id}
-          </LockedButton>
-        ))}
+    <section className="log-screen workout-internal">
+      <LogHeader
+        type="ficha de treino"
+        titleLines={["Treino"]}
+        isWorkout
+        date={record?.date || day}
+        model={PILLAR_MODELS.hipertrofia}
+      />
+      <div className="record-overview">
+        <ContentState loadState={loadState} />
       </div>
-      <p className="workout-choice-label">Fase do programa</p>
-      <div className="tabs-data" role="group" aria-label="Qual fase">
-        {plan.phases.map((item) => (
-          <button
-            key={item.id}
-            aria-pressed={item.id === phase}
-            onClick={() => onChoose({ phase: item.id })}
-          >
-            {item.id} · {item.name}
-          </button>
-        ))}
-        {LOCKED_PHASES.map((name) => (
-          <LockedButton key={name} feature="week_2" className="choice-locked">
-            {name}
-          </LockedButton>
-        ))}
-      </div>
-    </div>
+    </section>
   );
 }
 
@@ -233,9 +195,9 @@ function FinishedWorkout({ userData, record }) {
     <>
       <section className="panel log-end">
         <p className="overtitle">TREINO ANOTADO</p>
-        <h2>Está tudo guardado.</h2>
+        <h2>Treino registrado nesta visita.</h2>
         <p className="copy-secondary workout-correction">
-          Você pode voltar aqui e corrigir qualquer série.
+          Você pode corrigir as séries até recarregar a demo.
         </p>
         <a className="button primary" href="#/hoje">
           Voltar para hoje

@@ -1,5 +1,6 @@
+import { ProtocolHighlight } from "../../components/features/DemoHighlights.jsx";
 import { useState } from "react";
-import { CATALOG } from "../../content/catalog.js";
+import { CATALOG, PILLAR_MODELS } from "../../content/catalog.js";
 import {
   getSessionKey,
   getSessionStates,
@@ -14,7 +15,6 @@ import { PillarTabs } from "../../components/ui/PillarTabs.jsx";
 import { padTwoDigits, buildLink } from "../../components/ui/format.js";
 import { Model3D } from "../../components/features/Model3D.jsx";
 import { Icon } from "../../components/ui/Icon.jsx";
-import { DotField } from "../../components/ui/DotField.jsx";
 
 /** Um destes abre o fim da Trilha, sorteado a cada vez que a aba monta. */
 const TRACK_MODELS = ["sword", "letter-l", "lithium"];
@@ -29,51 +29,74 @@ const STATE_LABEL = {
 
 /**
  * O mapa de um protocolo: o próximo passo na capa, a um toque, as sessões num fio com um marco cada, na grade da troca de régua, e
- * o Kit na faixa do rodapé, como o da Home. O "você está aqui" do mapa e o botão da capa são a mesma sessão; quando
+ * o próximo passo em destaque. O "você está aqui" do mapa e o botão da capa são a mesma sessão; quando
  * ela espera um treino (a Hipertrofia abre uma sessão por treino), o botão é o treino da vez.
  * @param {object} props
  * @param {import("../../domain/records.js").UserData} props.userData - Documento do leitor.
  * @param {string} props.pillar - Protocolo da trilha (`hipertrofia`, `dieta` ou `sono`).
- * @returns {import("react").JSX.Element} A trilha do protocolo: a capa com o próximo passo, o mapa e o Kit.
+ * @returns {import("react").JSX.Element} A trilha do protocolo: a capa com o próximo passo e o mapa.
  */
 export function TrackScreen({ userData, pillar }) {
   const track = CATALOG[pillar];
   const states = getSessionStates(track.sessions, userData.progress, pillar);
   const current = getCurrentSession(track.sessions, states);
-  const currentState = current && states[track.sessions.indexOf(current)];
+  const currentIndex = current ? track.sessions.indexOf(current) : -1;
+  const currentState = states[currentIndex];
+  const completed = states.filter((state) => state === "completed").length;
   const isInProgress = currentState === "ongoing";
   const [model] = useState(() => TRACK_MODELS[Math.floor(Math.random() * TRACK_MODELS.length)]);
   return (
     <div className="today-screen track-screen">
       <section className="ruler-block map-panel" aria-label={"Mapa de " + track.name}>
-        <DotField variant="estelar" />
-        <header className="note-envelope tab-entry">
-          <div className="note-heading">
-            <p className="overtitle">(protocolos)</p>
-            <h1 tabIndex={-1}>Trilha.</h1>
-            <p className="copy-secondary">Cada protocolo, passo a passo.</p>
-          </div>
+        <header className="note-envelope track-header">
           <PillarTabs pillar={pillar} />
-          {current &&
-            (currentState === "blocked" ? (
-              <LockedButton
-                feature={getSessionFeature(pillar, current.number)}
-                className="button primary track-continue w-full max-w-[560px] min-h-[60px] text-medium"
-              >
-                Desbloquear a sessão {padTwoDigits(current.number)}
-              </LockedButton>
-            ) : (
-              <a
-                className="button primary track-continue w-full max-w-[560px] min-h-[60px] text-medium"
-                href={buildLink("trilha", pillar, current.id)}
-              >
-                <span>{(isInProgress ? "Continuar: " : "Começar: ") + current.name}</span>
-                <Icon name="seta" />
-              </a>
-            ))}
+          <div className="track-cover tab-entry">
+            <div className="track-cover__title">
+              <p>Trilha</p>
+              <h1 tabIndex={-1}>{pillar === "sono" ? "Cuidados Sono" : track.name}</h1>
+            </div>
+            <Model3D
+              className="track-cover__model"
+              file={/** @type {Record<string, string>} */ (PILLAR_MODELS)[pillar]}
+              label=""
+              isSolid
+              hasBackground={false}
+            />
+            <div
+              className="track-cover__route"
+              role="img"
+              aria-label={`${completed} de ${track.sessions.length} sessões concluídas`}
+            >
+              {track.sessions.map((session, index) => (
+                <span
+                  key={session.id}
+                  data-done={states[index] === "completed" || undefined}
+                  data-current={currentIndex === index || undefined}
+                />
+              ))}
+            </div>
+            {current &&
+              (currentState === "blocked" ? (
+                <LockedButton
+                  feature={getSessionFeature(pillar, current.number)}
+                  className="button primary track-continue"
+                >
+                  Desbloquear a sessão {padTwoDigits(current.number)}
+                </LockedButton>
+              ) : (
+                <a
+                  className="button primary track-continue"
+                  href={buildLink("trilha", pillar, current.id)}
+                >
+                  <span>{(isInProgress ? "Continuar: " : "Começar: ") + current.name}</span>
+                  <Icon name="seta" />
+                </a>
+              ))}
+          </div>
         </header>
         <div className="ruler-grid">
-          <div className="min-w-0 lg:col-[5/-1]">
+          <div className="min-w-0 lg:col-span-8">
+            <ProtocolHighlight pillar={pillar} />
             <ol className="roadmap">
               {track.sessions.map((session, index) => (
                 <RoadmapStep
@@ -100,29 +123,12 @@ export function TrackScreen({ userData, pillar }) {
         label="Modelo 3D flutuando em gravidade zero"
         className="today-dumbbell today-dumbbell-range"
       />
-      {/* O Kit fecha a Trilha como o rodapé fecha a Home: a mesma faixa no acento, com o nome em escala de cartaz. */}
-      <footer className="today-footer">
-        <button
-          type="button"
-          className="today-footer-range track-kit is-locked"
-          data-seta="nenhuma"
-          onClick={() => openPaywall("kit")}
-        >
-          <strong className="[font:var(--weight-black)_clamp(72px,24vw,200px)/.86_var(--font-secondary)] uppercase tracking-[.01em]">
-            O Kit
-          </strong>
-          <span className="today-footer-tagline">
-            <Icon name="cadeado" size={32} /> Anexos e fontes do protocolo.{" "}
-            <span className="sr-only">(bloqueado)</span>
-          </span>
-        </button>
-      </footer>
     </div>
   );
 }
 
 /**
- * Um nó do mapa: o marco no fio e o cartão. A sessão travada mostra só o nome, com cadeado, e abre o Paywall.
+ * Um nó do mapa: o marco no fio e o cartão. A sessão fechada mostra o cadeado e abre a oferta.
  * @param {object} props
  * @param {import("../../domain/progress.js").Session} props.session - Sessão da trilha.
  * @param {number} props.index - Posição da sessão na trilha, a partir de 0.

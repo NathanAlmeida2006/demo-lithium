@@ -1,0 +1,391 @@
+import { Dialog } from "../ui/Dialog.jsx";
+
+/**
+ * Mantém os saltos do índice dentro do diálogo, sem trocar a rota da demo.
+ * @param {import("react").MouseEvent<HTMLElement>} event
+ */
+function jumpToClause(event) {
+  const anchor = event.target instanceof Element && event.target.closest('a[href^="#terms-"]');
+  if (!(anchor instanceof HTMLAnchorElement)) return;
+  const heading = document.getElementById(anchor.hash.slice(1));
+  if (!heading) return;
+
+  event.preventDefault();
+  heading.scrollIntoView({ block: "start" });
+  heading.focus({ preventScroll: true });
+}
+
+/** @param {{onClose: () => void}} props */
+export function TermsDialog({ onClose }) {
+  return (
+    <Dialog title="Termos de uso" onClose={onClose}>
+      <article className="terms-document">
+        <p>
+          Estas são as regras para comprar o Lithium, acessar o app e usar o conteúdo. Leia antes de
+          comprar. Ao comprar ou usar, você concorda com elas. Se não concorda, não compre.
+        </p>
+
+        <section aria-labelledby="terms-resumo">
+          <h2 id="terms-resumo" tabIndex={-1}>
+            Em resumo
+          </h2>
+          <ul>
+            <li>
+              Você paga uma vez e recebe acesso vitalício, sem mensalidade, aos protocolos e ao app.
+            </li>
+            <li>
+              O material é educativo. Não substitui médico, nutricionista nem educador físico.
+            </li>
+            <li>
+              Não prometemos corpo nem prazo. O resultado depende de você e do seu ponto de partida.
+            </li>
+            <li>
+              Você tem até 7 dias para pedir o reembolso integral, sem justificar e sem retenção.
+            </li>
+            <li>
+              O que você anota sobre treino, sono, dieta e peso é dado de saúde. Ao aceitar estes
+              termos, você consente com o tratamento, na cláusula 10.
+            </li>
+            <li>O acesso é pessoal. Não compartilhe o seu link.</li>
+            <li>
+              Dúvidas e pedidos:{" "}
+              <a href="mailto:suportelithiumbr@gmail.com">suportelithiumbr@gmail.com</a>.
+            </li>
+          </ul>
+        </section>
+
+        <nav aria-label="Nestes termos" onClick={jumpToClause}>
+          <h2>Nestes termos</h2>
+          <ol>
+            <li>
+              <a href="#terms-quem">Quem somos</a>
+            </li>
+            <li>
+              <a href="#terms-produto">O que você compra</a>
+            </li>
+            <li>
+              <a href="#terms-saude">Material educativo e saúde</a>
+            </li>
+            <li>
+              <a href="#terms-resultado">Sem promessa de resultado</a>
+            </li>
+            <li>
+              <a href="#terms-compra">Compra e pagamento</a>
+            </li>
+            <li>
+              <a href="#terms-acesso">Acesso e entrega</a>
+            </li>
+            <li>
+              <a href="#terms-reembolso">Reembolso</a>
+            </li>
+            <li>
+              <a href="#terms-uso">Uso e propriedade intelectual</a>
+            </li>
+            <li>
+              <a href="#terms-registros">Seus registros no app</a>
+            </li>
+            <li>
+              <a href="#terms-consentimento">Consentimento para dados de saúde</a>
+            </li>
+            <li>
+              <a href="#terms-suspensao">Suspensão do acesso</a>
+            </li>
+            <li>
+              <a href="#terms-responsabilidade">Disponibilidade e responsabilidade</a>
+            </li>
+            <li>
+              <a href="#terms-privacidade">Privacidade</a>
+            </li>
+            <li>
+              <a href="#terms-mudancas">Mudanças nestes termos</a>
+            </li>
+            <li>
+              <a href="#terms-foro">Lei aplicável e foro</a>
+            </li>
+            <li>
+              <a href="#terms-contato">Contato</a>
+            </li>
+          </ol>
+        </nav>
+
+        <h2 id="terms-quem" tabIndex={-1}>
+          <span>1</span>Quem somos
+        </h2>
+        <p>
+          O Lithium é o produto e o app descritos aqui. Suporte e qualquer pedido:
+          <a href="mailto:suportelithiumbr@gmail.com">suportelithiumbr@gmail.com</a>.
+        </p>
+
+        <p>
+          A compra é para maiores de 18 anos. Quem tem menos de 18 só pode comprar com a
+          participação de um responsável legal.
+        </p>
+
+        <h2 id="terms-produto" tabIndex={-1}>
+          <span>2</span>O que você compra
+        </h2>
+        <p>
+          O acesso ao Lithium: os protocolos de hipertrofia, dieta e sono e as ferramentas do app,
+          como o Social Vibe e o Checklist Integrado, conforme a oferta descrita na página no
+          momento da compra. O app é um Web App (PWA): roda no navegador do celular e pode ser
+          instalado na tela inicial.
+        </p>
+        <p>
+          Os protocolos e o app podem receber melhorias e correções. O Social Vibe reúne links de
+          notícias, vídeos e músicas de terceiros, muda com frequência, e não controlamos esses
+          sites nem as opiniões deles.
+        </p>
+
+        <h2 id="terms-saude" tabIndex={-1}>
+          <span>3</span>Material educativo e saúde
+        </h2>
+        <p>
+          O Lithium é um material educativo. Não é consulta, diagnóstico, tratamento nem prescrição
+          individual, e não substitui acompanhamento médico ou nutricional.
+        </p>
+        <ul>
+          <li>
+            Se você tem alguma condição de saúde, lesão, usa medicação ou está em situação especial,
+            como a gestação, procure um profissional antes de começar qualquer programa de treino ou
+            mudança alimentar.
+          </li>
+          <li>
+            Pare e procure atendimento se sentir dor forte, tontura, falta de ar ou qualquer sinal
+            fora do normal.
+          </li>
+          <li>
+            Adaptar carga, volume e alimentação ao seu corpo é responsabilidade sua, com orientação
+            profissional quando for o caso.
+          </li>
+        </ul>
+
+        <h2 id="terms-resultado" tabIndex={-1}>
+          <span>4</span>Sem promessa de resultado
+        </h2>
+        <p>
+          Nenhum corpo, ganho ou prazo é garantido. Genética, sono, alimentação, constância e
+          histórico de treino mudam o resultado de cada pessoa. Os números citados na página vêm de
+          estudos com populações específicas e descrevem o que foi medido nelas, não o que você vai
+          conseguir.
+        </p>
+
+        <h2 id="terms-compra" tabIndex={-1}>
+          <span>5</span>Compra e pagamento
+        </h2>
+        <ul>
+          <li>
+            O pagamento é único e acontece no checkout da Hotmart. Ela processa o pagamento, e o
+            Lithium não vê os dados do seu cartão.
+          </li>
+          <li>
+            Valem o preço, as formas de pagamento e as condições mostrados no checkout no momento da
+            compra. Condição por tempo limitado só existe quando a página mostra a data de início e
+            a de fim, e a Hotmart confirma a disponibilidade no checkout.
+          </li>
+          <li>Informe um e-mail que você acessa, porque o link de acesso vai para ele.</li>
+          <li>Não há mensalidade nem cobrança recorrente no Lithium.</li>
+        </ul>
+
+        <h2 id="terms-acesso" tabIndex={-1}>
+          <span>6</span>Acesso e entrega
+        </h2>
+        <ul>
+          <li>
+            <strong>Como chega:</strong> depois que o pagamento é aprovado, o link de acesso é
+            enviado ao e-mail da compra. Se não aparecer, olhe o spam e escreva para o suporte, que
+            reenvia.
+          </li>
+          <li>
+            <strong>Pessoal e intransferível:</strong> o acesso é para você. Não compartilhe,
+            revenda nem empreste o link. O app pode limitar o número de instalações por compra.
+          </li>
+          <li>
+            <strong>Vitalício:</strong> vale por todo o tempo em que o Lithium for mantido. Não
+            significa a vida da pessoa nem um prazo sem fim. Se o Lithium for descontinuado,
+            avisamos por e-mail com antecedência e você poderá exportar seus registros (no app,
+            “Exportar cópia local”).
+          </li>
+          <li>
+            <strong>Internet:</strong> o app foi feito para funcionar sem conexão depois de
+            carregado, mas precisa de internet para abrir pela primeira vez, atualizar e sincronizar
+            a cópia na conta.
+          </li>
+          <li>
+            <strong>Aparelho:</strong> você precisa de um celular e de um navegador atual. Não
+            respondemos por aparelho ou navegador incompatível.
+          </li>
+        </ul>
+
+        <h2 id="terms-reembolso" tabIndex={-1}>
+          <span>7</span>Reembolso
+        </h2>
+        <ul>
+          <li>
+            Você pode pedir o reembolso em até 7 dias corridos, a contar da data da compra, como
+            garante o art. 49 do Código de Defesa do Consumidor. Devolvemos tudo o que você pagou,
+            sem pedir justificativa e sem retenção. Passados os 7 dias, o pedido de reembolso por
+            arrependimento não vale mais, e seguem valendo os direitos que a lei garante ao
+            consumidor.
+          </li>
+          <li>
+            <strong>Como pedir:</strong> escreva para{" "}
+            <a href="mailto:suportelithiumbr@gmail.com">suportelithiumbr@gmail.com</a>
+            com o e-mail da compra, ou peça pela Hotmart. O dinheiro volta pela mesma forma de
+            pagamento. O tempo para aparecer na sua conta ou na fatura depende do meio de pagamento
+            e do banco.
+          </li>
+          <li>
+            <strong>O que muda:</strong> com o reembolso, o acesso é encerrado. O app pode levar até
+            24 horas para deixar de abrir. Estorno ou contestação do pagamento (chargeback) também
+            encerra o acesso. Antes de contestar no banco, fale com o suporte: é mais rápido.
+          </li>
+        </ul>
+
+        <h2 id="terms-uso" tabIndex={-1}>
+          <span>8</span>Uso e propriedade intelectual
+        </h2>
+        <p>
+          Você recebe uma licença pessoal, não exclusiva e intransferível para usar o conteúdo e o
+          app, só para uso pessoal e não comercial. O conteúdo, o app, a marca Lithium e o desenho
+          do site são protegidos pela Lei nº 9.610/1998 (direitos autorais) e pela Lei nº 9.609/1998
+          (programa de computador).
+        </p>
+        <p>Não é permitido:</p>
+        <ul>
+          <li>
+            copiar, publicar, revender ou distribuir o conteúdo dos protocolos, no todo ou em parte;
+          </li>
+          <li>compartilhar o acesso ou o link com outras pessoas;</li>
+          <li>usar o Lithium para atender clientes ou vender serviços a terceiros;</li>
+          <li>
+            contornar o controle de acesso, extrair o conteúdo por programa automático ou tentar
+            derrubar o serviço;
+          </li>
+          <li>desmontar o app para copiar o código, fora do que a lei permitir.</li>
+        </ul>
+
+        <h2 id="terms-registros" tabIndex={-1}>
+          <span>9</span>Seus registros no app
+        </h2>
+        <p>
+          O que você anota continua sendo seu. A licença que damos ao Lithium é só a necessária para
+          guardar, mostrar e sincronizar esses registros para você. O app é uma ferramenta de
+          anotação: não faz diagnóstico e não avalia sua saúde. Anote com dados verdadeiros. Você
+          pode exportar e apagar seus registros pelo app. Como tratamos esses dados está na
+          <a href="https://lithium.app.br/privacy.html">Política de privacidade</a>.
+        </p>
+
+        <h2 id="terms-consentimento" tabIndex={-1}>
+          <span>10</span>Consentimento para dados de saúde
+        </h2>
+        <div className="terms-consent">
+          <p>
+            <strong>
+              Ao aceitar estes termos, você consente, de forma específica e destacada, que o Lithium
+              trate os dados de saúde que você anota no app.
+            </strong>
+          </p>
+          <ul>
+            <li>
+              <strong>Quais:</strong> treinos (exercícios, séries, cargas e repetições), noites de
+              sono, refeições, peso e medidas (cintura, quadril, peito, braço e coxa), anotações e
+              metas.
+            </li>
+            <li>
+              <strong>Para quê:</strong> mostrar seu histórico, seu calendário e sua evolução, e
+              manter tudo igual entre seus aparelhos por uma cópia na sua conta.
+            </li>
+            <li>
+              <strong>Onde ficam:</strong> no seu aparelho e, se você entrou pelo link de acesso,
+              numa cópia na sua conta, hospedada na Cloudflare, que pode tratar dados fora do
+              Brasil. As fotos do corpo ficam só no seu aparelho, e nós não as recebemos.
+            </li>
+            <li>
+              <strong>Com quem:</strong> esses dados não vão para a Hotmart nem para a Meta e não
+              são usados em anúncios.
+            </li>
+            <li>
+              <strong>Se você não quiser consentir:</strong> não use as funções de registro (treino,
+              noite, dieta e peso). O acesso aos protocolos continua.
+            </li>
+            <li>
+              <strong>Como revogar:</strong> a qualquer momento, por “Apagar registros” no app, que
+              remove no aparelho e na conta, ou pelo e-mail{" "}
+              <a href="mailto:suportelithiumbr@gmail.com">suportelithiumbr@gmail.com</a>. Revogar
+              não desfaz o que foi tratado antes.
+            </li>
+          </ul>
+          <p>
+            Detalhes de como esses dados são tratados estão na{" "}
+            <a href="https://lithium.app.br/privacy.html">Política de privacidade</a>.
+          </p>
+        </div>
+
+        <h2 id="terms-suspensao" tabIndex={-1}>
+          <span>11</span>Suspensão do acesso
+        </h2>
+        <p>
+          Podemos suspender ou encerrar o acesso em caso de fraude, compartilhamento do acesso,
+          chargeback ou descumprimento destes termos, avisando por e-mail quando for possível.
+          Encerrar por descumprimento não gera reembolso, ressalvado o direito de desistir dentro de
+          7 dias e o que a lei garantir.
+        </p>
+
+        <h2 id="terms-responsabilidade" tabIndex={-1}>
+          <span>12</span>Disponibilidade e responsabilidade
+        </h2>
+        <p>
+          Fazemos o possível para manter o app no ar e funcionando, mas pode haver manutenção, falha
+          ou instabilidade, inclusive de serviços de terceiros, como hospedagem, e-mail e a Hotmart.
+          Não respondemos por dano causado por uso em desacordo com as orientações, por informação
+          falsa que você der ou por falha fora do nosso controle, na medida em que a lei permitir.
+          Nada nestes termos afasta os direitos que o Código de Defesa do Consumidor garante a você.
+        </p>
+
+        <h2 id="terms-privacidade" tabIndex={-1}>
+          <span>13</span>Privacidade
+        </h2>
+        <p>
+          Os dados pessoais são tratados como diz a{" "}
+          <a href="https://lithium.app.br/privacy.html">Política de privacidade</a>, que faz parte
+          destes termos.
+        </p>
+
+        <h2 id="terms-mudancas" tabIndex={-1}>
+          <span>14</span>Mudanças nestes termos
+        </h2>
+        <p>
+          Podemos atualizar estes termos, e vale a versão publicada nesta página. Se a mudança
+          afetar seus direitos, avisamos por e-mail ou na página. O que você já comprou não perde
+          direito por causa de uma mudança.
+        </p>
+
+        <h2 id="terms-foro" tabIndex={-1}>
+          <span>15</span>Lei aplicável e foro
+        </h2>
+        <p>
+          Valem as leis do Brasil. Qualquer disputa vai ao foro do domicílio do consumidor (art.
+          101, I, do Código de Defesa do Consumidor). Antes disso, escreva para o suporte: a maioria
+          dos casos se resolve por e-mail.
+        </p>
+
+        <h2 id="terms-contato" tabIndex={-1}>
+          <span>16</span>Contato
+        </h2>
+        <p>
+          Suporte, reembolso e dúvidas:{" "}
+          <a href="mailto:suportelithiumbr@gmail.com">suportelithiumbr@gmail.com</a>.
+        </p>
+
+        <div className="terms-notice">
+          <p>
+            Este material é <strong>educativo</strong> e não substitui acompanhamento médico ou
+            nutricional. Se você tem alguma condição de saúde, procure um profissional antes de
+            começar qualquer programa de treino ou mudança alimentar.
+          </p>
+        </div>
+        <footer>&copy; 2026 Lithium. Todos os direitos reservados.</footer>
+      </article>
+    </Dialog>
+  );
+}

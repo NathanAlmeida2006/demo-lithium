@@ -1,0 +1,470 @@
+.today-hub {
+  container-type: inline-size;
+  display: grid;
+  gap: var(--space-6);
+  width: min(100%, 1120px);
+  margin-inline: auto;
+  padding: var(--space-4) var(--breath-side) var(--space-6);
+}
+
+.today-page .today-center {
+  container-type: inline-size;
+}
+
+.today-page .today-display {
+  font-size: clamp(75px, min(28.2vw, 32cqi), 251px);
+}
+
+.today-page .today-center .overtitle {
+  font-size: 13.2px;
+}
+
+@media (max-height: 700px) {
+  .today-page .today-display {
+    font-size: clamp(59px, 20.9vw, 125px);
+  }
+}
+
+.today-page > .today-panel > .today-action .button {
+  width: min(95%, 399px);
+  inset-block-end: calc((100svh - var(--height-bar-top) - var(--height-bar-bottom)) / 50);
+}
+
+.today-shortcuts {
+  display: grid;
+  gap: var(--space-5);
+  width: min(100%, 520px);
+}
+
+.today-next {
+  container-type: inline-size;
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border: var(--thread);
+  border-radius: var(--radius-card);
+  background: var(--surface-1);
+}
+
+.today-next:is(:hover, :focus-visible) {
+  border-color: var(--accent-interface);
+}
+
+.today-next__label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--silver);
+  font-size: var(--copy-small);
+}
+
+.today-next__label > span {
+  padding: 2px var(--space-2);
+  border: var(--thread);
+  border-radius: 999px;
+}
+
+.today-next__label > svg {
+  color: var(--accent-interface);
+}
+
+.today-next h2 {
+  margin: 0;
+  font: 750 clamp(28px, 9cqi, 42px) / 1.12 var(--font-secondary);
+  text-transform: uppercase;
+}
+
+.today-next__support {
+  margin: 0;
+  max-width: 41ch;
+  color: var(--silver);
+  font-size: var(--copy-small);
+}
+
+.today-next__word {
+  margin-block: var(--space-1);
+  color: transparent;
+  -webkit-text-stroke: 1px var(--line-strong);
+  font: 800 min(29cqi, 120px) / 1 var(--font-secondary);
+  text-transform: uppercase;
+}
+
+.today-next__link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: var(--target);
+  padding: var(--space-2) var(--space-3);
+  border: var(--thread);
+  border-radius: var(--radius-control);
+  font-weight: var(--weight-semi);
+}
+
+.today-section-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  padding-block: var(--space-1) var(--space-3);
+}
+
+.today-section-heading > h2 {
+  margin: 0;
+  font: 750 clamp(26px, 7cqi, 32px) / 1.1 var(--font-secondary);
+  text-transform: uppercase;
+}
+
+.today-records__summary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--silver);
+  font-size: 12px;
+}
+
+.today-records {
+  margin: 0;
+  padding: 0;
+  border-block-start: var(--thread);
+  list-style: none;
+}
+
+.today-records > li {
+  min-width: 0;
+  border-block-end: var(--thread);
+}
+
+.today-record {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 52px;
+  padding-block: var(--space-2);
+}
+
+.today-record:is(:hover, :active) {
+  background: var(--surface-1);
+}
+
+.today-record:focus-visible {
+  outline-offset: -2px;
+}
+
+.today-record > strong {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--copy-small);
+}
+
+.today-record > svg,
+.today-record__status {
+  color: var(--silver);
+}
+
+.today-record__icon {
+  display: grid;
+  flex: 0 0 24px;
+  place-items: center;
+}
+
+.today-record__status {
+  font-size: 12px;
+  text-align: end;
+}
+
+.today-record[data-state="done"] > svg {
+  color: var(--success);
+}
+
+.today-feed {
+  min-width: 0;
+}
+
+.today-section-action {
+  display: flex;
+  margin-block-start: var(--space-5);
+}
+
+.today-feed__link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--target);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--bone);
+  font-size: var(--copy-small);
+  font-weight: var(--weight-semi);
+}
+
+.today-feed__link:is(:hover, :focus-visible, :active) {
+  border-color: var(--bone);
+  background: var(--surface-2);
+}
+
+.today-feed .vibe-wall {
+  padding-block-end: 0;
+}
+
+@container (min-width: 660px) {
+  .today-records {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-6);
+  }
+}
+
+/* Na demo, sono e dieta são botões com cadeado: o mesmo desenho da linha, sem o estilo de botão do navegador. */
+button.today-record {
+  width: 100%;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+/* O cartão "Execução guiada", o primeiro da seção "Mais 6 meses..." da landing, com as medidas dela e as bordas arredondadas do app. */
+.today-guided {
+  position: relative;
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: min(100%, 688px);
+  padding: var(--space-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-card);
+  background: var(--surface-1);
+}
+
+.today-guided__media {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: var(--radius-detail);
+  background: var(--surface-1);
+}
+
+.today-guided__media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.6);
+}
+
+.today-guided__index,
+.today-guided__badge {
+  position: absolute;
+  top: var(--space-3);
+  padding: var(--space-1) var(--space-3);
+  color: var(--bone);
+}
+
+.today-guided__index {
+  left: var(--space-3);
+  border: 1px solid var(--line-strong);
+  background: var(--void);
+  font: 500 11px / 1.2 var(--font-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+
+.today-guided__badge {
+  right: var(--space-3);
+  background: var(--crimson);
+  font: 600 12px / 1.3 var(--font-secondary);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.today-guided > :is(h3, p) {
+  margin: 0;
+  padding-inline: var(--space-2);
+}
+
+.today-guided > p {
+  padding-block-end: var(--space-2);
+}
+
+/* Estreito, o título cabe numa linha só, na escala da largura do cartão. */
+.today-guided h3 {
+  font: 600 min(24px, calc((100cqi - 16px) / 14.4)) / 1.25 var(--font-secondary);
+  letter-spacing: normal;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.today-guided p {
+  max-width: 65ch;
+  color: var(--silver);
+  font: 400 16px / 1.55 var(--font-tertiary);
+  text-align: justify;
+  hyphens: auto;
+}
+
+/* Como na landing: do tablet em diante o cartão ganha respiro, e no desktop o título quebra em linhas. */
+@media (min-width: 768px) {
+  .today-guided {
+    padding: var(--space-4);
+  }
+}
+
+/* A largura do cartão na landing: 7 das 12 colunas, 584px no desktop e 752px no monitor largo. A altura sai dela. */
+@media (min-width: 1024px) {
+  .today-guided {
+    width: min(100%, 584px);
+  }
+}
+
+@media (min-width: 1440px) {
+  .today-guided {
+    width: 752px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .today-guided h3 {
+    font: 700 28.8px / 1.15 var(--font-secondary);
+    letter-spacing: 0.03em;
+    white-space: normal;
+  }
+
+  .today-guided p {
+    font-size: 18px;
+    line-height: 1.65;
+  }
+}
+
+/* O título é um botão esticado sobre o cartão inteiro: heading de verdade para o leitor de tela, toque em qualquer ponto. */
+.today-guided h3 > button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: inherit;
+  text-transform: inherit;
+  white-space: inherit;
+  cursor: pointer;
+}
+
+.today-guided h3 > button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.today-guided h3 > button:focus-visible {
+  outline: none;
+}
+
+.today-guided:is(:hover, :has(button:focus-visible)) {
+  border-color: var(--crimson);
+}
+
+.today-guided:has(button:focus-visible) {
+  outline: 2px solid var(--bone);
+  outline-offset: 2px;
+}
+
+/* O pulso vermelho: dois anéis finos e nítidos, sem brilho nem desfoque, que partem da borda como um sonar. O primeiro é o
+   contorno, que se afasta; o segundo vem atrás, num fio separado por um vazio. Parado, sobra um filete no lugar. */
+.today-guided,
+.today-feed .vibe-wall__cover-box {
+  --pulse: 210 32 44;
+  outline: 1px solid rgb(var(--pulse) / 0.5);
+  outline-offset: 3px;
+}
+
+.today-feed .vibe-wall__cover-box {
+  overflow: visible;
+}
+
+.today-feed .vibe-wall__clip-cover {
+  border-radius: inherit;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .today-guided {
+    animation: tap-ping 3.2s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+    animation-delay: calc(var(--i, 0) * 0.8s);
+  }
+
+  .today-feed .vibe-wall__cover-box,
+  .today-feed .vibe-wall__cover-box::after {
+    animation: vibe-ping 3.2s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+    animation-delay: calc(var(--i, 0) * 0.8s);
+  }
+
+  /* Dois contornos independentes deixam o espaço entre os anéis transparente. */
+  .today-feed .vibe-wall__cover-box::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    animation-delay: calc(var(--i, 0) * 0.8s + 0.6s);
+  }
+
+  .today-guided:is(:hover, :has(button:focus-visible)),
+  .today-feed .vibe-wall__clip:is(:hover, :focus-visible) .vibe-wall__cover-box,
+  .today-feed .vibe-wall__clip:is(:hover, :focus-visible) .vibe-wall__cover-box::after {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes vibe-ping {
+  from {
+    outline: 2px solid rgb(var(--pulse) / 0.95);
+    outline-offset: 0;
+  }
+
+  60%,
+  to {
+    outline: 2px solid rgb(var(--pulse) / 0);
+    outline-offset: 16px;
+  }
+}
+
+@keyframes tap-ping {
+  0% {
+    outline: 2px solid rgb(var(--pulse) / 0.95);
+    outline-offset: 0;
+    box-shadow:
+      0 0 0 4px var(--void),
+      0 0 0 6px rgb(var(--pulse) / 0);
+  }
+
+  22% {
+    box-shadow:
+      0 0 0 4px var(--void),
+      0 0 0 6px rgb(var(--pulse) / 0.85);
+  }
+
+  60% {
+    outline: 2px solid rgb(var(--pulse) / 0);
+    outline-offset: 16px;
+  }
+
+  82%,
+  100% {
+    outline: 2px solid rgb(var(--pulse) / 0);
+    outline-offset: 16px;
+    box-shadow:
+      0 0 0 20px var(--void),
+      0 0 0 22px rgb(var(--pulse) / 0);
+  }
+}
+
+/* Na Hoje o mural deixa o anel passar da própria borda. */
+.today-feed .vibe-wall {
+  overflow: visible;
+}

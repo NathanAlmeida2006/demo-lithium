@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { cloneElement, useEffect, useId, useRef, useState } from "react";
 import { Icon } from "./Icon.jsx";
 import { isMotionReduced } from "../../sensory/tokens.js";
 
@@ -10,10 +10,10 @@ import { isMotionReduced } from "../../sensory/tokens.js";
  * @param {string} props.title - Título no cabeçalho; é o nome acessível do diálogo.
  * @param {import("react").ReactNode} props.children - Corpo do diálogo, rolável abaixo do cabeçalho.
  * @param {() => void} props.onClose - Chamado quando o diálogo deve fechar (X, Esc ou voltar do Android).
- * @param {boolean} [props.isFullscreen=false] - Ocupa toda a área visível do aplicativo.
+ * @param {boolean} [props.canClose=true] - Falso enquanto uma operação roda: X e Esc não começam a saída.
  * @returns {import("react").JSX.Element} O diálogo.
  */
-export function Dialog({ title, children, onClose, isFullscreen = false }) {
+export function Dialog({ title, children, onClose, canClose = true }) {
   const ref = useRef(/** @type {HTMLDialogElement|null} */ (null));
   // Id próprio: um diálogo aberto de dentro de outro não pode emprestar o título do de baixo.
   const titleId = useId();
@@ -25,10 +25,11 @@ export function Dialog({ title, children, onClose, isFullscreen = false }) {
       if (origin?.isConnected) /** @type {HTMLElement} */ (origin).focus();
     };
   }, []);
-  // O X e o Esc tocam a saída antes de fechar; com movimento reduzido não há animação, e fecha na hora.
+  // O X e o Esc tocam a saída antes de fechar; com movimento reduzido não há animação, e fecha na hora. Com uma
+  // operação em curso (`canClose` falso) a saída nem começa: o erro dela não se perde no fim da animação.
   const [isLeaving, setIsLeaving] = useState(false);
   const handleCloseRequest = () => {
-    if (isLeaving) return;
+    if (isLeaving || !canClose) return;
     if (isMotionReduced()) onClose();
     else setIsLeaving(true);
   };
@@ -62,7 +63,6 @@ export function Dialog({ title, children, onClose, isFullscreen = false }) {
       ref={ref}
       data-lenis-prevent
       className="dialog-app"
-      data-fullscreen={isFullscreen || undefined}
       data-saindo={isLeaving || undefined}
       onCancel={handleCancel}
       onClose={handleNativeClose}
@@ -81,16 +81,16 @@ export function Dialog({ title, children, onClose, isFullscreen = false }) {
 }
 
 /**
- * Rótulo ligado a um `<input>`.
- * @param {import("react").InputHTMLAttributes<HTMLInputElement> & {name: string}} props - `name` é o texto do rótulo; o resto vai para o `<input>`.
+ * Rótulo ligado ao controle. Sem filho, o controle é um `<input>` com as props recebidas.
+ * @param {import("react").InputHTMLAttributes<HTMLInputElement> & {name: string, children?: import("react").ReactElement}} props - `name` é o texto do rótulo; `children`, um controle próprio que recebe o `id` que liga o rótulo a ele. O resto vai para o `<input>`.
  * @returns {import("react").JSX.Element} O campo com rótulo.
  */
-export function FormField({ name, ...props }) {
+export function FormField({ name, children, ...props }) {
   const id = useId();
   return (
     <div className="input-field">
       <label htmlFor={id}>{name}</label>
-      <input id={id} {...props} />
+      {children ? cloneElement(children, { id }) : <input id={id} {...props} />}
     </div>
   );
 }

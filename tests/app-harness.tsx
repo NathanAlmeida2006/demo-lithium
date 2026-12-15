@@ -1,30 +1,29 @@
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, renderHook, screen, within } from "@testing-library/react";
 import { StrictMode } from "react";
 import { expect, vi } from "vitest";
 import { App } from "../src/app/App.jsx";
-import { start } from "../src/data/infra/repository.ts";
+import { saveRecord, useUserData } from "../src/data/infra/repository.ts";
+import type { UserRecord } from "../src/domain/records.js";
 
 export const SLOW = { timeout: 4000 };
-
-export const DATA_KEY = "lithium-demo:data";
 
 export const ADD_TO_CART = [
   "AddToCart",
   { content_name: "lithium_pro_paywall", value: 79.99, currency: "BRL" },
 ];
 
-/** Os títulos vêm da especificação, escritos à mão: não são lidos do código testado. */
-const DEFAULT_TITLE = "Lithium completo";
+/** O título é o mesmo em toda oferta, escrito à mão: não é lido do código testado. */
+const TITLE = "Lithium completo";
 export const PAYWALL_TITLES = {
-  week_2: "A Semana 1 é só o aquecimento. Desbloqueie a progressão real.",
-  diet: "Bata sua proteína sem virar refém de marmita.",
-  sleep: "Recupere de verdade para o treino render.",
-  consistency: "Faltou um dia? O plano de retorno mostra como seguir sem perder o ritmo.",
-  kit: DEFAULT_TITLE,
-  vibe: DEFAULT_TITLE,
-  settings: DEFAULT_TITLE,
-  profile: DEFAULT_TITLE,
-  topbar_unlock: DEFAULT_TITLE,
+  week_2: TITLE,
+  diet: TITLE,
+  sleep: TITLE,
+  consistency: TITLE,
+  kit: TITLE,
+  vibe: TITLE,
+  settings: TITLE,
+  profile: TITLE,
+  topbar_unlock: TITLE,
 };
 export type Feature = keyof typeof PAYWALL_TITLES;
 
@@ -32,9 +31,6 @@ export function renderApp(hash: string) {
   window.location.hash = hash;
   const track = vi.fn();
   window.zaraz = { track };
-  // O repositório guarda o documento no módulo; no navegador, recarregar zera os dois. Sem reler o armazenamento,
-  // o primeiro desenho mostraria os dados do teste anterior.
-  start();
   const view = render(
     <StrictMode>
       <App />
@@ -74,8 +70,11 @@ export async function expectLock(
   expect(screen.queryByRole("link", { name: /Comprar acesso vitalício/ })).toBeNull();
 }
 
-export const readStored = () =>
-  JSON.parse(window.sessionStorage.getItem(DATA_KEY) ?? "null") as {
+export const readStored = () => {
+  const { result, unmount } = renderHook(useUserData);
+  const snapshot = result.current.userData;
+  unmount();
+  return snapshot as {
     records: {
       id: string;
       type: string;
@@ -90,12 +89,12 @@ export const readStored = () =>
     progress: Record<string, { completedAt?: string }>;
     rule12Practice?: { recordId: string; correct: boolean }[];
   } | null;
+};
 
-export const seedRecords = (records: object[]) =>
-  window.sessionStorage.setItem(
-    DATA_KEY,
-    JSON.stringify({ records, progress: {}, revision: records.length }),
-  );
+export const seedRecords = (records: UserRecord[]) =>
+  act(async () => {
+    for (const record of records) await saveRecord(record);
+  });
 
 /** Treino A sintético, só com o agachamento. */
 export const buildWorkout = (
@@ -105,13 +104,15 @@ export const buildWorkout = (
   sets: { load?: number; reps: number }[],
 ) => ({
   id,
-  type: "treino",
+  type: "treino" as const,
   date,
   state,
-  workout: "A",
+  workout: "A" as const,
   revision: 1,
   createdAt: `${date}T10:00:00.000Z`,
-  exercises: [{ exerciseId: "agachamento-goblet", name: "Agachamento goblet", unit: "reps", sets }],
+  exercises: [
+    { exerciseId: "agachamento-goblet", name: "Agachamento goblet", unit: "reps" as const, sets },
+  ],
 });
 
 /** Confirma a próxima série do exercício aberto e espera o contador da ficha andar. */

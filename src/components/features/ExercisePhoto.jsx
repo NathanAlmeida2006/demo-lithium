@@ -1,9 +1,13 @@
 import { useState } from "react";
-import { getExerciseImages } from "../../content/exercises.js";
-import { Dialog } from "../ui/Dialog.jsx";
-import { SeamlessImage } from "../ui/SeamlessImage.jsx";
+import { getExerciseImages, getFullImage } from "../../content/exercises.js";
 
 const CAPTIONS = ["Início", "Fim"];
+/** As poses que o seletor fixa; "auto" deixa as duas alternarem. */
+const POSES = [
+  ["auto", "Alternar"],
+  ["start", "Início"],
+  ["end", "Fim"],
+];
 
 /**
  * As imagens do exercício: com duas posições, uma sobre a outra (a CSS alterna); com movimento reduzido, lado a lado.
@@ -11,21 +15,36 @@ const CAPTIONS = ["Início", "Fim"];
  * @param {string[]} props.images - Endereços das posições, na ordem inicial, final.
  * @param {import("../../domain/workout.js").Movement} props.movement - Movimento do conteúdo (`exerciseId`, `name`), para o `alt` e o `data-exercicio`.
  * @param {string} [props.className] - Classe do `figure`.
+ * @param {string} [props.pose] - `start` ou `end` fixa uma posição; `auto` (padrão) deixa as duas alternarem.
+ * @param {boolean} [props.isSharp] - Pede a versão de resolução máxima (`-full`); sem sinal e sem cópia guardada, volta para a leve do precache.
  * @returns {import("react").JSX.Element} A figura com as posições.
  */
-export function PhotoFrame({ images, movement, className }) {
+export function PhotoFrame({ images, movement, className, pose = "auto", isSharp = false }) {
   return (
-    <figure className={className} data-exercicio={movement.exerciseId} data-imagens={images.length}>
+    <figure
+      className={className}
+      data-exercicio={movement.exerciseId}
+      data-imagens={images.length}
+      data-pose={pose}
+    >
       {images.map((src, i) => (
         <div key={src}>
-          <SeamlessImage
-            src={src}
+          <img
+            src={isSharp ? getFullImage(src) : src}
+            onError={
+              isSharp
+                ? (event) => {
+                    event.currentTarget.onerror = null;
+                    event.currentTarget.src = src;
+                  }
+                : undefined
+            }
             alt={
               movement.name +
               ", posição " +
               (images.length > 1 ? CAPTIONS[i].toLowerCase() : "única")
             }
-            width="640"
+            width="480"
             height="640"
             decoding="async"
           />
@@ -41,15 +60,15 @@ export function PhotoFrame({ images, movement, className }) {
 }
 
 /**
- * A foto da execução: as posições inicial e final do exercício (a prancha só tem uma), e um toque a abre quase em tela
- * cheia num diálogo. Sem imagem no catálogo, o espaço reservado.
+ * A foto da execução: as posições inicial e final do exercício (a prancha só tem uma) e o seletor que fixa uma delas.
+ * Sem imagem no catálogo, o espaço reservado.
  * @param {object} props
  * @param {import("../../domain/workout.js").Movement} props.movement - Movimento do conteúdo, com `exerciseId` e `name`.
- * @returns {import("react").JSX.Element} A foto, o espaço reservado, ou a foto com o diálogo de ampliar.
+ * @returns {import("react").JSX.Element} A foto com o seletor, ou o espaço reservado.
  */
 export function ExercisePhoto({ movement }) {
   const images = getExerciseImages(movement.exerciseId);
-  const [isEnlarged, setIsEnlarged] = useState(false);
+  const [pose, setPose] = useState("auto");
   if (images.length === 0)
     return (
       <figure className="exercise-photo" data-exercicio={movement.exerciseId} data-imagens="0">
@@ -75,27 +94,28 @@ export function ExercisePhoto({ movement }) {
       </figure>
     );
   return (
-    <>
-      <button
-        type="button"
-        className="exercise-photo-button"
-        onClick={() => setIsEnlarged(true)}
-        aria-label={"Ampliar a imagem de " + movement.name}
-      >
-        <PhotoFrame images={images} movement={movement} className="exercise-photo" />
-        <span className="exercise-photo-enlarge" aria-hidden="true">
-          Ampliar
-        </span>
-      </button>
-      {isEnlarged && (
-        <Dialog title={movement.name} onClose={() => setIsEnlarged(false)}>
-          <PhotoFrame
-            images={images}
-            movement={movement}
-            className="exercise-photo exercise-photo-wide"
-          />
-        </Dialog>
+    <div className="exercise-stage">
+      <PhotoFrame
+        images={images}
+        movement={movement}
+        className="exercise-photo"
+        pose={pose}
+        isSharp
+      />
+      {images.length > 1 && (
+        <div className="pose-switch" role="group" aria-label="Posição mostrada" data-pose={pose}>
+          {POSES.map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={pose === value}
+              onClick={() => setPose(value)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
       )}
-    </>
+    </div>
   );
 }

@@ -10,22 +10,34 @@ import { Icon } from "./Icon.jsx";
  * @param {number|null} props.value - Valor atual; `null` desabilita o botão de diminuir.
  * @param {number} props.step - Quanto cada toque soma ou tira.
  * @param {number} props.min - Piso: o botão de diminuir fica desabilitado nele.
+ * @param {(value: number) => string} [props.formatValue] - Formatação do número ao abrir e ajustar o campo.
  * @param {string} [props.emptyText=""] - Texto de fundo do campo quando não há valor.
  * @param {(delta: number) => void} props.onAdjust - Chamado com `-step` ou `step` ao tocar.
  * @param {(text: string) => void} props.onType - Chamado com o texto digitado no campo.
  * @returns {import("react").JSX.Element} O campo com os dois botões.
  */
-export function NumberStepper({ label, hint, value, step, min, emptyText = "", onAdjust, onType }) {
+export function NumberStepper({
+  label,
+  hint,
+  value,
+  step,
+  min,
+  emptyText = "",
+  formatValue = String,
+  onAdjust,
+  onType,
+}) {
   const id = useId();
   const name = label.toLocaleLowerCase("pt-BR");
   // O campo mostra o texto digitado ("62," ainda não é 62,5): o pai devolve o número interpretado, e se o texto o
   // interpreta no mesmo número, ele fica como está. Só um `value` diferente (botões, troca de exercício) reescreve o texto.
-  const [text, setText] = useState(value ?? "");
+  const [text, setText] = useState(value == null ? "" : formatValue(value));
   const [seen, setSeen] = useState(value);
   if (value !== seen) {
     setSeen(value);
     const typed = parseDecimal(text, null);
-    if ((Number.isFinite(typed) ? typed : null) !== (value ?? null)) setText(value ?? "");
+    if ((Number.isFinite(typed) ? typed : null) !== (value ?? null))
+      setText(value == null ? "" : formatValue(value));
   }
   return (
     <div className="log-setting">

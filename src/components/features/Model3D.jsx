@@ -8,30 +8,30 @@ const FOV = (35 * Math.PI) / 180;
 // em ~2 tela e meia de largura, sem exigir um arrasto enorme nem virar de leve com um toque sem querer.
 const DRAG_SENSITIVITY = 0.012;
 const FRICTION = 0.94; // a inércia do giro solto perde 6% de velocidade por quadro, até parar.
+const SHADE_STEPS = 24;
 
 /**
- * As arestas de um `.glb`, em coordenadas do mundo: percorre os nós com suas matrizes e lê só as
- * primitivas de linha (modo 1). Devolve os vértices em pares, o centro e o raio da esfera do modelo.
+ * Decodifica as linhas (modo 1) ou faces triangulares (modo 4) do GLB em coordenadas do mundo.
  * ponytail: sem Three.js (172 KB gzip estourava o teto de JS); só lê o que estes modelos usam
  * (matriz por nó, posições float32 em linhas). Modelo com malha rala ou compressão Draco pede o Three de volta.
  */
 /** @type {Map<string, ReturnType<typeof decodeGlb>>} */
 const modelCache = new Map();
-/** @param {string} url */
-function getGlbEdges(url) {
-  if (!modelCache.has(url))
+/** @param {string} url @param {boolean} isSolid */
+function getGlbModel(url, isSolid) {
+  const key = isSolid ? url + "#solid" : url;
+  if (!modelCache.has(key))
     modelCache.set(
-      url,
-      decodeGlb(url).catch((error) => {
-        modelCache.delete(url);
+      key,
+      decodeGlb(url, isSolid).catch((error) => {
+        modelCache.delete(key);
         throw error;
       }),
     );
-  // Acabou de entrar no cache, se não estava: a busca nunca volta vazia.
-  return /** @type {ReturnType<typeof decodeGlb>} */ (modelCache.get(url));
+  return /** @type {ReturnType<typeof decodeGlb>} */ (modelCache.get(key));
 }
-/** @param {string} url */
-async function decodeGlb(url) {
+/** @param {string} url @param {boolean} isSolid */
+async function decodeGlb(url, isSolid) {
   const response = await fetch(url);
   if (!response.ok) throw new Error("Modelo indisponível.");
   const bin = await response.arrayBuffer();
@@ -43,11 +43,18 @@ async function decodeGlb(url) {
   const segments = [];
 
   /** @param {number} index */
-  const readAccessor = (index) => {
+  const startOf = (index) => {
     const accessor = json.accessors[index];
     const bufferView = json.bufferViews[accessor.bufferView];
-    const start = dataStart + (bufferView.byteOffset || 0) + (accessor.byteOffset || 0);
-    return new Float32Array(bin.slice(start, start + accessor.count * 12));
+    return dataStart + (bufferView.byteOffset || 0) + (accessor.byteOffset || 0);
+  };
+  /** @param {number} index */
+  const readIndices = (index) => {
+    const { count, componentType } = json.accessors[index];
+    const start = startOf(index);
+    const type =
+      componentType === 5125 ? Uint32Array : componentType === 5123 ? Uint16Array : Uint8Array;
+    return new type(bin.slice(start, start + count * type.BYTES_PER_ELEMENT));
   };
   /**
    * @param {number[]} a
@@ -73,10 +80,15 @@ async function decodeGlb(url) {
     );
     if (node.mesh != null) {
       for (const primitive of json.meshes[node.mesh].primitives) {
-        if (primitive.mode !== 1) continue;
-        const positions = readAccessor(primitive.attributes.POSITION);
-        for (let i = 0; i < positions.length; i += 3) {
-          const [x, y, z] = [positions[i], positions[i + 1], positions[i + 2]];
+        if ((primitive.mode ?? 4) !== (isSolid ? 4 : 1)) continue;
+        const positionIndex = primitive.attributes.POSITION;
+        const count = json.accessors[positionIndex].count;
+        const start = startOf(positionIndex);
+        const positions = new Float32Array(bin.slice(start, start + count * 12));
+        const indices = primitive.indices == null ? null : readIndices(primitive.indices);
+        for (let i = 0; i < (indices?.length ?? count); i++) {
+          const point = 3 * (indices?.[i] ?? i);
+          const [x, y, z] = [positions[point], positions[point + 1], positions[point + 2]];
           segments.push(
             matrix[0] * x + matrix[4] * y + matrix[8] * z + matrix[12],
             matrix[1] * x + matrix[5] * y + matrix[9] * z + matrix[13],
@@ -105,8 +117,8 @@ async function decodeGlb(url) {
 }
 
 /**
- * Um modelo `.glb` de `public/models-3d`, só em arestas, flutuando em gravidade zero: gira devagar
- * em dois eixos e sobe e desce sem apoio, desenhado num canvas 2D com projeção em perspectiva.
+ * Um modelo `.glb` de `public/models-3d` gira devagar
+ * no próprio eixo, desenhado num canvas 2D com projeção em perspectiva.
  * A cor é a de destaque do app. Sob movimento reduzido, fica parado; fora da tela, também: o quadro só
  * corre com o palco à vista.
  *
@@ -119,9 +131,10 @@ async function decodeGlb(url) {
  * @param {string} props.label - Nome acessível do modelo; vazio deixa o modelo como ornamento, fora da leitura.
  * @param {string} [props.className=""] - Classes extras do quadro.
  * @param {boolean} [props.hasBackground=true] - Mostra a malha de pontos da capa atrás do modelo.
+ * @param {boolean} [props.isSolid=false] - Renderiza as faces com luz em vez das arestas.
  * @returns {import("react").JSX.Element} O quadro do modelo.
  */
-function Model3DInner({ file, label, className = "", hasBackground = true }) {
+function Model3DInner({ file, label, className = "", hasBackground = true, isSolid = false }) {
   const stage = useRef(/** @type {HTMLDivElement|null} */ (null));
 
   useEffect(() => {
@@ -140,6 +153,8 @@ function Model3DInner({ file, label, className = "", hasBackground = true }) {
     let width = 0;
     let height = 0;
     let dpr = 1;
+    /** @type {CanvasGradient | undefined} */
+    let surfaceShadow;
     // O giro por arrasto: um deslocamento somado ao da flutuação automática, mais a inércia depois de soltar.
     let isDragging = false;
     let lastX = 0;
@@ -156,21 +171,30 @@ function Model3DInner({ file, label, className = "", hasBackground = true }) {
       canvas.width = width * dpr;
       canvas.height = height * dpr;
       context.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (isSolid && height) {
+        surfaceShadow = context.createLinearGradient(0, height * 0.3, 0, height * 0.8);
+        surfaceShadow.addColorStop(0, "transparent");
+        surfaceShadow.addColorStop(1, "rgb(0 0 0 / 14%)");
+      }
     };
     /** @type {string} */
     let color;
+    /** @type {string[]} */
+    let palette = [];
     const updateColor = () => {
-      color =
-        getComputedStyle(stageElement).getPropertyValue("--accent-interface").trim() || "#d2202c";
+      // O acento de reserva fica no `:root` da CSS (`interface.css`), e não repetido aqui.
+      color = getComputedStyle(stageElement).getPropertyValue("--accent-interface").trim();
+      if (isSolid) {
+        palette = Array.from(
+          { length: SHADE_STEPS + 1 },
+          (_, step) => `color-mix(in srgb, ${color}, black ${42 * (1 - step / SHADE_STEPS)}%)`,
+        );
+      }
       if (isReduced) draw(0);
     };
-    const themeObserver = new MutationObserver(updateColor);
-    themeObserver.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["data-theme"],
-    });
+    const pillarObserver = new MutationObserver(updateColor);
     const shell = stageElement.closest(".app-shell");
-    if (shell) themeObserver.observe(shell, { attributes: true, attributeFilter: ["data-pilar"] });
+    if (shell) pillarObserver.observe(shell, { attributes: true, attributeFilter: ["data-pilar"] });
     updateColor();
     fitCanvas();
     const resizeObserver = new ResizeObserver(() => {
@@ -233,15 +257,9 @@ function Model3DInner({ file, label, className = "", hasBackground = true }) {
           velocityX *= FRICTION;
           velocityY *= FRICTION;
         }
-        const [ax, ay, az] = isReduced
-          ? [0.3 + rotationX, 0.6 + rotationY, 0]
-          : [
-              Math.sin(t * 0.35) * 0.5 + 0.3 + rotationX,
-              t * 0.25 + rotationY,
-              Math.cos(t * 0.27) * 0.4,
-            ];
-        const offsetX = isReduced ? 0 : Math.sin(t * 0.4) * radius * 0.1;
-        const offsetY = isReduced ? 0 : Math.sin(t * 0.7) * radius * 0.15;
+        const ax = 0.3 + rotationX;
+        const ay = (isReduced ? 0.6 : t * 0.25) + rotationY;
+        const az = 0;
         // Rotação XYZ do Three (Rx·Ry·Rz), à mão.
         const [sx, cx, sy, cy, sz, cz] = [
           Math.sin(ax),
@@ -255,32 +273,74 @@ function Model3DInner({ file, label, className = "", hasBackground = true }) {
         const halfFov = Math.min(FOV, 2 * Math.atan((Math.tan(FOV / 2) * width) / height)) / 2;
         const distance = (radius * 1.05) / Math.sin(halfFov);
         const focalLength = height / 2 / Math.tan(FOV / 2);
-        context.strokeStyle = color;
-        context.lineWidth = 1 / dpr; // um pixel do aparelho, fino como as linhas do WebGL de antes
-        context.beginPath();
-        for (let i = 0; i < segments.length; i += 6) {
-          const points = [0, 3].map((k) => {
-            const [x, y, z] = [segments[i + k], segments[i + k + 1], segments[i + k + 2]];
-            const [x1, y1, z1] = [
-              cy * cz * x - cy * sz * y + sy * z,
-              (cx * sz + sx * sy * cz) * x + (cx * cz - sx * sy * sz) * y - sx * cy * z,
-              (sx * sz - cx * sy * cz) * x + (sx * cz + cx * sy * sz) * y + cx * cy * z,
-            ];
-            const depth = distance - z1;
-            return [
-              width / 2 + ((x1 + offsetX) * focalLength) / depth,
-              height / 2 - ((y1 + offsetY) * focalLength) / depth,
-            ];
-          });
-          context.moveTo(.../** @type {[number, number]} */ (points[0]));
-          context.lineTo(.../** @type {[number, number]} */ (points[1]));
+        /** @param {number} i */
+        const project = (i) => {
+          const [x, y, z] = [segments[i], segments[i + 1], segments[i + 2]];
+          const x1 = cy * cz * x - cy * sz * y + sy * z;
+          const y1 = (cx * sz + sx * sy * cz) * x + (cx * cz - sx * sy * sz) * y - sx * cy * z;
+          const z1 = (sx * sz - cx * sy * cz) * x + (sx * cz + cx * sy * sz) * y + cx * cy * z;
+          const depth = distance - z1;
+          return {
+            x: width / 2 + (x1 * focalLength) / depth,
+            y: height / 2 - (y1 * focalLength) / depth,
+            z: z1,
+            x1,
+            y1,
+          };
+        };
+        if (isSolid) {
+          const faces = [];
+          for (let i = 0; i < segments.length; i += 9) {
+            const [a, b, c] = [project(i), project(i + 3), project(i + 6)];
+            const ux = b.x1 - a.x1;
+            const uy = b.y1 - a.y1;
+            const uz = b.z - a.z;
+            const vx = c.x1 - a.x1;
+            const vy = c.y1 - a.y1;
+            const vz = c.z - a.z;
+            const [nx, ny, nz] = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx];
+            const length = Math.hypot(nx, ny, nz);
+            if (!length || (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x) >= 0) continue;
+            // Luz difusa de cima à esquerda. A luz de preenchimento mantém detalhe nas faces opostas.
+            const light = 0.5 + (-nx * 0.64 + ny * 0.64 + nz * 0.42) / (2 * length);
+            faces.push({ a, b, c, depth: a.z + b.z + c.z, shade: Math.round(light * SHADE_STEPS) });
+          }
+          faces.sort((a, b) => a.depth - b.depth);
+          context.lineWidth = 0.6 / dpr;
+          for (const { a, b, c, shade } of faces) {
+            context.fillStyle = context.strokeStyle = palette[shade];
+            context.beginPath();
+            context.moveTo(a.x, a.y);
+            context.lineTo(b.x, b.y);
+            context.lineTo(c.x, c.y);
+            context.closePath();
+            context.fill();
+            context.stroke();
+          }
+          if (surfaceShadow) {
+            // A sombra suave atravessa faces vizinhas e fica recortada pela silhueta do modelo.
+            context.globalCompositeOperation = "source-atop";
+            context.fillStyle = surfaceShadow;
+            context.fillRect(0, 0, width, height);
+            context.globalCompositeOperation = "source-over";
+          }
+        } else {
+          context.strokeStyle = color;
+          context.lineWidth = 1 / dpr;
+          context.beginPath();
+          for (let i = 0; i < segments.length; i += 6) {
+            const a = project(i);
+            const b = project(i + 3);
+            context.moveTo(a.x, a.y);
+            context.lineTo(b.x, b.y);
+          }
+          context.stroke();
         }
-        context.stroke();
       }
       if (!isReduced && isVisible) frame = requestAnimationFrame(draw);
     }
 
-    getGlbEdges(file)
+    getGlbModel(file, isSolid)
       .then((loaded) => {
         if (!isAlive) return;
         model = loaded;
@@ -296,14 +356,14 @@ function Model3DInner({ file, label, className = "", hasBackground = true }) {
       cancelAnimationFrame(frame);
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
-      themeObserver.disconnect();
+      pillarObserver.disconnect();
       canvas.removeEventListener("pointerdown", handlePointerDown);
       canvas.removeEventListener("pointermove", handlePointerMove);
       canvas.removeEventListener("pointerup", handlePointerUp);
       canvas.removeEventListener("pointercancel", handlePointerUp);
       canvas.remove();
     };
-  }, [file]);
+  }, [file, isSolid]);
 
   // O fundo é o da capa da Home: malha de pontos e triângulos soltos, atrás do modelo. Sem `label`, é
   // puro ornamento atrás de um título que já se explica (o cartaz do Mural da Vibe) — fica fora da leitura.

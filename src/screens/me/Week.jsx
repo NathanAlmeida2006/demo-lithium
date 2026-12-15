@@ -1,9 +1,11 @@
 import { useMemo } from "react";
+import { useContent } from "../../components/ui/useContent.js";
 import {
   DEFAULT_MILESTONES,
   PROGRAM_WEEKS,
   GREEN_WEEK_WORKOUTS,
   getPerformance,
+  getProgramWeeks,
   getAnchorRegularity,
   getDietWeek,
   getWorkoutWeek,
@@ -12,6 +14,7 @@ import {
 import { getLocalDate, getWeekStart, getNoon } from "../../domain/calendar.js";
 import { SLEEP_SCALE } from "../../domain/night.js";
 import {
+  buildLink,
   formatDifference,
   padTwoDigits,
   formatDate,
@@ -19,10 +22,15 @@ import {
   pluralize,
 } from "../../components/ui/format.js";
 import { Icon } from "../../components/ui/Icon.jsx";
+import { ActivityHistory } from "./History.jsx";
+
+/** @typedef {import("../../domain/records.js").UserData} UserData */
+/** @typedef {import("../../domain/records.js").UserRecord} UserRecord */
 
 /** @type {Record<string, string>} */
 const COLOR_NAMES = { green: "Semana verde", yellow: "Semana amarela" };
 const DAYS_IN_WEEK = 7;
+
 /** A régua de uma semana: marca cheia é dia feito, e nenhum número mora dentro dela. */
 /** @param {{label: string, done: number, total: number}} props */
 function WeekRuler({ label, done, total }) {
@@ -35,32 +43,110 @@ function WeekRuler({ label, done, total }) {
   );
 }
 
-/**
- * A semana como o protocolo a conta: três sessões fecham a verde e duas fazem a
- * amarela; cinco dos sete dias com os blocos na meta é semana verde de dieta. A
- * noite mostra a regularidade da Âncora, que é a regra-mãe do protocolo do sono.
- * @param {object} props
- * @param {import("../../domain/records.js").UserData} props.userData - Documento do leitor; os registros da semana e a escolha da Âncora vêm dele.
- * @returns {import("react").JSX.Element} A semana: os sete dias e as três réguas.
- */
-export function ThisWeek({ userData }) {
-  const workout = getWorkoutWeek(userData.records);
-  const diet = getDietWeek(userData.records);
-  const anchor = getAnchorRegularity(userData.records, userData.choices?.anchor);
-  const weekStart = getWeekStart();
-  const nights = new Set(
-    userData.records
-      .filter((record) => record.type === "sono" && record.date >= weekStart)
-      .map((record) => record.date),
-  ).size;
+/** @param {{userData: UserData}} props */
+export function WeekOverview({ userData }) {
+  const { records } = userData;
+  const program = useMemo(() => getProgramWeeks(records), [records]);
+  return (
+    <div className="week-overview">
+      <ThisWeek userData={userData} />
+      <ActivityHistory records={records} />
+      {program && <TwelveWeeks program={program} />}
+      <PerformanceStatus userData={userData} />
+    </div>
+  );
+}
 
-  // Régua vazia já diz que a semana está começando: zero não vira placar (REF-19).
+const WEEK_ACTIVITIES = /** @type {const} */ ([
+  ["treino", "Treino"],
+  ["dieta", "Dieta"],
+  ["sono", "Sono"],
+]);
+
+/** @param {{records: UserRecord[], days: string[], today: string, draftDate?: string}} props */
+function WeekCalendar({ records, days, today, draftDate }) {
+  const activitiesByDay = days.map((day) => getTypesDoneOnDay(records, day));
+  return (
+    <table className="week-calendar">
+      <caption className="sr-only">Registros nos sete dias da semana</caption>
+      <thead>
+        <tr>
+          <td />
+          {days.map((day) => {
+            const name = getNoon(day).toLocaleDateString("pt-BR", { weekday: "short" });
+            return (
+              <th key={day} scope="col" data-current={day === today || undefined}>
+                <time dateTime={day} aria-current={day === today ? "date" : undefined}>
+                  <span>{name.replace(".", "")}</span>
+                  <strong>{day.slice(8)}</strong>
+                </time>
+              </th>
+            );
+          })}
+        </tr>
+      </thead>
+      <tbody>
+        {WEEK_ACTIVITIES.map(([type, label]) => (
+          <tr key={type}>
+            <th scope="row">
+              <Icon name={type} size={16} />
+              {label}
+            </th>
+            {days.map((day, index) => {
+              const done = activitiesByDay[index].has(type);
+              const inProgress = type === "treino" && day === draftDate;
+              const status = done
+                ? "Anotado"
+                : inProgress
+                  ? "Em andamento"
+                  : day > today
+                    ? "Dia futuro"
+                    : "Sem anotação";
+              return (
+                <td key={day} data-current={day === today || undefined}>
+                  <span className="sr-only">
+                    {done && inProgress ? "Anotado e em andamento" : status}
+                  </span>
+                  <span
+                    className="week-calendar-mark"
+                    data-done={done || undefined}
+                    data-draft={inProgress || undefined}
+                    data-future={day > today || undefined}
+                    aria-hidden="true"
+                  >
+                    {done && <Icon name="check" size={14} />}
+                  </span>
+                </td>
+              );
+            })}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+/** @param {{userData: UserData}} props */
+function ThisWeek({ userData }) {
+  const { records, choices } = userData;
+  const hasRecords = records.length > 0;
+  const workout = getWorkoutWeek(records);
+  const diet = getDietWeek(records);
+  const anchor = getAnchorRegularity(records, choices?.anchor);
+  const weekStart = getWeekStart();
   const today = getLocalDate();
+  const draft = records.find((record) => record.type === "treino" && record.state === "draft");
   const days = Array.from({ length: DAYS_IN_WEEK }, (_, i) => {
     const date = getNoon(weekStart);
     date.setDate(date.getDate() + i);
     return getLocalDate(date);
   });
+  const nights = new Set(
+    records
+      .filter((record) => record.type === "sono" && record.date >= weekStart)
+      .map((record) => record.date),
+  ).size;
+
   /** @type {Array<[string, string, number, number, string, string|null]>} */
   const pillars = [
     [
@@ -94,77 +180,75 @@ export function ThisWeek({ userData }) {
   ];
 
   return (
-    <section className="panel week-protocol">
-      <div className="section-head">
-        <h2>Esta semana</h2>
-        <Icon name="alvo" />
-      </div>
-      <p className="copy-secondary">A semana conta. Uma pausa não apaga o caminho.</p>
-      <ol
-        className="week-days list-none mt-5 mb-0 p-0 grid grid-cols-[repeat(7,minmax(0,1fr))] gap-1"
-        aria-label="Os sete dias da semana"
-      >
-        {days.map((day) => {
-          const doneTypes = getTypesDoneOnDay(userData.records, day);
-          const name = getNoon(day)
-            .toLocaleDateString("pt-BR", { weekday: "short" })
-            .replace(".", "");
-          return (
-            <li
-              key={day}
-              data-hoje={day === today || undefined}
-              data-futuro={day > today || undefined}
-              aria-label={
-                formatDate(day) + (doneTypes.size ? ": " + [...doneTypes].join(", ") : "")
-              }
-            >
-              <span className="week-day-name" aria-hidden="true">
-                {name}
-              </span>
-              <span className="week-day-number" aria-hidden="true">
-                {Number(day.slice(8))}
-              </span>
-              <span className="week-day-marks" aria-hidden="true">
-                {
-                  /** @type {import("../../domain/records.js").RecordType[]} */ ([
-                    "treino",
-                    "dieta",
-                    "sono",
-                  ]).map((kind) => (
-                    <i key={kind} data-tipo={kind} data-feito={doneTypes.has(kind) || undefined} />
-                  ))
-                }
-              </span>
-            </li>
-          );
-        })}
-      </ol>
-      <div className="grid grid-cols-[repeat(3,minmax(0,1fr))] gap-3 mt-4 [@media(max-width:599px)]:grid-cols-[1fr]">
-        {pillars.map(([name, type, done, total, caption, color]) => (
-          <div
-            className="week-pillar"
-            key={name}
-            data-tipo={type}
-            data-completo={done >= total || undefined}
-          >
-            <span className="week-pillar-name">{name}</span>
-            {done > 0 && (
-              <strong className="week-pillar-number">
-                {done}
-                <small>/{total}</small>
-              </strong>
+    <>
+      <section className="week-protocol" aria-labelledby="eu-esta-semana">
+        <header className="today-section-heading week-section-head">
+          <h2 id="eu-esta-semana">Esta semana</h2>
+          {hasRecords && (
+            <p className="week-date-range">
+              <time dateTime={days[0]}>{formatDate(days[0]).slice(0, 5)}</time>
+              <span aria-hidden="true">—</span>
+              <span className="sr-only">a</span>
+              <time dateTime={days[6]}>{formatDate(days[6]).slice(0, 5)}</time>
+            </p>
+          )}
+        </header>
+        {hasRecords ? (
+          <>
+            <WeekCalendar records={records} days={days} today={today} draftDate={draft?.date} />
+            {draft && (
+              <div className="week-action">
+                <a
+                  className="button primary week-train"
+                  href={buildLink("anotar", "treino", draft.id)}
+                >
+                  Retomar treino <Icon name="seta" size={18} />
+                </a>
+              </div>
             )}
-            <WeekRuler label={name} done={done} total={total} />
-            <span className="week-pillar-legend">{caption}</span>
-            {color && (
-              <span className="week-color" data-cor={color}>
-                {COLOR_NAMES[color]}
-              </span>
-            )}
+          </>
+        ) : (
+          <div className="week-start">
+            <div className="week-start-info">
+              <Icon name="treino" size={24} />
+              <p>Sua semana começa no primeiro treino anotado.</p>
+            </div>
           </div>
-        ))}
-      </div>
-    </section>
+        )}
+      </section>
+
+      {hasRecords && (
+        <section className="week-target-section" aria-labelledby="eu-metas">
+          <header className="today-section-heading week-section-head">
+            <h2 id="eu-metas">Progresso da semana</h2>
+          </header>
+          <div className="week-targets">
+            {pillars.map(([name, type, done, total, caption, color]) => (
+              <div className="week-pillar" key={type} data-tipo={type}>
+                <span className="week-pillar-name">{name}</span>
+                <strong className="week-pillar-number">
+                  {done > 0 ? (
+                    <>
+                      {done}
+                      <small>/{total}</small>
+                    </>
+                  ) : (
+                    <span aria-hidden="true">—</span>
+                  )}
+                </strong>
+                <WeekRuler label={name} done={done} total={total} />
+                <span className="week-pillar-legend">{caption}</span>
+                {color && (
+                  <span className="week-color" data-cor={color}>
+                    {COLOR_NAMES[color]}
+                  </span>
+                )}
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+    </>
   );
 }
 
@@ -172,122 +256,109 @@ export function ThisWeek({ userData }) {
  * As doze semanas, por protocolo, com os marcos que a sessão 06 nomeia. Semana
  * que ainda não chegou fica em branco: é promessa, não cobrança.
  * @param {object} props
- * @param {import("../../domain/indicators.js").ProgramWeeks|null} props.program - Programa calculado por `getProgramWeeks`; `null` sem treino fechado.
- * @returns {import("react").JSX.Element|null} As doze semanas, ou nada enquanto o programa não existe.
+ * @param {import("../../domain/indicators.js").ProgramWeeks} props.program - Programa calculado por `getProgramWeeks`.
+ * @returns {import("react").JSX.Element} As doze semanas.
  */
-export function TwelveWeeks({ program }) {
-  if (!program) return null;
-  /** @type {Array<[string, string, (week: import("../../domain/indicators.js").ProgramWeek) => string|null]>} */
+function TwelveWeeks({ program }) {
+  const loaded = useContent("hipertrofia");
+  const milestones = /** @type {typeof import("../../content/hipertrofia.json")|null} */ (
+    loaded.content
+  )?.plan?.milestones;
+  const milestoneWeeks = milestones
+    ? milestones.map((milestone) => milestone.week)
+    : DEFAULT_MILESTONES;
+  /** @type {Array<[string, (week: import("../../domain/indicators.js").ProgramWeek) => string|null]>} */
   const rulers = [
-    ["Treino", "treino", (week) => week.workout.color],
-    ["Blocos", "dieta", (week) => week.dieta.color],
+    ["Treino", (week) => week.workout.color],
+    ["Blocos", (week) => week.dieta.color],
   ];
   const livedWeeks = program.weeks.length;
   const current = program.weeks.findIndex((week) => week.current) + 1;
+  const weeks = Array.from({ length: PROGRAM_WEEKS }, (_, index) => ({
+    number: index + 1,
+    week: program.weeks[index],
+    current: index + 1 === current,
+    milestone: milestoneWeeks.includes(index + 1),
+  }));
 
   return (
-    <section className="panel twelve-weeks">
-      <div className="section-head">
-        <h2>Doze semanas</h2>
-        <Icon name="medalha" />
-      </div>
-      <div className="flex items-end gap-4 mt-2">
-        <b
-          className="flex items-baseline gap-1 text-bone [font:var(--weight-black)_clamp(72px,22vw,104px)/.82_var(--font-secondary)] tracking-[.01em]"
-          aria-hidden="true"
-        >
+    <section className="twelve-weeks" aria-labelledby="eu-programa">
+      <header className="week-program-intro">
+        <div>
+          <h2 id="eu-programa">Doze semanas</h2>
+          <p className="copy-secondary">
+            {current
+              ? "Você está na semana " + current + "."
+              : livedWeeks + " de " + PROGRAM_WEEKS + " semanas vividas."}
+          </p>
+        </div>
+        <p className="week-program-number" aria-hidden="true">
           {padTwoDigits(current || livedWeeks)}
-          <small className="text-silver [font:700_clamp(24px,7vw,32px)/1_var(--font-secondary)]">
-            /{PROGRAM_WEEKS}
-          </small>
-        </b>
-        <p className="copy-secondary mb-1 max-w-[18ch]">
-          {current
-            ? "Você está na semana " + current + " de " + PROGRAM_WEEKS + "."
-            : livedWeeks + " de " + PROGRAM_WEEKS + " semanas vividas."}
+          <small>/{PROGRAM_WEEKS}</small>
         </p>
-      </div>
-      <span
-        className="twelve-progress block h-[3px] mt-4 bg-line"
-        aria-hidden="true"
-        style={
-          /** @type {import("react").CSSProperties} */ ({
-            "--done": (current || livedWeeks) / PROGRAM_WEEKS,
-          })
-        }
-      />
-      <div className="twelve-rail" aria-hidden="true">
-        {Array.from({ length: PROGRAM_WEEKS }, (_, i) => (
-          <span
-            key={i}
-            data-marco={DEFAULT_MILESTONES.includes(i + 1) ? "" : undefined}
-            data-atual={i + 1 === current ? "" : undefined}
-          >
-            {i + 1}
-          </span>
-        ))}
-      </div>
-      {rulers.map(([name, type, color]) => {
-        const withColor = program.weeks.filter((week) => color(week)).length;
-        return (
-          <div className="twelve-line" key={name} data-tipo={type}>
-            <div className="flex items-baseline justify-between gap-3 mt-4 mb-2">
-              <strong className="[border-left:3px_solid_var(--color)] pl-2 [font:700_20px/1_var(--font-secondary)] uppercase">
-                {name}
-              </strong>
-              <span className="text-silver text-[13px]">
-                <b className="text-bone [font:800_24px/1_var(--font-secondary)]">{withColor}</b>{" "}
-                {withColor === 1 ? "semana com cor" : "semanas com cor"}
-              </span>
-            </div>
-            <span
-              className="ruler-program grid [align-items:end] grid-cols-[repeat(12,minmax(0,1fr))] gap-[3px]"
-              role="img"
-              aria-label={
-                name +
-                ": " +
-                withColor +
-                " semanas com cor, de " +
-                livedWeeks +
-                " vividas. Marcos nas semanas " +
-                DEFAULT_MILESTONES.join(", ") +
-                "."
-              }
-            >
-              {Array.from({ length: PROGRAM_WEEKS }, (_, i) => {
-                const week = program.weeks[i];
+      </header>
+      <table className="week-program-table">
+        <caption className="sr-only">Treino e blocos por semana</caption>
+        <thead>
+          <tr>
+            <td />
+            {weeks.map(({ number, current, milestone }) => (
+              <th
+                key={number}
+                scope="col"
+                data-current={current || undefined}
+                data-marco={milestone || undefined}
+              >
+                <span aria-current={current ? "step" : undefined}>{number}</span>
+                {milestone && <span className="sr-only">, marco</span>}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rulers.map(([name, color]) => (
+            <tr key={name}>
+              <th scope="row">{name}</th>
+              {weeks.map(({ number, week, current }) => {
+                const state = week ? (color(week) ?? "neutral") : "future";
+                const label = COLOR_NAMES[state] ?? (week ? "Sem classificação" : "Semana futura");
                 return (
-                  <span
-                    key={i}
-                    data-cor={week ? color(week) || "" : undefined}
-                    data-marco={DEFAULT_MILESTONES.includes(i + 1) ? "" : undefined}
-                    data-atual={week?.current ? "" : undefined}
-                  />
+                  <td key={number} data-current={current || undefined}>
+                    <span className="sr-only">{label}</span>
+                    <span className="week-program-mark" data-state={state} aria-hidden="true" />
+                  </td>
                 );
               })}
-            </span>
-          </div>
-        );
-      })}
-      <ul
-        className="twelve-legend flex flex-wrap gap-x-4 gap-y-2 list-none mt-5 mb-0 p-0 text-silver text-[13px]"
-        aria-hidden="true"
-      >
-        <li className="flex items-center gap-2">
-          <i data-cor="green" />
-          Semana verde
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <ul className="week-program-legend" role="list">
+        <li>
+          <span className="week-program-mark" data-state="green" aria-hidden="true" /> Semana verde
         </li>
-        <li className="flex items-center gap-2">
-          <i data-cor="yellow" />
-          Semana amarela
+        <li>
+          <span className="week-program-mark" data-state="yellow" aria-hidden="true" /> Semana
+          amarela
         </li>
-        <li className="flex items-center gap-2">
-          <i data-marco />
-          Marco do protocolo
+        <li>
+          <span className="week-program-mark" data-state="neutral" aria-hidden="true" /> Sem
+          classificação
+        </li>
+        <li>
+          <span className="week-program-mark" data-state="future" aria-hidden="true" /> Futura
         </li>
       </ul>
-      {/* A régua já mostra onde os marcos caem: repetir a semana deles em número só encheria a tela de placar. */}
-      <p className="copy-secondary mt-4 text-small">Os marcos do protocolo vêm no app completo.</p>
+      {milestones && (
+        <ul className="week-milestones" role="list" aria-label="Marcos do programa">
+          {milestones.map(({ week, name }) => (
+            <li key={week}>
+              <strong>{padTwoDigits(week)}</strong>
+              <span>{name}</span>
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   );
 }
@@ -330,32 +401,30 @@ function Measure({ title, value, detail, delta, suffix, meter }) {
         {suffix && <small>{suffix}</small>}
       </span>
       {meter && <ValueMeter done={meter[0]} total={meter[1]} />}
-      <span className="copy-secondary">{detail}</span>
+      <p className="copy-secondary">{detail}</p>
     </li>
   );
 }
 /** @param {number} average */
 const getWakeWord = (average) => SLEEP_SCALE.find(([score]) => score === Math.round(average))?.[1];
 /**
- * Os últimos 7 dias de dieta e de noite, ao lado dos 7 de antes. Só números: a
- * dieta não tem curva (RF-I12), e o que não foi anotado não ganha linha nem zero (REF-19).
+ * As médias e os totais de dieta e sono dos últimos 7 dias, ao lado dos 7 anteriores.
  * @param {object} props
  * @param {import("../../domain/records.js").UserData} props.userData - Documento do leitor; os registros dos últimos 14 dias vêm dele.
- * @returns {import("react").JSX.Element|null} O status de performance, ou nada se não há número.
+ * @returns {import("react").JSX.Element|null} O status de performance, ou nada se não há dados.
  */
-export function PerformanceStatus({ userData }) {
+function PerformanceStatus({ userData }) {
   const { current, previous } = useMemo(() => getPerformance(userData.records), [userData.records]);
   const blockTarget = userData.choices?.blockTarget;
   const hasDietNumbers = current.dieta.days > 0 || current.dieta.onTarget > 0;
   if (!hasDietNumbers && !current.sono.nights) return null;
 
   return (
-    <section className="panel status-performance">
-      <div className="section-head">
-        <h2>PERFORMANCE</h2>
-        <Icon name="raio" />
-      </div>
-      <p className="copy-secondary">Os últimos 7 dias, e o número dos 7 de antes ao lado.</p>
+    <section className="status-performance" aria-labelledby="eu-performance">
+      <header className="today-section-heading week-section-head">
+        <h2 id="eu-performance">Performance</h2>
+        <p className="copy-secondary">Últimos 7 dias em relação aos 7 anteriores.</p>
+      </header>
       {hasDietNumbers && (
         <div className="performance-group" data-tipo="dieta">
           <h3>Dieta</h3>
@@ -406,7 +475,10 @@ export function PerformanceStatus({ userData }) {
                 title="Tempo na cama"
                 value={formatNumber(current.sono.timeInBed, 1)}
                 suffix=" h"
-                detail={"Média por noite." + before(previous.sono.timeInBed, 1, " h")}
+                detail={
+                  "Média por noite, que não é o mesmo que horas dormidas." +
+                  before(previous.sono.timeInBed, 1, " h")
+                }
                 delta={formatDifference(current.sono.timeInBed, previous.sono.timeInBed, 1)}
               />
             )}

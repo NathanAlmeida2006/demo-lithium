@@ -1,12 +1,7 @@
 /**
- * A ficha do treino da vez: qual letra vem agora, quantas séries a fase pede,
- * qual o alvo de cada exercício e com que carga ele abriu da última vez. Puro:
- * recebe o plano e os registros, devolve a ficha pronta para confirmar.
- *
- * O que o app decide sozinho é só sugestão de abertura. Letra e fase continuam
- * sendo escolha do leitor (RF-I10): aqui elas só chegam já escolhidas.
+ * Monta a ficha disponível na demo com o plano e as cargas da última vez.
  */
-import { getProgramWeeks, getLoggedSets, filterByType } from "./indicators.js";
+import { getLoggedSets, filterByType } from "./indicators.js";
 import { isSameMovement } from "./rule12.js";
 import { findSeriesProblem } from "./records.js";
 
@@ -18,18 +13,11 @@ import { findSeriesProblem } from "./records.js";
  */
 
 /**
- * A letra de um treino da ficha.
- * @typedef {WorkoutRecord["workout"]} WorkoutLetter
- */
-
-/**
  * Uma fase do programa e o que ela pede.
  * @typedef {object} PlanPhase
- * @property {number} id - Número da fase, de 1 a 3.
+ * @property {number} id - Número da fase, disponível na demo.
  * @property {string} name - Nome da fase.
  * @property {{begin: number, end: number}} weeks - Faixa de semanas do programa em que a fase vale.
- * @property {string} rule - Texto da regra da fase.
- * @property {{reps: string, seconds: string}} target - Onde da faixa cada tipo de exercício abre (`piso-da-faixa`, `topo-da-faixa` ou `faixa-completa`).
  */
 
 /**
@@ -45,34 +33,28 @@ import { findSeriesProblem } from "./records.js";
 /**
  * Um exercício como a ficha do plano o prescreve.
  * @typedef {object} PlanExercise
- * @property {number} order - Posição na ficha.
  * @property {string} exerciseId - Id do exercício.
  * @property {string} name - Nome do exercício.
  * @property {string} guide - Módulo do protocolo que ensina o movimento.
- * @property {Record<string, number>} setsPerPhase - Séries previstas, pelo número da fase.
+ * @property {number} sets - Séries previstas.
  * @property {PlanRange} range - Faixa de repetições (ou segundos, ou minutos).
  * @property {{status: "prescribed", min: number, max: number, unit: string}|{status: "not-prescribed", reason: string}} rest - Descanso entre séries.
  * @property {{status: "prescribed", options: Movement[]}|{status: "not-prescribed", reason: string}} substitutes - Substitutos oficiais.
- * @property {{status: "no-swap"}|{status: "conditional", exerciseId: string, name: string, guide: string, requiresConfirmation: boolean, sessionWindow: number, completeSets: number, minApprovedSessions: number, criterion: string, emptyBarSessions: number, reassessAfterWeeks: number}} phase3Swap - Troca que o portão da fase 3 permite.
  */
 
 /**
- * Uma ficha de treino (A, B, C ou o opcional D) do plano.
+ * A ficha do Treino A.
  * @typedef {object} PlanSheet
- * @property {WorkoutLetter} id - Letra da ficha.
+ * @property {"A"} id - Letra da ficha.
  * @property {string} name - Nome da ficha.
- * @property {boolean} optional - true no treino que entra por escolha, nunca por rodízio.
- * @property {number} initialWeek - Semana do programa em que a ficha começa.
- * @property {number[]} phases - Fases em que a ficha vale.
- * @property {string} condition - Condição de uso da ficha.
  * @property {PlanExercise[]} exercises - Exercícios da ficha, na ordem.
  */
 
 /**
- * O plano do treino, como `hipertrofia.json` o traz em `plano`: o que `workout.js` lê dele.
+ * O recorte do plano usado pela ficha da demo.
  * @typedef {object} WorkoutPlan
  * @property {number} schemaVersion - Versão do formato do plano.
- * @property {PlanPhase[]} phases - As três fases do programa.
+ * @property {PlanPhase[]} phases - A fase disponível na demo.
  * @property {PlanSheet[]} sheets - As fichas de treino.
  */
 
@@ -84,7 +66,7 @@ import { findSeriesProblem } from "./records.js";
  * @property {string} guide - Módulo do protocolo que ensina o movimento.
  * @property {"reps"|"s"} unit - Unidade em que as séries são anotadas.
  * @property {number} planned - Séries que a fase pede.
- * @property {number} target - Repetições (ou segundos) com que a primeira série abre.
+ * @property {number} target - Repetições ou segundos sugeridos na primeira série.
  * @property {PlanRange} range - Faixa do exercício.
  * @property {{status: "prescribed", min: number, max: number, unit: string}|null} rest - Descanso prescrito; null quando o plano não o informa.
  * @property {Movement[]} substitutes - Substitutos oficiais; vazio quando o plano não os prescreve.
@@ -94,14 +76,16 @@ import { findSeriesProblem } from "./records.js";
 /**
  * A ficha pronta para confirmar.
  * @typedef {object} WorkoutSheet
- * @property {WorkoutLetter} workout - Letra do treino.
+ * @property {"A"} workout - Letra do treino.
  * @property {PlanPhase} phase - Fase escolhida.
- * @property {string} condition - Condição de uso, só no treino opcional; vazia nos outros.
  * @property {SheetExercise[]} exercises - Exercícios da ficha, na ordem.
  */
 
 /** O protocolo das fichas: o conteúdo que a tela carrega e o `planRef` que o registro grava. */
 export const PROTOCOL = "hipertrofia";
+
+export const DEMO_WORKOUT = "A";
+export const DEMO_PHASE = 1;
 
 /**
  * @param {WorkoutRecord} first - Um treino.
@@ -116,50 +100,14 @@ const compareNewestFirst = (first, second) =>
  * @returns {WorkoutRecord[]} Os treinos, do mais novo ao mais velho.
  */
 const getWorkoutRecords = (records) => filterByType(records, "treino").sort(compareNewestFirst);
-
-/**
- * Na demo, só o Treino A é liberado: ele é sempre o treino da vez.
- * @returns {WorkoutLetter} Sempre "A".
- */
-export const getNextWorkout = () => /** @type {WorkoutLetter} */ ("A");
-
-/**
- * Cargas de exemplo da demo, em kg: o plano não prescreve carga inicial, e a tela avisa que são exemplos.
- * @type {Record<string, number>}
- */
-const EXAMPLE_LOADS = {
-  "agachamento-goblet": 12,
-  "supino-reto-com-halteres": 10,
-  "remada-sentada-na-maquina": 25,
-  "desenvolvimento-com-halteres": 6,
-  "rosca-direta": 6,
-};
-
-/**
- * A fase da semana do programa, que começa no primeiro treino anotado: as faixas vêm do plano (semanas 1 a 2, 3 a
- * 8 e 9 a 12). Sem treino, a primeira. Continua sendo sugestão de abertura: o leitor troca antes da 1ª série, e o
- * portão da fase 3 (as duas trocas de exercício) segue por competência, como o protocolo manda, fora do app.
- * @param {UserRecord[]} records - Registros do documento.
- * @param {WorkoutPlan|null|undefined} plan - Plano do protocolo, com as faixas de semanas por fase.
- * @param {string} today - Dia de referência, AAAA-MM-DD.
- * @returns {number} Fase da semana do programa.
- */
-export function getCurrentPhase(records, plan, today) {
-  const week = getProgramWeeks(records, today)?.number ?? 1;
-  const phases = plan?.phases || [];
-  return (
-    (phases.find((item) => week >= item.weeks.begin && week <= item.weeks.end) || phases.at(-1))
-      ?.id ?? 1
-  );
-}
-
 /**
  * A carga da última vez neste movimento: a da primeira série anotada dele.
  * @param {UserRecord[]} records - Registros do documento.
  * @param {{exerciseId?: string, name: string}} movement - Movimento a procurar.
  * @returns {number|null} Carga da última série anotada do movimento.
  */
-const getLastLoad = (records, movement) => findLoadInRecords(getWorkoutRecords(records), movement);
+export const getLastLoad = (records, movement) =>
+  findLoadInRecords(getWorkoutRecords(records), movement);
 
 /**
  * Recebe as realizações já ordenadas: a ficha ordena o histórico uma vez, e não uma por exercício.
@@ -177,17 +125,6 @@ function findLoadInRecords(sorted, movement) {
   }
   return null;
 }
-
-/**
- * Enquanto se aprende, o alvo dos exercícios medidos em segundos é o piso da faixa.
- * @param {PlanRange} range - Faixa do exercício.
- * @param {PlanPhase} phase - Fase escolhida.
- * @returns {number} Repetições (ou segundos) com que a primeira série abre.
- */
-const getPhaseTarget = (range, phase) =>
-  phase.target[range.unit === "seconds" ? "seconds" : "reps"] === "piso-da-faixa"
-    ? range.min
-    : range.max;
 
 /**
  * A unidade em que as séries do exercício são anotadas e conferidas: minutos quando a faixa é em minutos; senão, a do exercício da ficha.
@@ -210,13 +147,11 @@ export const hasRule12 = (exercise) =>
  * registro" não é zero: o primeiro toque grava o que o leitor confirmar.
  * @param {WorkoutPlan|null|undefined} plan - Plano do protocolo, com as fichas e as fases.
  * @param {UserRecord[]} records - Registros do documento.
- * @param {WorkoutLetter} letter - Letra do treino.
- * @param {number} phaseId - Fase escolhida.
  * @returns {WorkoutSheet|null} Ficha pronta, com exercícios, séries previstas, alvo e carga da última vez; null sem ficha ou fase.
  */
-export function getWorkoutSheet(plan, records, letter, phaseId) {
-  const sheet = plan?.sheets?.find((item) => item.id === letter);
-  const phase = plan?.phases?.find((item) => item.id === phaseId);
+export function getWorkoutSheet(plan, records) {
+  const sheet = plan?.sheets.find((item) => item.id === DEMO_WORKOUT);
+  const phase = plan?.phases.find((item) => item.id === DEMO_PHASE);
   if (!sheet || !phase) return null;
   const sorted = getWorkoutRecords(records);
   const exercises = sheet.exercises.map(
@@ -225,18 +160,17 @@ export function getWorkoutSheet(plan, records, letter, phaseId) {
       name: entry.name,
       guide: entry.guide,
       unit: entry.range.unit === "seconds" ? "s" : "reps",
-      planned: entry.setsPerPhase[phase.id] ?? Math.max(...Object.values(entry.setsPerPhase)),
-      target: getPhaseTarget(entry.range, phase),
+      planned: entry.sets,
+      target: entry.range.unit === "seconds" ? entry.range.min : entry.range.max,
       range: entry.range,
       rest: entry.rest.status === "prescribed" ? entry.rest : null,
       substitutes: entry.substitutes.status === "prescribed" ? entry.substitutes.options : [],
-      load: findLoadInRecords(sorted, entry) ?? EXAMPLE_LOADS[entry.exerciseId] ?? null,
+      load: findLoadInRecords(sorted, entry),
     }),
   );
   return {
-    workout: letter,
+    workout: sheet.id,
     phase,
-    condition: sheet.optional ? sheet.condition : "",
     exercises,
   };
 }
@@ -269,7 +203,7 @@ export const getCurrentExerciseIndex = (sheet, record) =>
  * @param {WorkoutRecord|null|undefined} record - Registro de treino.
  * @returns {boolean} true quando cada exercício tem as séries previstas.
  */
-const isWorkoutComplete = (sheet, record) =>
+export const isWorkoutComplete = (sheet, record) =>
   sheet.exercises.every(
     (entry) => getLoggedSets(getLoggedExercise(record, entry) || {}).length >= entry.planned,
   );
@@ -293,19 +227,16 @@ export function getProposedSet(exercise, movement, doneSets, history) {
  * Receitas executadas sobre o registro lido na transação, nunca sobre o snapshot da tela. O `estado` que gravam não é
  * detalhe de tela: só o treino fechado conta na semana.
  * @param {WorkoutRecord} record - Registro de treino; alterado no lugar.
- * @param {{ficha: WorkoutSheet, exercicio: SheetExercise, movement: Movement, serie: LoggedSet, letra: WorkoutLetter, phase: number}} options - Série e contexto: a ficha, o exercício, o movimento que ocupa o lugar dele, a série confirmada, a letra do treino e a fase.
+ * @param {{ficha: WorkoutSheet, exercicio: SheetExercise, movement: Movement, serie: LoggedSet}} options - Série e contexto: a ficha, o exercício, o movimento que ocupa o lugar dele, e a série confirmada.
  */
-export function logSet(
-  record,
-  { ficha: sheet, exercicio: exercise, movement, serie: set, letra: letter, phase },
-) {
+export function logSet(record, { ficha: sheet, exercicio: exercise, movement, serie: set }) {
   let exerciseEntry = getLoggedExercise(record, exercise);
   const series = getLoggedSets(exerciseEntry);
   const problem = findSeriesProblem(set, getSetUnit(exercise), series.length);
   if (problem) throw new Error(problem);
 
-  record.workout = letter;
-  record.planRef = { protocol: PROTOCOL, phase };
+  record.workout = sheet.workout;
+  record.planRef = { protocol: PROTOCOL, phase: sheet.phase.id };
   if (!exerciseEntry) {
     exerciseEntry = {
       exerciseId: movement.exerciseId,

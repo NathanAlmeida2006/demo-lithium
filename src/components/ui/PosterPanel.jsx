@@ -35,6 +35,7 @@ const CORNERS = [
  * @param {string} [props.id="painel-titulo"] - Id do título, para o `aria-labelledby`; só muda se o painel se repetir.
  * @param {"h1"|"h2"} [props.titleAs="h1"] - Elemento do título: `h1` só num painel por página.
  * @param {boolean} [props.isTabEntry=false] - Usa a entrada simples das abas na capa.
+ * @param {boolean} [props.hasDots=true] - Mostra a malha de pontos no fundo do painel.
  * @param {string} [props.model] - Caminho de um `.glb` flutuando atrás do título.
  * @returns {import("react").JSX.Element} O painel de cartaz.
  */
@@ -48,6 +49,7 @@ export function PosterPanel({
   titleAs: Title = "h1",
   model,
   isTabEntry = false,
+  hasDots = true,
 }) {
   const root = useRef(/** @type {HTMLElement|null} */ (null));
   const title = titleLines.join(" ");
@@ -67,7 +69,7 @@ export function PosterPanel({
       aria-labelledby={id}
       ref={root}
     >
-      <CoverBackground />
+      <CoverBackground hasDots={hasDots} />
       {model && (
         <Model3D file={model} label="" hasBackground={false} className="today-panel-model" />
       )}

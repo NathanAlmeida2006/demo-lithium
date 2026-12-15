@@ -73,6 +73,18 @@ import { getLocalDate, getWeekStart, getNoon } from "./calendar.js";
  */
 
 /**
+ * O veredito da Regra da Balança sobre a última semana.
+ * @typedef {{change: number, verdict: "snack"|"cut"|"keep"}} WeightRuleResult
+ */
+
+/**
+ * Uma linha da tabela de metas da Dieta, por peso de referência.
+ * @typedef {object} GoalRow
+ * @property {number} referenceWeightKg - Peso de referência da linha, em kg.
+ * @property {{min: number, max: number}} blocks - Faixa de blocos de proteína.
+ */
+
+/**
  * O melhor de um exercício, com o recorde que ele bateu.
  * @typedef {object} PersonalRecord
  * @property {string} name - Nome do exercício.
@@ -134,7 +146,7 @@ export function getTimeInBed(night) {
  * @param {UserRecord} record - Registro; só o treino tem estado, e os outros tipos contam como fechados.
  * @returns {boolean} true quando o registro não é um treino em rascunho.
  */
-const isSessionClosed = (record) => !("state" in record) || record.state !== "draft";
+export const isSessionClosed = (record) => !("state" in record) || record.state !== "draft";
 
 /**
  * Os tipos feitos no dia, um por tipo, sem o treino aberto: as marcas da semana e o "Anotado hoje" do Registro.
@@ -245,7 +257,7 @@ export function getWorkoutWeek(records, today = getLocalDate()) {
  * 1 bloco é 25 a 30 g de proteína (sessão 3 da dieta). O piso da faixa é o que
  * cabe em todas as linhas da tabela de metas: 4 blocos são 100 g, 6 são 150 g.
  */
-const PROTEIN_PER_BLOCK = 25;
+export const PROTEIN_PER_BLOCK = 25;
 
 /**
  * O dia anotado alimento a alimento conta blocos pela proteína; o dia antigo, pelos traços.
@@ -318,7 +330,7 @@ const isOnGoal = (day) => day.meta != null && day.blocks >= day.meta;
  * @param {number} quantity - Dias a somar; negativo volta no tempo.
  * @returns {string} O dia resultante, AAAA-MM-DD.
  */
-export const addDays = (day, quantity) => {
+const addDays = (day, quantity) => {
   const date = getNoon(day);
   date.setDate(date.getDate() + quantity);
   return getLocalDate(date);
@@ -485,6 +497,64 @@ export function getPerformance(records, today = getLocalDate()) {
     };
   };
   return { current: janela(today), previous: janela(addDays(today, -7)) };
+}
+
+/** Faixa semanal de variação do peso, em kg: abaixo de 0,2 pede lanche reforçado; acima de 0,5, cortar o extra mais fácil. */
+const WEIGHT_BAND = { min: 0.2, max: 0.5 };
+
+/**
+ * A Regra da Balança sobre a média de cada semana: lanche reforçado, corte ou manter.
+ * A Regra da Balança (Dieta, sessão 03), sobre a média de cada semana: de 200 a 500 g a mais na última semana, nada
+ * muda; duas semanas seguidas abaixo de 200 g pedem +1 lanche reforçado; duas acima de 500 g, cortar o extra mais
+ * fácil. Semana sem pesagem quebra a leitura, e pesagem velha não vota: sem as duas últimas semanas, `null`.
+ * @param {UserRecord[]} records - Registros do documento.
+ * @param {string} [today] - Dia de referência, AAAA-MM-DD; padrão, hoje.
+ * @returns {WeightRuleResult|null} Variação e veredito da última semana; null sem duas semanas de pesagem.
+ */
+export function getWeightRule(records, today = getLocalDate()) {
+  const weeks = getWeeklyWeights(records, 3, today);
+  if (weeks.length < 2 || weeks[weeks.length - 1].begin < addDays(getWeekStart(today), -7))
+    return null;
+  // As variações de semanas seguidas, da mais recente para trás.
+  /** @type {number[]} */
+  const variations = [];
+  for (let i = weeks.length - 1; i > 0 && addDays(weeks[i - 1].begin, 7) === weeks[i].begin; i--)
+    variations.unshift(weeks[i].average - weeks[i - 1].average);
+  if (!variations.length) return null;
+  const isTwo = variations.length === 2;
+  const verdict =
+    isTwo && variations.every((value) => value < WEIGHT_BAND.min)
+      ? "snack"
+      : isTwo && variations.every((value) => value > WEIGHT_BAND.max)
+        ? "cut"
+        : "keep";
+  return { change: variations[variations.length - 1], verdict };
+}
+
+/**
+ * A linha da tabela de metas (Dieta, sessão 03) para o peso: a do peso de referência mais perto; acima de 85 kg, a última.
+ * @param {GoalRow[]|null|undefined} rows - Linhas da tabela de metas, por peso de referência.
+ * @param {number|null|undefined} kg - Peso atual, em kg.
+ * @returns {GoalRow|null} Linha da tabela mais perto do peso, ou null sem dado.
+ */
+export function getTableRow(rows, kg) {
+  if (!rows?.length || kg == null) return null;
+  return rows.reduce((closest, row) =>
+    Math.abs(row.referenceWeightKg - kg) < Math.abs(closest.referenceWeightKg - kg) ? row : closest,
+  );
+}
+
+/**
+ * A meta de blocos que ficou para trás do peso: o protocolo manda recalibrar na tabela a cada 5 kg, e as linhas dela
+ * andam de 5 em 5. Devolve a linha do peso atual quando a meta escolhida está fora dela.
+ * @param {GoalRow[]|null|undefined} rows - Linhas da tabela de metas.
+ * @param {number|null|undefined} kg - Peso atual, em kg.
+ * @param {number|null|undefined} goal - Meta de blocos escolhida pelo leitor.
+ * @returns {GoalRow|null} Linha do peso atual quando a meta saiu da faixa; senão null.
+ */
+export function recalibrate(rows, kg, goal) {
+  const row = getTableRow(rows, kg);
+  return row && goal != null && (goal < row.blocks.min || goal > row.blocks.max) ? row : null;
 }
 
 /**

@@ -1,7 +1,11 @@
 // @vitest-environment jsdom
 import "./setup-dom.ts";
-import { describe, expect, it, vi } from "vitest";
-import { buildHotmartUrl, buildLpUrl, captureUtms } from "../src/lib/utm.ts";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+let utm: typeof import("../src/lib/utm.ts");
+beforeEach(async () => {
+  vi.resetModules();
+  utm = await import("../src/lib/utm.ts");
+});
 
 const CHECKOUT = "https://pay.hotmart.com/Y108171272A";
 const FULL_QUERY =
@@ -9,7 +13,7 @@ const FULL_QUERY =
 
 function visit(query: string) {
   window.history.replaceState(null, "", `/?${query}`);
-  captureUtms();
+  utm.captureUtms();
 }
 
 const getParams = (url: string) => Object.fromEntries(new URL(url).searchParams);
@@ -25,8 +29,7 @@ describe("UTMs", () => {
       utm_term: "t",
       fbclid: "f",
     };
-    expect(getParams(buildLpUrl("https://lithium.app.br"))).toEqual(utms);
-    expect(getParams(buildHotmartUrl(`${CHECKOUT}?off=abc`))).toEqual({
+    expect(getParams(utm.buildHotmartUrl(`${CHECKOUT}?off=abc`))).toEqual({
       off: "abc",
       ...utms,
       src: "meta",
@@ -38,38 +41,35 @@ describe("UTMs", () => {
     visit("utm_source=meta");
     visit("");
     visit("utm_source=google&utm_content=other");
-    expect(getParams(buildHotmartUrl(CHECKOUT))).toEqual({ utm_source: "meta", src: "meta" });
+    expect(getParams(utm.buildHotmartUrl(CHECKOUT))).toEqual({ utm_source: "meta", src: "meta" });
   });
 
   it("ignores empty values, so a later valid set is still captured", () => {
     visit("utm_source=&utm_content=%20");
-    expect(buildHotmartUrl(CHECKOUT)).toBe(CHECKOUT);
+    expect(utm.buildHotmartUrl(CHECKOUT)).toBe(CHECKOUT);
     visit("utm_source=meta");
-    expect(getParams(buildHotmartUrl(CHECKOUT))).toEqual({ utm_source: "meta", src: "meta" });
+    expect(getParams(utm.buildHotmartUrl(CHECKOUT))).toEqual({ utm_source: "meta", src: "meta" });
   });
 
-  it("caps every value at 512 characters, from the URL and from edited storage", () => {
+  it("caps every value at 512 characters, without writing them to storage", () => {
     const keys = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "fbclid"];
     visit(keys.map((key) => `${key}=${"a".repeat(513)}`).join("&"));
     const capped = Object.fromEntries(keys.map((key) => [key, "a".repeat(512)]));
-    const stored = new URLSearchParams(window.sessionStorage.getItem("lithium-demo:utms") ?? "");
-    expect(Object.fromEntries(stored)).toEqual(capped);
-    expect(getParams(buildHotmartUrl(CHECKOUT))).toEqual({
+    expect(window.sessionStorage.length).toBe(0);
+    expect(getParams(utm.buildHotmartUrl(CHECKOUT))).toEqual({
       ...capped,
       src: "a".repeat(512),
       sck: "a".repeat(512),
     });
 
     window.sessionStorage.setItem("lithium-demo:utms", `utm_campaign=${"c".repeat(5000)}`);
-    expect(getParams(buildLpUrl("https://lithium.app.br"))).toEqual({
-      utm_campaign: "c".repeat(512),
-    });
+    expect(getParams(utm.buildHotmartUrl(CHECKOUT)).utm_campaign).toEqual("a".repeat(512));
   });
 
   it.each(["{broken", "other=x", "utm_source="])("replaces corrupted storage (%s)", (stored) => {
     window.sessionStorage.setItem("lithium-demo:utms", stored);
     visit("utm_source=meta");
-    expect(getParams(buildHotmartUrl(CHECKOUT))).toEqual({ utm_source: "meta", src: "meta" });
+    expect(getParams(utm.buildHotmartUrl(CHECKOUT))).toEqual({ utm_source: "meta", src: "meta" });
   });
 
   it("still works in memory when sessionStorage is blocked", async () => {

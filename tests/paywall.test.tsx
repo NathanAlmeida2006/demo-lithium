@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import "./setup-dom.ts";
-import { act, screen, within } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { closePaywall } from "../src/demo/paywall-store.ts";
 import { getLocalDate } from "../src/domain/calendar.js";
@@ -25,6 +25,7 @@ type Lock = [name: RegExp, feature: Feature, count?: number];
 
 const TRACK_STEPS: Record<string, string[]> = {
   hipertrofia: [
+    "Sua primeira vitória",
     "Como o músculo cresce",
     "O programa",
     "Execução sem medo",
@@ -35,6 +36,7 @@ const TRACK_STEPS: Record<string, string[]> = {
     "Fechamento",
   ],
   dieta: [
+    "Sua primeira vitória",
     "A hierarquia do que importa",
     "Seus números do dia",
     "O prato da casa",
@@ -45,6 +47,7 @@ const TRACK_STEPS: Record<string, string[]> = {
     "Fechamento",
   ],
   sono: [
+    "Sua primeira vitória",
     "A vantagem desleal",
     "A Âncora",
     "A noite: do jogo à cama",
@@ -58,8 +61,8 @@ const TRACK_STEPS: Record<string, string[]> = {
 
 const stepLocks = (pillar: string, getFeature: (sessionNumber: number) => Feature): Lock[] =>
   TRACK_STEPS[pillar].map((name, index) => [
-    new RegExp(`0${index + 2}Bloqueada.*${name}`),
-    getFeature(index + 2),
+    new RegExp(`0${index + 1}Bloqueada.*${name}`),
+    getFeature(index + 1),
   ]);
 
 /** Todo controle travado de cada tela, com o recurso que ele precisa abrir. */
@@ -67,68 +70,40 @@ const SCREENS: [hash: string, locks: Lock[]][] = [
   [
     "",
     [
-      [/Como foi a noite/, "sleep"],
-      [/No prato hoje/, "diet"],
-      [/Vídeo bloqueado/, "vibe", 2],
+      [/^Sono/, "sleep"],
+      [/^Dieta/, "diet"],
+      [/Os canais de treino/, "vibe"],
+      [/Um toque e o vídeo/, "vibe"],
     ],
   ],
   [
     "#/trilha/hipertrofia",
     [
-      // A capa ainda convida para a 00; as oito travas são do mapa.
+      // A capa ainda convida para a 00; as nove travas são do mapa, da 01 à 09.
       ...stepLocks("hipertrofia", (number) => (number === 7 ? "consistency" : "week_2")),
-      [/O Kit/, "kit"],
     ],
   ],
-  ["#/trilha/dieta", [...stepLocks("dieta", () => "diet"), [/O Kit/, "kit"]]],
-  ["#/trilha/sono", [...stepLocks("sono", () => "sleep"), [/O Kit/, "kit"]]],
-  [
-    "#/trilha/hipertrofia/s01-primeira-vitoria",
-    [
-      [/^Treino A \(bloqueado\)$/, "kit"],
-      [/Fontes e referências/, "kit"],
-    ],
-  ],
-  ["#/trilha/dieta/s01-primeira-vitoria", [[/Fontes e referências/, "kit"]]],
-  ["#/trilha/sono/s00-abertura", [[/Fontes e referências/, "kit"]]],
-  [
-    "#/anotar/treino",
-    [
-      [/Treino B/, "week_2"],
-      [/Treino C/, "week_2"],
-      [/Treino D/, "week_2"],
-      [/2 · Construir/, "week_2"],
-      [/3 · Consolidar/, "week_2"],
-    ],
-  ],
+  ["#/trilha/dieta", stepLocks("dieta", () => "diet")],
+  ["#/trilha/sono", stepLocks("sono", () => "sleep")],
   [
     "#/registros",
     [
-      // O sufixo dos filtros vem num `span` só para leitor de tela: o jsdom junta os textos sem espaço.
-      [/^Noite\s*\(bloqueado\)$/, "sleep"],
       [/^Sono\s*\(bloqueado\)$/, "sleep"],
-      [/^Dieta\s*\(bloqueado\)$/, "diet", 2],
+      [/^Dieta\s*\(bloqueado\)$/, "diet"],
     ],
   ],
   ["#/anotar/sono", [[/^Desbloquear$/, "sleep"]]],
   ["#/anotar/sono/2026-01-05", [[/^Desbloquear$/, "sleep"]]],
   ["#/anotar/dieta", [[/^Desbloquear$/, "diet"]]],
   ["#/anotar/dieta/um-id-qualquer", [[/^Desbloquear$/, "diet"]]],
-  ["#/eu", [[/Quero meu placar/, "profile"]]],
-  [
-    "#/eu/corpo",
-    [
-      [/Quero acompanhar/, "profile"],
-      [/Foto do mês no app completo/, "profile"],
-    ],
-  ],
   [
     "#/eu/vibe",
     [
-      [/Vídeo bloqueado/, "vibe", 3],
-      [/Shorts\s*No app completo/, "vibe"],
-      [/Notícias de fisiculturismo/, "vibe"],
-      [/Playlists de treino/, "vibe"],
+      [/Os canais de treino/, "vibe"],
+      [/Um toque e o vídeo/, "vibe"],
+      [/Shorts para ver/, "vibe"],
+      [/Treino em 30 segundos/, "vibe"],
+      [/As notícias do fisiculturismo/, "vibe"],
     ],
   ],
   ["#/eu/ajustes", [[/Desbloquear o app completo/, "settings"]]],
@@ -156,12 +131,18 @@ describe("every lock opens the paywall of its feature", () => {
     20000,
   );
 
+  it("the guided-execution card on Today opens the full-app paywall", async () => {
+    const { track } = renderApp("");
+    const card = await screen.findByRole("button", { name: /Da teoria inútil ao passo a passo/ });
+    await expectLock(card, "settings", track);
+  });
+
   it("'Reler a Regra do 12' is a kit lock on a previously confirmed exercise", async () => {
     const workout = buildWorkout("old-mark", getLocalDate(), "draft", [
       { load: 12, reps: 12 },
       { load: 12, reps: 12 },
     ]);
-    seedRecords([
+    await seedRecords([
       {
         ...workout,
         exercises: workout.exercises.map((exercise) => ({ ...exercise, technique: true })),
@@ -173,13 +154,14 @@ describe("every lock opens the paywall of its feature", () => {
   }, 15000);
 
   it("'Reler a Regra do 12' is a kit lock in the practice panel too", async () => {
-    seedRecords([
+    await seedRecords([
       buildWorkout("older", "2026-01-05", "finished", [
         { load: 14, reps: 12 },
         { load: 14, reps: 12 },
       ]),
     ]);
     const { track } = renderApp("#/anotar/treino");
+    await findTitle("Treino A");
     await logNextSet(1);
     await logNextSet(2);
     await click(screen.getByRole("button", { name: "Encerrar treino aqui" }));
@@ -194,42 +176,83 @@ describe("every lock opens the paywall of its feature", () => {
 
 describe("paywall content and events", () => {
   // O Paywall deixa o Esc com a ação padrão do `<dialog>`, que o jsdom não executa: aqui só o `close` que ela gera.
+  it("the top bar has the demo offer and the Social Vibe shortcut", async () => {
+    const { track } = renderApp("");
+    await findTitle(/^Projeto Lithium$/);
+    expect(screen.getByRole("link", { name: "Social Vibe" }).getAttribute("href")).toBe(
+      "#/eu/vibe",
+    );
+    track.mockClear();
+    await click(screen.getByRole("button", { name: "DESBLOQUEAR" }));
+    // A barra não é uma trava: só o AddToCart.
+    expect(track.mock.calls).toEqual([ADD_TO_CART]);
+    expect(screen.getByRole("dialog", { name: PAYWALL_TITLES.topbar_unlock })).toBeTruthy();
+  });
+
   it("closes on a native close", async () => {
     renderApp("");
     await findTitle(/^Projeto Lithium$/);
-    await click(screen.getByRole("button", { name: "DESBLOQUEAR" }));
+    await click(screen.getByRole("button", { name: /^Sono/ }));
     const dialog = screen.getByRole<HTMLDialogElement>("dialog", {
-      name: PAYWALL_TITLES.topbar_unlock,
+      name: PAYWALL_TITLES.sleep,
     });
     await act(async () => dialog.close());
     expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("closes with an exit animation when motion is allowed", async () => {
+    const reduced = window.matchMedia;
+    window.matchMedia = ((query: string) => ({
+      ...reduced(query),
+      matches: false,
+    })) as typeof reduced;
+    try {
+      renderApp("");
+      await findTitle(/^Projeto Lithium$/);
+      await click(screen.getByRole("button", { name: /^Sono/ }));
+      const dialog = screen.getByRole<HTMLDialogElement>("dialog");
+      await click(within(dialog).getByRole("button", { name: "Fechar" }));
+      // Primeiro a saída anima, com o popup ainda aberto; só depois o `<dialog>` fecha.
+      expect(dialog.hasAttribute("data-closing")).toBe(true);
+      expect(dialog.open).toBe(true);
+      await waitFor(() => expect(dialog.open).toBe(false), { timeout: 1000 });
+      expect(dialog.hasAttribute("data-closing")).toBe(false);
+    } finally {
+      window.matchMedia = reduced;
+    }
   });
 
   it("shows the offer, two footer links and no e-mail field", async () => {
     const { track } = renderApp("");
     await findTitle(/^Projeto Lithium$/);
     track.mockClear();
-    await click(screen.getByRole("button", { name: "DESBLOQUEAR" }));
-    // A barra não é uma trava: só o AddToCart.
-    expect(track.mock.calls).toEqual([ADD_TO_CART]);
+    await click(screen.getByRole("button", { name: /^Sono/ }));
+    expect(track.mock.calls).toEqual([
+      ["Demo_LockedFeatureClick", { feature: "sleep" }],
+      ADD_TO_CART,
+    ]);
 
-    const dialog = within(screen.getByRole("dialog", { name: PAYWALL_TITLES.topbar_unlock }));
+    const dialog = within(screen.getByRole("dialog", { name: PAYWALL_TITLES.sleep }));
     expect(dialog.getAllByRole("listitem").map((item) => item.textContent)).toEqual([
       "Treino em 3 fases com progressão de carga",
       "Protocolos de dieta e sono",
       "Plano de retorno para retomar a rotina",
     ]);
+    // Os elementos de confiança: a garantia e os selos da landing.
+    expect(dialog.getByText("Garantia de 7 dias.")).toBeTruthy();
+    expect(dialog.getByText(/Receba 100% de volta na Hotmart/)).toBeTruthy();
+    for (const seal of ["Pagamento via Hotmart", "Compra protegida", "Liberação na hora"])
+      expect(dialog.getByText(seal)).toBeTruthy();
     expect(dialog.getByText("R$ 79,99")).toBeTruthy();
     expect(dialog.getByText("Ou 3x de R$ 28,55 no cartão")).toBeTruthy();
-    expect(dialog.getByText("Liberação na hora · Garantia de 7 dias")).toBeTruthy();
     expect(dialog.getAllByRole("link").map((link) => link.textContent?.trim())).toEqual([
       "Comprar acesso vitalício",
-      "Conhecer o método",
-      "Entrar como membro",
+      "Conhecer mais",
+      "Login",
     ]);
     const [checkout, landing, member] = dialog.getAllByRole("link");
     expect(checkout.getAttribute("href")).toBe("https://pay.hotmart.com/Y108171272A");
-    expect(new URL(landing.getAttribute("href") ?? "").origin).toBe("https://lithium.app.br");
+    expect(landing.getAttribute("href")).toBe("/metodo.html");
     expect(member.getAttribute("href")).toBe("https://app.lithium.app.br");
     expect(dialog.queryAllByRole("textbox")).toEqual([]);
     expect(screen.getByRole("dialog").querySelector("input, form")).toBeNull();

@@ -1,102 +1,31 @@
 /*
- * A aba Exercícios, em três telas. A primeira traz o título e os seis padrões em cartões. A segunda traz o botão que abre a
- * escolha de outro padrão e os exercícios em cartões (com a imagem de cada um, quando existe). Os cartões das duas listas são o
- * mesmo (`ExerciseCard`). A terceira é a execução.
- * O layout e as cores são utilitários no JSX (TelaExercicios.jsx). Aqui ficam o que o utilitário não expressa
- * (pseudo-elementos, keyframes, estados de ancestral) e o que disputa a mesma propriedade com essas regras.
+ * A aba Exercícios, em três telas: o índice GYM dos seis padrões (linhas grandes e um palco com as poses), o carretel de
+ * pôsteres de um padrão e a execução de um exercício (palco, linha do tempo dos passos e os vizinhos). O markup está em
+ * ExercisesScreen.jsx; as entradas só rodam com movimento permitido (`no-preference`).
  */
-.exercises-screen .record-envelope {
-  padding-bottom: var(--space-5);
-}
-.ruler-block.exercises-list {
-  padding-top: var(--space-2);
-}
-.record-startup.exercises-list {
-  padding-bottom: var(--space-8);
-}
-.exercises-list .back-app {
-  margin-bottom: var(--space-2);
-}
-
-/* O padrão atual: a seta de troca e a escolha num popup. Os cartões são o padrão escolhido. */
-.dialog-app:has(.standards-list) {
-  width: min(440px, calc(100% - 32px));
-}
-.standards-list a[aria-current]::before {
-  content: "";
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 4px;
-  background: var(--accent-interface);
-}
-.standards-list a[aria-current] svg {
-  color: var(--accent-interface);
-}
-
-/* A troca de padrão: a lista é remontada (a chave é o padrão) e os cartões entram em cascata; o nome no botão desce do alto. */
-@keyframes card-enter {
+@keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(24px);
+    translate: 0 0.35em;
     clip-path: inset(0 0 100% 0);
   }
   to {
     opacity: 1;
-    transform: none;
+    translate: 0 0;
     clip-path: inset(0);
   }
 }
-@keyframes name-enter {
+@keyframes slide-in {
   from {
     opacity: 0;
-    transform: translateY(-10px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
+    translate: 28px 0;
   }
 }
-:where(.exercises-list:not(.tab-entry)) .exercise-cards li {
-  animation: card-enter 420ms var(--ease-default) backwards;
-  animation-delay: calc(var(--i) * 70ms);
-}
-.standard-current strong {
-  animation: name-enter 280ms var(--ease-default) backwards;
-}
-.exercise-card {
-  border-radius: var(--radius-card);
-}
-/* A etiqueta e o papel mudam de cor com o estado do cartão (ancestral): a CSS é quem os cobre. */
-.exercise-card-tag {
-  padding: var(--space-1) var(--space-2);
-  border: 1px solid var(--line-strong);
-  color: var(--silver);
-  font: 700 12px/1.2 var(--font-tertiary);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-.exercise-card[data-tipo="titular"] .exercise-card-tag {
-  border-color: var(--accent-interface);
-  background: var(--accent-interface);
-  color: var(--on-accent);
-}
-.exercise-card-role {
-  color: var(--silver);
-  font-size: 15px;
-  line-height: 1.4;
-}
-/* A foto do cartão: o quadro (FotoDoCartao) se pinta com a cor dos cantos da imagem; a imagem, na proporção dela, não leva efeito. */
-.exercise-card-photo img {
-  display: block;
-  width: 100%;
-  height: auto;
-  grid-area: 1 / 1;
-}
-/* As posições alternam com uma defasagem por cartão. */
-.exercise-card-end {
-  opacity: 0;
-  animation: media-swap 3.2s ease-in-out infinite;
-  animation-delay: calc(var(--i, 0) * -0.45s);
+@keyframes poster-in {
+  from {
+    opacity: 0;
+    scale: 0.94;
+  }
 }
 @keyframes media-swap {
   0%,
@@ -111,28 +40,687 @@
     opacity: 0;
   }
 }
-.exercise-card-open svg {
-  transition: transform var(--motion-fast) var(--ease-cut-2);
+
+/* O par de poses: a inicial parada e a final por cima, que entra e sai. */
+.pose-pair {
+  position: relative;
+  display: grid;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  place-items: center;
+  background: var(--photo-backdrop);
+  color: var(--silver);
 }
-.exercise-card:hover .exercise-card-role,
-.exercise-card:focus-visible .exercise-card-role {
-  color: inherit;
+/* A borda fica numa camada por cima das fotos: assim nenhuma pose a cobre e ela acompanha o raio. */
+.pose-pair::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid #2c2c33;
+  border-radius: inherit;
+  pointer-events: none;
 }
-.exercise-card:hover .exercise-card-tag,
-.exercise-card:focus-visible .exercise-card-tag {
-  border-color: var(--on-accent);
-  background: transparent;
-  color: var(--on-accent);
+.poster .pose-pair::after {
+  content: none;
 }
-.exercise-card:hover .exercise-card-open svg,
-.exercise-card:focus-visible .exercise-card-open svg {
-  transform: translateX(6px);
+.pose-pair > img {
+  display: block;
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: scale 480ms var(--ease-default);
+}
+.pose-end {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pose-end {
+    animation: media-swap 3.2s ease-in-out infinite;
+    animation-delay: calc(var(--i, 0) * -0.45s);
+  }
 }
 
-/* A execução: foto grande em cima, passos curtos, o erro comum, o guia longo recolhido. */
+/* O papel do exercício na ficha: uma placa lisa, que acende no acento quando ele é titular. */
+.poster-tag {
+  padding: var(--space-1) var(--space-2);
+  background: var(--void);
+  color: var(--silver);
+  font: 700 12px/1.2 var(--font-tertiary);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.poster-tag[data-tipo="primary"] {
+  background: var(--accent-interface);
+  color: var(--on-accent);
+}
+
+/* ---- GYM: o índice dos padrões ----------------------------------------------------------------------------------
+   Uma linha grande por padrão. No celular a linha leva a miniatura das poses; numa tela larga (`@container gym`) as poses
+   da linha em foco aparecem no palco da direita: a imagem é a mesma da linha, só reposicionada, então nada carrega duas vezes. */
+.gym {
+  container: gym / inline-size;
+  padding-block: var(--space-5) var(--space-8);
+}
+.gym-wrap {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  max-width: 1080px;
+  margin-inline: auto;
+  padding-inline: var(--breath-side);
+  --stage: clamp(260px, 36cqi, 400px);
+}
+.gym-index {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-bottom: var(--thread);
+}
+.gym-index > li {
+  border-top: var(--thread);
+}
+.gym-row {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr) auto;
+  grid-template-areas: "n name pose" "n count pose";
+  align-items: center;
+  align-content: center;
+  column-gap: var(--space-3);
+  min-height: 104px;
+  padding-block: var(--space-3);
+  color: var(--bone);
+  background:
+    linear-gradient(color-mix(in srgb, var(--accent-interface) 12%, transparent) 0 0) left / 0 100%
+      no-repeat,
+    linear-gradient(var(--accent-interface) 0 0) left / 4px 0 no-repeat;
+  transition: background-size 320ms var(--ease-default);
+}
+.gym-row:focus-visible {
+  outline: 2px solid var(--accent-interface);
+  outline-offset: -2px;
+}
+.gym-row-index {
+  grid-area: n;
+  color: var(--accent-interface);
+  font: 800 15px/1 var(--font-secondary);
+  letter-spacing: 0.14em;
+}
+.gym-row-name {
+  grid-area: name;
+  font: 700 clamp(34px, 9vw, 44px) / 0.95 var(--font-secondary);
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.gym-row-name > span {
+  display: block;
+}
+.gym-row-count {
+  grid-area: count;
+  color: var(--silver);
+  font: 500 14px/1.4 var(--font-tertiary);
+}
+.gym-row > svg {
+  display: none;
+  grid-area: arrow;
+  color: var(--accent-interface);
+}
+.gym-row .pose-pair {
+  grid-area: pose;
+  width: 60px;
+  border-radius: var(--radius-detail);
+}
+.gym-stage {
+  display: none;
+}
+@container gym (min-width: 760px) {
+  .gym-wrap {
+    grid-template-columns: minmax(0, 1fr) var(--stage);
+    column-gap: var(--space-7);
+  }
+  .gym-index {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .gym-row {
+    grid-template-columns: 3rem minmax(0, 1fr) 24px;
+    grid-template-areas: "n name arrow" "n count arrow";
+    min-height: 112px;
+    padding-inline: var(--space-2);
+  }
+  .gym-row-name {
+    font-size: clamp(38px, 5.4cqi, 62px);
+    color: var(--silver);
+    transition: color 220ms var(--ease-default);
+  }
+  .gym-row > svg {
+    display: block;
+    opacity: 0;
+    translate: -10px 0;
+    transition:
+      opacity var(--motion-base) var(--ease-default),
+      translate 320ms var(--ease-default);
+  }
+  /* As poses do padrão em foco ocupam o palco; as das outras linhas esperam recortadas por cima. */
+  .gym-row .pose-pair {
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    right: var(--breath-side);
+    width: var(--stage);
+    border-radius: 0;
+    opacity: 0;
+    clip-path: inset(0 0 100% 0);
+    pointer-events: none;
+    transition:
+      opacity 120ms linear,
+      clip-path 420ms var(--ease-default);
+  }
+  .gym-index > li[data-active] .gym-row {
+    background-size:
+      100% 100%,
+      4px 100%;
+  }
+  .gym-index > li[data-active] .gym-row-name {
+    color: var(--bone);
+  }
+  .gym-index > li[data-active] .gym-row > svg {
+    opacity: 1;
+    translate: 0 0;
+  }
+  .gym-index > li[data-active] .gym-row .pose-pair {
+    opacity: 1;
+    clip-path: inset(0);
+    pointer-events: auto;
+  }
+  .gym-index > li[data-active] .pose-pair > img {
+    scale: 1.04;
+  }
+  /* O palco: o quadro e as quatro marcas de canto, com o índice e o nome do padrão logo abaixo. */
+  .gym-stage {
+    position: relative;
+    z-index: 2;
+    display: block;
+    grid-column: 2;
+    grid-row: 1;
+    align-self: start;
+    aspect-ratio: 3 / 4;
+    border: 1px solid var(--line-strong);
+    pointer-events: none;
+  }
+  .gym-stage > i {
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    border: 0 solid var(--accent-interface);
+  }
+  .gym-stage > i:nth-child(1) {
+    inset: -1px auto auto -1px;
+    border-width: 3px 0 0 3px;
+  }
+  .gym-stage > i:nth-child(2) {
+    inset: -1px -1px auto auto;
+    border-width: 3px 3px 0 0;
+  }
+  .gym-stage > i:nth-child(3) {
+    inset: auto auto -1px -1px;
+    border-width: 0 0 3px 3px;
+  }
+  .gym-stage > i:nth-child(4) {
+    inset: auto -1px -1px auto;
+    border-width: 0 3px 3px 0;
+  }
+  .gym-stage > p {
+    position: absolute;
+    inset: calc(100% + var(--space-3)) 0 auto;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin: 0;
+  }
+  .gym-stage > p > span {
+    color: var(--accent-interface);
+    font: 800 15px/1 var(--font-secondary);
+    letter-spacing: 0.14em;
+  }
+  .gym-stage > p > strong {
+    font: 700 22px/1 var(--font-secondary);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gym-row > :not(.pose-pair) {
+    animation: rise 560ms var(--ease-default) backwards;
+    animation-delay: calc(220ms + var(--i) * 80ms);
+  }
+  .gym-stage > p > strong {
+    animation: rise 320ms var(--ease-default) backwards;
+  }
+  .gym-stage > i {
+    animation: rise 480ms var(--ease-default) 200ms backwards;
+  }
+}
+@container gym (max-width: 759px) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* No celular a miniatura entra deslizando junto da linha; na tela larga ela pertence ao palco. */
+    .gym-row .pose-pair {
+      animation: slide-in 560ms var(--ease-default) backwards;
+      animation-delay: calc(300ms + var(--i) * 80ms);
+    }
+  }
+}
+
+/* ---- Um padrão: o cabeçalho e o carretel de pôsteres ------------------------------------------------------------ */
+.ruler-block.exercises-list {
+  padding-top: var(--space-2);
+}
+.exercises-wrap {
+  width: 100%;
+  max-width: 1080px;
+  margin-inline: auto;
+  padding-inline: var(--breath-side);
+}
+.pattern-head-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.pattern-head .back-app {
+  margin-bottom: 0;
+}
+.pattern-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding-inline: var(--space-4) var(--space-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-control);
+  background: var(--surface-1);
+  color: var(--bone);
+  font: 700 15px/1 var(--font-secondary);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  transition:
+    background-color var(--motion-fast) var(--ease-cut-2),
+    border-color var(--motion-fast) var(--ease-cut-2),
+    color var(--motion-fast) var(--ease-cut-2);
+}
+.pattern-switch svg {
+  color: var(--accent-interface);
+  transition: translate var(--motion-base) var(--ease-default);
+}
+.pattern-switch:is(:hover, :focus-visible) {
+  border-color: var(--accent-interface);
+  background: var(--accent-interface);
+  color: var(--on-accent);
+}
+.pattern-switch:is(:hover, :focus-visible) svg {
+  color: inherit;
+  translate: 0 2px;
+}
+.pattern-head .overtitle {
+  margin: var(--space-5) 0 var(--space-2);
+}
+/* O nome do padrão em escala de cartaz: só a fonte, lisa. */
+.pattern-title {
+  margin: 0;
+  color: var(--bone);
+  font: 700 clamp(48px, 13vw, 112px) / 0.9 var(--font-secondary);
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.pattern-summary {
+  margin: var(--space-3) 0 0;
+  color: var(--silver);
+  font-size: var(--copy-small);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pattern-summary {
+    animation: rise 420ms var(--ease-default) 520ms backwards;
+  }
+}
+
+.reel {
+  --p: 0;
+  --w: 1;
+  margin-top: var(--space-6);
+}
+.reel-track {
+  margin-inline: calc(-1 * var(--breath-side));
+  padding-inline: var(--breath-side);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--breath-side);
+  scrollbar-width: none;
+}
+.reel-track::-webkit-scrollbar {
+  display: none;
+}
+.reel-list {
+  display: flex;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.reel-list > li {
+  flex: 0 0 min(76vw, 320px);
+  scroll-snap-align: start;
+}
+/* O padding do fim não conta em itens que transbordam: um item vazio garante o respiro e o último pôster para inteiro. */
+.reel-list::after {
+  content: "";
+  flex: 0 0 calc(var(--breath-side) - var(--space-3));
+}
+.reel-list > li:last-child {
+  scroll-snap-align: end;
+}
+@media (min-width: 768px) {
+  .reel-list {
+    gap: var(--space-4);
+  }
+  .reel-list > li {
+    flex-basis: calc((100% - 2 * var(--space-4) - 2 * var(--breath-side)) / 3);
+  }
+}
+.poster {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  height: 100%;
+  overflow: hidden;
+  border: var(--thread);
+  border-radius: var(--radius-card);
+  background: var(--surface-1);
+  color: var(--bone);
+  transition: border-color var(--motion-fast) var(--ease-cut-2);
+}
+.poster:focus-visible {
+  outline: 2px solid var(--accent-interface);
+  outline-offset: 2px;
+}
+.poster-media {
+  position: relative;
+  display: block;
+  overflow: hidden;
+}
+.poster-index,
+.poster-media > .poster-tag {
+  position: absolute;
+  top: var(--space-2);
+}
+.poster-index {
+  left: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  background: var(--void);
+  color: var(--accent-interface);
+  font: 800 15px/1.2 var(--font-secondary);
+  letter-spacing: 0.14em;
+}
+.poster-media > .poster-tag {
+  right: var(--space-2);
+}
+.poster-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-4);
+}
+.poster-body > strong {
+  font: 700 clamp(26px, 2.6vw, 32px) / 1 var(--font-secondary);
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.poster-note {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--silver);
+  font-size: 15px;
+  line-height: 1.4;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+.poster-open {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: auto;
+  padding-top: var(--space-2);
+  color: var(--accent-interface);
+  font: 700 16px/1 var(--font-secondary);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.poster-open svg {
+  transition: translate var(--motion-base) var(--ease-default);
+}
+@media (hover: hover) {
+  .poster:hover {
+    border-color: var(--accent-interface);
+  }
+  .poster:hover .pose-pair > img {
+    scale: 1.05;
+  }
+  .poster:hover .poster-open svg {
+    translate: 6px 0;
+  }
+}
+.reel-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}
+.reel-bar[data-edge="both"] {
+  visibility: hidden;
+}
+.reel-rail {
+  position: relative;
+  flex: 1;
+  height: 3px;
+  background: var(--line);
+}
+.reel-rail > i {
+  position: absolute;
+  inset: 0 auto 0 calc((100% - var(--w) * 100%) * var(--p));
+  width: calc(var(--w) * 100%);
+  background: var(--accent-interface);
+}
+.reel-controls {
+  display: flex;
+  gap: var(--space-2);
+}
+.reel-controls button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-control);
+  color: var(--bone);
+  transition:
+    border-color var(--motion-fast) var(--ease-cut-2),
+    opacity var(--motion-fast) linear;
+}
+.reel-controls button:first-child svg {
+  rotate: 180deg;
+}
+.reel-controls button:not(:disabled):is(:hover, :focus-visible) {
+  border-color: var(--accent-interface);
+  color: var(--accent-interface);
+}
+.reel-controls button:disabled {
+  opacity: 0.35;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Só opacidade e escala: deslocar o item dentro do contêiner com snap muda a área rolável e faz a lista tremer. */
+  .reel-list > li {
+    animation: poster-in 520ms var(--ease-default) backwards;
+    animation-delay: calc(200ms + var(--i) * 70ms);
+  }
+}
+
+/* O diálogo de escolher outro padrão. */
+.dialog-app:has(.standards-list) {
+  width: min(440px, calc(100% - 32px));
+}
+.standards-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.standards-list > li + li {
+  border-top: var(--thread);
+}
+.standards-list a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 64px;
+  padding: var(--space-3) var(--space-5);
+  color: var(--silver);
+  font: 700 26px/1 var(--font-secondary);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  transition:
+    background-color var(--motion-fast) var(--ease-cut-2),
+    color var(--motion-fast) var(--ease-cut-2);
+}
+.standards-list a:is(:hover, :focus-visible, [aria-current]) {
+  background: var(--surface-2);
+  color: var(--bone);
+}
+.standards-list a[aria-current]::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: var(--accent-interface);
+}
+.standards-list a[aria-current] svg {
+  color: var(--accent-interface);
+}
+
+/* ---- A execução: o palco, o cabeçalho com a régua, os passos como linha do tempo ------------------------------- */
 .execute {
   padding-top: var(--space-2);
   padding-bottom: var(--space-7);
+}
+.execute-grid {
+  display: grid;
+  gap: var(--space-5);
+  margin-top: var(--space-2);
+}
+.execute-info {
+  display: grid;
+  gap: var(--space-5);
+  align-content: start;
+  min-width: 0;
+}
+.execute-head {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+}
+.execute-title {
+  margin: 0;
+  font: 800 clamp(38px, 9vw, 60px) / 0.95 var(--font-secondary);
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.execute-title > span {
+  display: block;
+}
+.execute-role {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin: 0;
+  color: var(--silver);
+  font-size: 16px;
+}
+.execute-role .poster-tag {
+  border: 1px solid var(--line-strong);
+}
+.execute-role .poster-tag[data-tipo="primary"] {
+  border-color: var(--accent-interface);
+}
+
+/* O palco: as duas poses e, embaixo, o seletor que fixa uma delas. */
+.exercise-stage {
+  display: grid;
+  gap: var(--space-2);
+}
+.pose-switch {
+  --k: 0;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: var(--space-1);
+  border: var(--thread);
+  border-radius: var(--radius-card);
+  background: var(--void);
+}
+.pose-switch[data-pose="start"] {
+  --k: 1;
+}
+.pose-switch[data-pose="end"] {
+  --k: 2;
+}
+/* A pastilha vermelha fica dentro da moldura e desliza até a opção ativa. */
+.pose-switch::before {
+  content: "";
+  position: absolute;
+  inset: var(--space-1) auto var(--space-1) var(--space-1);
+  z-index: -1;
+  width: calc((100% - 2 * var(--space-1)) / 3);
+  border-radius: var(--radius-control);
+  background: var(--accent-interface);
+  box-shadow: 0 2px 10px color-mix(in srgb, var(--accent-interface) 45%, transparent);
+  translate: calc(var(--k) * 100%) 0;
+  transition: translate 320ms var(--ease-default);
+}
+.pose-switch button {
+  min-height: var(--target);
+  padding-inline: clamp(8px, 2.4vw, 16px);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--silver);
+  font: 800 15px/1 var(--font-secondary);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: color var(--motion-fast) linear;
+}
+.pose-switch button:is(:hover, :focus-visible) {
+  color: var(--bone);
+}
+.pose-switch button:focus-visible {
+  outline: 2px solid var(--bone);
+  outline-offset: -4px;
+}
+.pose-switch button[aria-pressed="true"] {
+  color: var(--on-accent);
 }
 .execute-grid .exercise-photo {
   aspect-ratio: 1 / 1;
@@ -143,8 +731,8 @@
   display: grid;
   aspect-ratio: auto;
   overflow: hidden;
-  border: var(--thread);
-  background: #eee;
+  border: 1px solid #2c2c33;
+  background: var(--photo-backdrop);
 }
 .exercise-photo {
   margin: 0;
@@ -156,42 +744,12 @@
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 1 / 1;
+  aspect-ratio: 3 / 4;
+  max-height: min(72dvh, 640px);
   object-fit: contain;
-  background: #eee;
+  background: var(--photo-backdrop);
 }
-/* A foto é um botão que abre a versão grande; o "Ampliar" e o cursor avisam. */
-.exercise-photo-button {
-  position: relative;
-  display: block;
-  width: 100%;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  cursor: zoom-in;
-}
-.exercise-photo-enlarge {
-  position: absolute;
-  right: var(--space-2);
-  bottom: var(--space-2);
-  padding: 0 var(--space-2);
-  background: rgb(9 9 11 / 0.75);
-  color: #ededf0;
-  font: 700 12px/1.8 var(--font-secondary);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-/* O diálogo da foto: um quadrado do tamanho que cabe na altura da tela (a imagem é quadrada), no máximo 880 px. */
-.dialog-app:has(.exercise-photo-wide) {
-  width: min(880px, calc(100% - 16px), calc(100dvh - 96px));
-}
-.exercise-photo-wide {
-  display: grid;
-  overflow: hidden;
-  border-radius: var(--radius-detail);
-  background: #eee;
-}
+
 .exercise-photo-caption {
   display: none;
   position: absolute;
@@ -212,9 +770,22 @@
 }
 /* Só a posição final muda de opacidade. A inicial fica visível enquanto a outra entra e sai. */
 @media (prefers-reduced-motion: no-preference) {
-  .exercise-photo[data-imagens="2"] > div:last-child {
+  .exercise-photo[data-imagens="2"] > div:last-child,
+  .exercise-media img + img {
     animation: exercise-pose-loop 4s ease-in-out infinite;
   }
+}
+/* O seletor fixa uma pose: a final aparece de vez ou some de vez, sem alternar. */
+.exercise-photo[data-imagens="2"][data-pose="start"] > div:last-child {
+  animation: none;
+  opacity: 0;
+}
+.exercise-photo[data-imagens="2"][data-pose="end"] > div:last-child {
+  animation: none;
+  opacity: 1;
+}
+.exercise-photo[data-imagens="2"] > div:last-child {
+  transition: opacity 240ms linear;
 }
 @keyframes exercise-pose-loop {
   0%,
@@ -237,32 +808,142 @@
   .exercise-photo[data-imagens="2"] > div {
     grid-area: auto;
   }
+  .exercise-photo[data-imagens="2"] > div:last-child {
+    opacity: 1;
+  }
   .exercise-photo[data-imagens="2"] .exercise-photo-caption {
     display: block;
   }
+  .pose-switch {
+    display: none;
+  }
 }
-/* O contador dos passos é da CSS: o número do passo é o `::before` do item. */
-.execute-steps li::before {
+
+/* Os passos: um trilho com um marco numerado por passo; o trilho se desenha do marco ao seguinte. */
+.execute-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: passo;
+}
+.execute-steps > li {
+  position: relative;
+  padding: 0 0 var(--space-5) 52px;
+  counter-increment: passo;
+}
+.execute-steps > li::before {
   content: counter(passo);
-  grid-row: 1 / span 2;
-  align-self: center;
-  justify-self: center;
-  font: 800 34px/1 var(--font-secondary);
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--accent-interface);
+  background: var(--void);
+  color: var(--accent-interface);
+  font: 800 17px/1 var(--font-secondary);
+}
+.execute-steps > li::after {
+  content: "";
+  position: absolute;
+  top: 32px;
+  bottom: 0;
+  left: 15px;
+  border-left: 1px dashed var(--line-strong);
+  transform-origin: top;
+}
+.execute-steps > li:last-child {
+  padding-bottom: 0;
+}
+.execute-steps > li:last-child::after {
+  display: none;
+}
+.execute-step-title {
+  display: block;
+  padding-top: var(--space-1);
+  margin-bottom: var(--space-1);
+  color: var(--silver);
+  font: 700 12px/1.2 var(--font-tertiary);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.execute-steps p {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.5;
+  text-align: justify;
+  hyphens: auto;
+}
+/* O erro comum: uma placa no acento, com a barra grossa do lado. */
+.execute-error {
+  padding: var(--space-4);
+  border: 1px solid var(--accent-interface);
+  border-left-width: 6px;
+  background: color-mix(in srgb, var(--accent-interface) 10%, var(--surface-1));
+}
+.execute-error .overtitle {
   color: var(--accent-interface);
 }
-/* O `p` do erro comum divide a margem e o corpo com o `p` do cartão do Kit: a regra fica onde os dois ficam. */
 .execute-error p {
   margin: var(--space-1) 0 0;
   font-size: 16px;
   line-height: 1.45;
+  text-align: justify;
+  hyphens: auto;
 }
-@media (min-width: 768px) {
-  .execute-grid .exercise-photo {
-    position: sticky;
-    top: var(--space-4);
-    aspect-ratio: 4 / 5;
+@keyframes curtain {
+  from {
+    clip-path: inset(0 50% 0 50%);
   }
-  .execute-grid .exercise-photo-button {
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes draw-down {
+  from {
+    transform: scaleY(0);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .execute-grid .exercise-photo {
+    animation: curtain 720ms var(--ease-default) backwards;
+  }
+  .pose-switch {
+    animation: rise 420ms var(--ease-default) 480ms backwards;
+  }
+  .execute-head > * {
+    animation: rise 480ms var(--ease-default) backwards;
+    animation-delay: calc(120ms + var(--i, 0) * 50ms);
+  }
+  .execute-head > .execute-title {
+    animation-delay: 380ms;
+  }
+  .execute-head > .execute-role {
+    animation-delay: 520ms;
+  }
+  .execute-steps > li {
+    animation: slide-in 520ms var(--ease-default) backwards;
+    animation-delay: calc(420ms + var(--i) * 110ms);
+  }
+  .execute-steps > li::after {
+    animation: draw-down 520ms var(--ease-default) backwards;
+    animation-delay: calc(540ms + var(--i) * 110ms);
+  }
+  .execute-error {
+    animation: slide-in 520ms var(--ease-default) 800ms backwards;
+  }
+}
+
+@media (min-width: 768px) {
+  .execute-grid {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    gap: var(--space-6);
+    align-items: start;
+  }
+  .execute-grid .exercise-stage,
+  .execute-grid > .exercise-photo {
     position: sticky;
     top: var(--space-4);
   }
@@ -272,114 +953,14 @@
 }
 
 @media (max-width: 767px) {
-  /* A lista estica no que sobra da altura do celular; o haltere vem depois. */
+  /* A tela estica no que sobra da altura do celular; o haltere vem depois. */
   main:has(> .exercises-screen) {
     display: flex;
     flex-direction: column;
   }
-  .exercises-screen .record-envelope {
-    padding-bottom: var(--space-4);
-  }
-  .exercise-card:hover:not(:focus-visible) .exercise-card-role {
-    color: var(--silver);
-  }
-  .exercise-card:hover:not(:focus-visible) .exercise-card-tag {
-    border-color: var(--line-strong);
-    color: var(--silver);
-  }
-  .exercise-card:hover:not(:focus-visible) .exercise-card-open svg {
-    transform: none;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .exercise-cards li,
-  .standard-current strong {
-    animation: none;
-  }
-  .exercise-card-open svg {
-    transition: none;
-  }
-  .exercise-card-end {
-    animation: none;
-  }
-}
-
-/* A execução da ficha fica em um diálogo de tela inteira, com a volta sempre à mão. */
-.dialog-app[data-fullscreen] {
-  inset: 0;
-  width: 100%;
-  max-width: none;
-  height: 100dvh;
-  max-height: none;
-  margin: 0;
-  border: 0;
-  border-radius: 0;
-}
-.dialog-app[data-fullscreen] .dialog-head {
-  padding-top: max(var(--space-3), env(safe-area-inset-top));
-  padding-inline: max(var(--space-4), env(safe-area-inset-left))
-    max(var(--space-4), env(safe-area-inset-right));
-}
-.dialog-app[data-fullscreen] .dialog-head h2 {
-  margin: 0;
-  font: 750 clamp(1.5rem, 6vw, 2rem)/1.1 var(--font-secondary);
-  overflow-wrap: anywhere;
-}
-.workout-execution {
-  display: grid;
-  gap: var(--space-5);
-  align-items: start;
-  width: min(100%, 1080px);
-  margin-inline: auto;
-  padding: var(--space-4) max(var(--space-4), env(safe-area-inset-right))
-    max(var(--space-5), env(safe-area-inset-bottom)) max(var(--space-4), env(safe-area-inset-left));
-}
-.workout-execution-media {
-  display: grid;
-  gap: var(--space-3);
-  min-width: 0;
-}
-.workout-execution-photo {
-  display: grid;
-  overflow: hidden;
-  border-radius: var(--radius-card);
-  background: #eee;
-}
-.workout-execution .workout-execution-photo img {
-  height: clamp(160px, 50dvh, 520px);
-  padding: var(--space-2);
-  aspect-ratio: auto;
-  object-fit: contain;
-}
-.workout-execution-empty {
-  padding: var(--space-5);
-  border: var(--thread);
-  border-radius: var(--radius-card);
-  background: var(--surface-2);
-}
-.workout-execution-cue {
-  padding-inline-start: var(--space-3);
-  border-inline-start: 2px solid var(--accent-interface);
-  font-size: 1rem;
-  line-height: 1.45;
-}
-.workout-execution-guide {
-  justify-self: start;
-}
-@media (min-width: 768px) {
-  .workout-execution {
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-    grid-template-rows: auto 1fr;
-  }
-  .workout-execution-media {
-    grid-column: 1;
-    grid-row: 1 / span 2;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .workout-execution .workout-execution-photo[data-imagens="2"] img {
-    height: auto;
-    max-height: 50dvh;
-    aspect-ratio: 1;
+  .exercises-screen,
+  .exercises-list,
+  .gym {
+    flex: 1 0 auto;
   }
 }

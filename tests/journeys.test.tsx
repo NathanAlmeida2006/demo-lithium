@@ -5,7 +5,6 @@ import { afterEach, describe, expect, it } from "vitest";
 import { closePaywall } from "../src/demo/paywall-store.ts";
 import { getLocalDate } from "../src/domain/calendar.js";
 import {
-  DATA_KEY,
   SLOW,
   buildWorkout,
   click,
@@ -36,25 +35,41 @@ describe("shell", () => {
       "EU",
     ]);
     expect(getHref("Começar o Treino A")).toBe("#/anotar/treino");
-    expect(getHref(/Treino do dia/)).toBe("#/anotar/treino");
+    expect(getHref("Treino")).toBe("#/anotar/treino");
     expect(container.querySelector("input, form")).toBeNull();
     expect(screen.queryByRole("button", { name: /instalar|entrar|cadastr/i })).toBeNull();
-    // O mural compacto: um vídeo de verdade, que sai da demo.
+    // O mural compacto: os dois vídeos da landing, sem nenhum link para fora.
     const wall = within(screen.getByRole("region", { name: "Social Vibe" }));
-    const videos = wall.getAllByRole("link", { name: /abre fora do app/ });
-    expect(videos.map((link) => link.getAttribute("href"))).toEqual([
-      "https://www.youtube.com/watch?v=ZNfu_NBx3-I",
-    ]);
+    expect(wall.getAllByRole("button")).toHaveLength(2);
+    expect(wall.queryAllByRole("link")).toHaveLength(0);
+  });
+
+  it("opens the terms inside Today and returns without navigating away", async () => {
+    renderApp("#/hoje");
+    await findTitle(/^Projeto Lithium$/);
+    const copyright = screen.getByText(/^© \d{4} Lithium\. Todos os direitos reservados\.$/);
+    const button = screen.getByRole("button", { name: "Termos de uso" });
+    expect(button.previousElementSibling).toBe(copyright);
+    await click(button);
+    const terms = screen.getByRole("dialog", { name: "Termos de uso" });
+    const document = within(terms);
+    expect(document.getAllByRole("heading", { level: 2 })).toHaveLength(19);
+    await click(within(document.getByRole("navigation")).getByRole("link", { name: "Reembolso" }));
+    expect(window.location.hash).toBe("#/hoje");
+    await click(document.getByRole("button", { name: "Fechar" }));
+    expect(screen.queryByRole("dialog", { name: "Termos de uso" })).toBeNull();
+
+    await goTo("#/registros");
+    await findTitle("Registro");
+    expect(screen.queryByRole("button", { name: "Termos de uso" })).toBeNull();
   });
 
   it.each(["#/anotar/treino", "#/anotar/peso", "#/anotar/sono", "#/trilha/dieta/s00-abertura"])(
-    "keeps the demo bar, and only it, on the focus screen %s",
+    "has no demo bar and no main navigation on the focus screen %s",
     async (hash) => {
       renderApp(hash);
       await findTitle(/./);
-      const bar = within(screen.getByRole("complementary", { name: "Modo demonstração" }));
-      expect(bar.getByText("MODO DEMO")).toBeTruthy();
-      expect(bar.getByRole("button", { name: "DESBLOQUEAR" })).toBeTruthy();
+      expect(screen.queryByRole("complementary", { name: "Modo demonstração" })).toBeNull();
       expect(screen.queryByRole("navigation", { name: "Navegação principal" })).toBeNull();
     },
   );
@@ -66,6 +81,7 @@ const PILLARS: [pillar: string, track: string, feature: Feature, lockedIds: stri
     "Hipertrofia",
     "week_2",
     [
+      "s01-primeira-vitoria",
       "s02-como-o-musculo-cresce",
       "s03-o-programa",
       "s04-execucao-sem-medo",
@@ -81,6 +97,7 @@ const PILLARS: [pillar: string, track: string, feature: Feature, lockedIds: stri
     "Dieta básica",
     "diet",
     [
+      "s01-primeira-vitoria",
       "s02-a-hierarquia-do-que-importa",
       "s03-seus-numeros-do-dia",
       "s04-o-prato-da-casa",
@@ -96,6 +113,7 @@ const PILLARS: [pillar: string, track: string, feature: Feature, lockedIds: stri
     "Cuidado com o sono",
     "sleep",
     [
+      "s01-primeira-vitoria",
       "s02-a-vantagem-desleal",
       "s03-a-ancora",
       "s04-do-jogo-a-cama",
@@ -118,7 +136,7 @@ async function completeSessionAt(pillar: string, id: string) {
 describe("trails", () => {
   it.each(PILLARS)("%s: the protocol tabs link to the three trails", async (pillar, trackName) => {
     renderApp(`#/trilha/${pillar}`);
-    await findTitle(/Trilha/);
+    await findTitle(pillar === "sono" ? "Cuidados Sono" : trackName);
     const tabs = within(screen.getByRole("navigation", { name: "Protocolos" }));
     expect(tabs.getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual([
       "#/trilha/hipertrofia",
@@ -131,29 +149,26 @@ describe("trails", () => {
   });
 
   it.each(PILLARS)(
-    "%s: 00 and 01 complete without prerequisite, then session 02 is offered",
+    "%s: the opening completes, then session 01 is offered",
     async (pillar, trackName, feature) => {
       const { track } = renderApp("");
       await findTitle(/^Projeto Lithium$/);
 
-      // A 01 antes da 00: não há pré-requisito.
-      await completeSessionAt(pillar, "s01-primeira-vitoria");
-      await expectLock(screen.getByRole("button", { name: /Próxima sessão/ }), feature, track);
       await completeSessionAt(pillar, "s00-abertura");
-      expect(getHref(/Próxima sessão/)).toBe(`#/trilha/${pillar}/s01-primeira-vitoria`);
+      await expectLock(screen.getByRole("button", { name: /Próxima sessão/ }), feature, track);
 
       await goTo(`#/trilha/${pillar}`);
-      await findTitle(/Trilha/);
+      await findTitle(pillar === "sono" ? "Cuidados Sono" : trackName);
       await expectLock(
-        screen.getByRole("button", { name: /Desbloquear a sessão 02/ }),
+        screen.getByRole("button", { name: /Desbloquear a sessão 01/ }),
         feature,
         track,
       );
       const map = within(screen.getByRole("region", { name: `Mapa de ${trackName}` }));
       const steps = map.getAllByRole("listitem");
       expect(steps).toHaveLength(10);
-      expect(steps.slice(0, 2).map((step) => within(step).getByRole("link"))).toHaveLength(2);
-      for (const step of steps.slice(2)) {
+      expect(within(steps[0]).getByRole("link")).toBeTruthy();
+      for (const step of steps.slice(1)) {
         expect(within(step).queryByRole("link")).toBeNull();
         // Número, estado, nome e o aviso: nada do conteúdo da sessão.
         expect(step.textContent).toMatch(
@@ -183,13 +198,13 @@ describe("trails", () => {
   );
 });
 
-const EXERCISES: [name: string, load: string, guide: string][] = [
-  ["Agachamento goblet", "12", "modulo-02-agachar"],
-  ["Supino reto com halteres", "10", "modulo-03-empurrar"],
-  ["Remada sentada na máquina", "25", "modulo-04-puxar"],
-  ["Desenvolvimento de ombros com halteres (sentado)", "6", "modulo-06-empurrar-na-vertical"],
-  ["Rosca direta com halteres", "6", "modulo-07-acessorios"],
-  ["Prancha", "", "modulo-07-acessorios"],
+const EXERCISES = [
+  "Agachamento goblet",
+  "Supino reto com halteres",
+  "Remada sentada na máquina",
+  "Desenvolvimento de ombros com halteres (sentado)",
+  "Rosca direta com halteres",
+  "Prancha",
 ];
 
 const getHeading = (name: string) =>
@@ -198,38 +213,25 @@ const getHeading = (name: string) =>
   });
 
 describe("workout A", () => {
-  it("shows six two-set exercises with the example loads and their guides", async () => {
-    renderApp("#/anotar/treino");
+  it("opens the exercise poses in the workout card", async () => {
+    const { container } = renderApp("#/anotar/treino");
     await findTitle("Treino A");
-    expect(screen.getByText("Cargas de exemplo: ajuste à sua força")).toBeTruthy();
-    expect(screen.getByText("6 exercícios na sua ficha")).toBeTruthy();
     expect(screen.getByText("12 séries na ficha")).toBeTruthy();
-    for (const [index, [name, load, guide]] of EXERCISES.entries()) {
-      // O primeiro já abre sozinho.
+    for (const [index, name] of EXERCISES.entries()) {
       if (index > 0) await click(getHeading(name));
-      expect(screen.getByRole("textbox", { name: "Carga (kg)" }), name).toHaveProperty(
-        "value",
-        load,
+      expect(screen.getByRole("textbox", { name: "Carga (kg)" })).toHaveProperty("value", "");
+      const poses = container.querySelectorAll(
+        '.log-heading[aria-expanded="true"] .exercise-media img',
       );
-      await click(screen.getByRole("button", { name: "Como executar" }));
-      const guideDialog = screen.getByRole("dialog", { name });
-      expect(guideDialog.hasAttribute("data-fullscreen")).toBe(true);
-      const cue = within(guideDialog).getByRole("paragraph").textContent ?? "";
-      expect(cue).toMatch(/^[^.!?]+\.$/);
-      expect(cue.length).toBeLessThan(105);
-      expect(
-        within(guideDialog)
-          .getByRole("link", { name: "Guia completo do movimento" })
-          .getAttribute("href"),
-      ).toBe(`#/kit/hipertrofia/${guide}`);
-      await click(within(guideDialog).getByRole("button", { name: "Fechar" }));
+      expect(poses).toHaveLength(name === "Prancha" ? 1 : 2);
+      expect([...poses].every((img) => img.getAttribute("srcset")?.endsWith("-full.webp"))).toBe(
+        true,
+      );
     }
-    expect(screen.getByRole("textbox", { name: "Carga (kg)" }).getAttribute("placeholder")).toBe(
-      "sem carga",
-    );
+    expect(screen.queryByRole("button", { name: "Como executar" })).toBeNull();
   }, 15000);
 
-  it("moves Today from start to continue to review, and stays on A afterwards", async () => {
+  it("moves Today from start to continue to review, and keeps Workout A afterwards", async () => {
     renderApp("");
     await findTitle(/^Projeto Lithium$/);
     await goTo("#/anotar/treino");
@@ -240,18 +242,11 @@ describe("workout A", () => {
 
     await goTo(`#/anotar/treino/${draftId}`);
     for (let count = 2; count <= 12; count += 1) await logNextSet(count);
-    expect(await screen.findByText("Está tudo guardado.")).toBeTruthy();
+    expect(await screen.findByText("Treino registrado nesta visita.")).toBeTruthy();
     const [workout] = readStored()?.records ?? [];
     expect(workout).toMatchObject({ state: "finished", workout: "A" });
     expect(workout.exercises?.map((entry) => entry.sets.length)).toEqual([2, 2, 2, 2, 2, 2]);
-    expect(workout.exercises?.map((entry) => entry.sets[0].load)).toEqual([
-      12,
-      10,
-      25,
-      6,
-      6,
-      undefined,
-    ]);
+    expect(workout.exercises?.every((entry) => entry.sets[0].load == null)).toBe(true);
     // A prancha abre no piso da faixa, em segundos.
     expect(workout.exercises?.[5].sets).toEqual([{ reps: 20 }, { reps: 20 }]);
 
@@ -259,12 +254,11 @@ describe("workout A", () => {
     expect(getHref("Ver o treino de hoje")).toBe(`#/anotar/treino/${draftId}`);
     await goTo("#/anotar/treino");
     expect(await findTitle("Treino A")).toBeTruthy();
-    expect(screen.getByText("6 exercícios na sua ficha")).toBeTruthy();
   }, 30000);
 
   it("offers to continue when there is a draft today beside a finished workout", async () => {
     const today = getLocalDate();
-    seedRecords([buildWorkout("done-today", today, "finished", [{ load: 12, reps: 12 }])]);
+    await seedRecords([buildWorkout("done-today", today, "finished", [{ load: 12, reps: 12 }])]);
     renderApp("");
     await findTitle(/^Projeto Lithium$/);
     expect(getHref("Ver o treino de hoje")).toBe("#/anotar/treino/done-today");
@@ -288,12 +282,13 @@ describe("workout A", () => {
     await click(options.getByRole("button", { name: "Leg press 45°" }));
     // Sem histórico no substituto, não há carga de exemplo emprestada.
     expect(screen.getByRole("textbox", { name: "Carga (kg)" })).toHaveProperty("value", "");
-    await click(screen.getByRole("button", { name: "Como executar" }));
-    const guide = within(screen.getByRole("dialog", { name: "Leg press 45°" }));
-    expect(guide.getByRole("img", { name: /posição início/ })).toBeTruthy();
-    expect(guide.getByRole("img", { name: /posição fim/ })).toBeTruthy();
-    expect(guide.queryByRole("button", { name: /^(Início|Fim)$/ })).toBeNull();
-    await click(guide.getByRole("button", { name: "Fechar" }));
+    const images = document.querySelectorAll(
+      '.log-heading[aria-expanded="true"] .exercise-media img',
+    );
+    expect([...images].map((image) => image.getAttribute("srcset"))).toEqual([
+      "/execution/images/leg-press-45-1-full.webp",
+      "/execution/images/leg-press-45-2-full.webp",
+    ]);
     expect(window.location.hash).toBe("#/anotar/treino");
     await logNextSet(1);
     expect(readStored()?.records[0].exercises?.[0]).toMatchObject({
@@ -303,7 +298,7 @@ describe("workout A", () => {
   });
 
   it("asks the Rule of 12 practice question from the second workout on", async () => {
-    seedRecords([
+    await seedRecords([
       buildWorkout("older", "2026-01-05", "finished", [
         { load: 14, reps: 12 },
         { load: 14, reps: 12 },
@@ -334,7 +329,7 @@ describe("workout A", () => {
 describe("weight", () => {
   it("edits the same record, and removes it only after confirmation", async () => {
     renderApp("#/anotar/peso");
-    await findTitle(/Seu peso/);
+    await findTitle(/Peso/);
     const save = () => click(screen.getByRole("button", { name: "Salvar peso" }));
     fireEvent.change(screen.getByLabelText("Peso (kg)"), { target: { value: "72" } });
     await save();
@@ -355,20 +350,20 @@ describe("weight", () => {
 
 describe("records", () => {
   it("lists what was logged, hints only the last weight and filters by type", async () => {
-    seedRecords([
+    await seedRecords([
       buildWorkout("older", "2026-01-05", "finished", [{ load: 14, reps: 12 }]),
       { id: "weight", type: "peso", date: "2026-01-06", kg: 72.4, revision: 1 },
     ]);
     renderApp("#/registros");
     await findTitle(/Registro/);
-    const shortcuts = within(screen.getByRole("group", { name: "Anotar no seu dia" }));
+    const shortcuts = within(screen.getByRole("region", { name: "Anotar hoje" }));
     expect(
       shortcuts.getByRole("button", { name: "Peso", description: /^Último: 72,4 kg em / }),
     ).toBeTruthy();
     expect(
       shortcuts.getByRole("button", {
         name: "Dieta (bloqueado)",
-        description: "Registre suas refeições.",
+        description: /Registre suas refeições.*No app completo/,
       }),
     ).toBeTruthy();
     expect(screen.getByText("2 registros")).toBeTruthy();
@@ -390,7 +385,9 @@ describe("shared dialog", () => {
     ["a native close", (dialog) => dialog.close()],
   ])("closes on %s", async (_name, dismiss) => {
     renderApp("#/exercicios/agachar");
-    await click(await screen.findByRole("button", { name: /Padrão de movimento/ }, SLOW));
+    await click(
+      await screen.findByRole("button", { name: /Padrão de movimento|Trocar padrão/ }, SLOW),
+    );
     const dialog = screen.getByRole<HTMLDialogElement>("dialog", { name: "Escolher padrão" });
     await act(async () => dismiss(dialog));
     expect(screen.queryByRole("dialog", { name: "Escolher padrão" })).toBeNull();
@@ -416,7 +413,6 @@ describe("kit", () => {
   it.each([
     "#/kit",
     "#/kit/hipertrofia",
-    "#/kit/hipertrofia/modulo-05-dobradica",
     "#/kit/hipertrofia/modulo-03-treino-a",
     "#/kit/hipertrofia/__proto__",
     "#/kit/dieta",
@@ -430,97 +426,49 @@ describe("kit", () => {
   });
 });
 
-describe("copy never promises the visitor's data in EU", () => {
-  it("says the weight stays in this tab and offers EU as an example", async () => {
-    renderApp("#/anotar/peso");
-    await findTitle(/Seu peso/);
-    expect(screen.getByText("Na demo, o peso fica só nesta aba.")).toBeTruthy();
-    expect(
-      screen.getByText("No app completo, a aba EU acompanha a tendência do peso e das medidas."),
-    ).toBeTruthy();
-    expect(getHref("Ver um exemplo")).toBe("#/eu/corpo");
-  });
-
-  it("offers the evolution on Records as an example", async () => {
-    renderApp("#/registros");
-    await findTitle(/Registro/);
-    expect(getHref("Ver um exemplo de evolução")).toBe("#/eu");
-  });
-});
-
-describe("EU shows example data only", () => {
-  const visitorRecords = () => [
-    {
-      ...buildWorkout("visitor-workout", getLocalDate(), "finished", [{ load: 999, reps: 7 }]),
-      exercises: [{ name: "Movimento do visitante", unit: "reps", sets: [{ load: 999, reps: 7 }] }],
-    },
-    {
-      id: "visitor-weight",
-      type: "peso",
-      date: getLocalDate(),
-      kg: 213.7,
-      medidas: { cintura: 187.3 },
-      revision: 1,
-    },
-  ];
-
-  it.each([
-    ["#/eu", "Semana", "Quero meu placar"],
-    ["#/eu/corpo", "Corpo", "Quero acompanhar"],
-  ])("%s is labeled, read-only and never shows the visitor's data", async (hash, title, offer) => {
-    seedRecords(visitorRecords());
-    const stored = window.sessionStorage.getItem(DATA_KEY);
-    const { container } = renderApp(hash);
-    await findTitle(title);
-    expect(screen.getByText("(exemplo ilustrativo)")).toBeTruthy();
-    expect(screen.getByRole("button", { name: offer })).toBeTruthy();
-    expect(screen.getByRole("main").textContent).not.toMatch(
-      /999|213,7|187,3|Movimento do visitante/,
-    );
-    expect(container.querySelector("input, select, textarea, form")).toBeNull();
-    expect(container.querySelector('main a[href^="#/anotar"]')).toBeNull();
-    // O exemplo não é gravado por cima do que o visitante anotou.
-    expect(window.sessionStorage.getItem(DATA_KEY)).toBe(stored);
-  });
-
-  it("Corpo shows the invented history, not an empty panel", async () => {
-    renderApp("#/eu/corpo");
+describe("EU", () => {
+  it("shows sales copy in Corpo without exposing the visit's records or inputs", async () => {
+    await seedRecords([
+      buildWorkout("visit-workout", getLocalDate(), "finished", [{ load: 44, reps: 7 }]),
+      {
+        id: "visit-weight",
+        type: "peso",
+        date: getLocalDate(),
+        kg: 73.4,
+        medidas: { cintura: 83.5 },
+      },
+    ]);
+    const { track } = renderApp("#/eu");
+    await findTitle("Semana");
+    expect(screen.getByRole("heading", { name: "Esta semana" })).toBeTruthy();
+    await goTo("#/eu/corpo");
     await findTitle("Corpo");
-    expect(screen.getByRole("img", { name: /Peso por semana: \d semanas/ })).toBeTruthy();
-    expect(screen.getByText("Agachamento goblet")).toBeTruthy();
-    expect(window.sessionStorage.getItem(DATA_KEY)).toBeNull();
+    const main = screen.getByRole("main");
+    expect(main.textContent).not.toMatch(/73,4|83,5|Agachamento goblet/);
+    expect(main.querySelector("input, select, textarea, form")).toBeNull();
+    expect(main.querySelector('a[href^="#/anotar"]')).toBeNull();
+    expect(
+      within(main).getByRole("heading", { name: "Veja o que o treino está mudando." }),
+    ).toBeTruthy();
+    await expectLock(
+      within(main).getByRole("button", { name: "Desbloquear o app completo" }),
+      "profile",
+      track,
+    );
+    expect(window.sessionStorage.length).toBe(0);
   });
 
-  it("Vibe shows a single real video", async () => {
+  it("keeps Settings and the landing artwork in Vibe", async () => {
     renderApp("#/eu/vibe");
     await findTitle("Social Vibe");
-    const videos = within(screen.getByRole("main")).getAllByRole("link", {
-      name: /abre fora do app/,
-    });
-    expect(videos).toHaveLength(1);
-    // Nenhum outro link para o YouTube, com ou sem o aviso no nome.
-    const youtube = within(screen.getByRole("main"))
-      .getAllByRole("link")
-      .filter((link) => link.getAttribute("href")?.includes("youtube.com"));
-    expect(youtube).toEqual(videos);
-    // A seção travada é um h2 sob o único h1 da tela.
-    expect(screen.getByRole("heading", { level: 2, name: "Shorts, notícias e playlists" }));
-    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
-  });
-
-  it("Ajustes has only the paid-plan notice, one unlock button and the member link", async () => {
-    renderApp("#/eu/ajustes");
+    expect(
+      screen.getByText("Os canais de treino que você acompanha, reunidos num só lugar"),
+    ).toBeTruthy();
+    expect(document.querySelector('main img[src="/vibe/vibe-5.webp"]')).toBeTruthy();
+    expect(document.querySelector('main a[href*="youtube"]')).toBeNull();
+    await goTo("#/eu/ajustes");
     await findTitle("Ajustes");
-    const panel = within(screen.getByRole("region", { name: "ajustes" }));
-    expect(panel.getByRole("heading").textContent).toBe(
-      "Acesso exclusivo para quem tem o plano pago.",
-    );
-    expect(panel.getAllByRole("button").map((button) => button.textContent)).toEqual([
-      "Desbloquear o app completo",
-    ]);
-    expect(panel.getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual([
-      "https://app.lithium.app.br",
-    ]);
-    expect(panel.getByRole("link").textContent).toBe("Já sou membro → Entrar");
+    expect(screen.getByRole("button", { name: "Desbloquear o app completo" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: /Já sou membro/ })).toBeTruthy();
   });
 });

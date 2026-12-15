@@ -49,8 +49,16 @@ it("shows the demo to a visitor who has cookies, without reading them or leaving
   await act(async () => void (await import("../src/main.tsx")));
   await findTitle(/^Projeto Lithium$/);
 
-  expect(screen.getByText("MODO DEMO")).toBeTruthy();
+  expect(screen.queryByText("MODO DEMO")).toBeNull();
   expect(window.location.href).toBe(startUrl);
   expect(readCookie).not.toHaveBeenCalled();
   root.remove();
 }, 15000);
+
+// O método é uma página estática da demo: sem script inline (a CSP só aceita 'self') e sem endereço de fora.
+it("ships the method page as local code, with no inline script and no outside host", () => {
+  const html = readFileSync("metodo.html", "utf8");
+  expect(html).not.toMatch(/<script(?![^>]*\bsrc=)[^>]*>/);
+  expect(html).not.toMatch(/(?:src|href)="https?:/);
+  expect(html).toContain('src="/method/entry.jsx"');
+});

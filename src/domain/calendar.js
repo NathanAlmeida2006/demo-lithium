@@ -35,6 +35,19 @@ export function isValidDate(day) {
   return Number.isFinite(+date) && date.toISOString().slice(0, 10) === day;
 }
 /**
+ * Instante local no formato AAAA-MM-DDTHH:MM.
+ * @param {Date} date - Instante a converter.
+ * @returns {string} Data e relógio locais, separados por T.
+ */
+export const getLocalDateTime = (date) => getLocalDate(date) + "T" + getLocalClock(date);
+/**
+ * Relógio local no formato HH:MM.
+ * @param {Date} date - Instante a converter.
+ * @returns {string} Horas e minutos locais.
+ */
+export const getLocalClock = (date) =>
+  padTwoDigits(date.getHours()) + ":" + padTwoDigits(date.getMinutes());
+/**
  * As casas do mês `AAAA-MM`, de segunda a domingo: `null` é casa antes do dia 1.
  * @param {string} month - Mês em AAAA-MM.
  * @returns {Array<string|null>} Casas da semana, de segunda a domingo; null é casa antes do dia 1.

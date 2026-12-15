@@ -1,155 +1,431 @@
-/* ---------------------------------------------------------------------------
-   As sessões em cartaz (`screens/session/TelaSessao.jsx`, `screens/posters/`) como uma revista antiga (21/10/2026), cada página
-   um cartão 9:16 centrado na tela. Fundo sempre o --void do Sigilo (#09090b), nunca claro: o cartão
-   fixa os tokens escuros e não segue o tema Cartaz. Texto em osso, o acento do protocolo (`--highlight`: rubro, verde ou violeta) só em fio, capitular,
-   citação e título ≥ 24 px. Só as fontes do app: a Secundária (Big Shoulders Display) nas manchetes, títulos e rótulos,
-   a Terciária (IBM Plex Sans) no texto corrido; os ideogramas vêm do subconjunto Noto Sans JP. Toda medida está em `cqw` da largura do cartão.
-   --------------------------------------------------------------------------- */
-.cz-page {
-  height: 100%;
+/* Capa, miolo e fecho compartilham a mesma coluna de leitura. */
+.app-shell[data-foco] .app-body:has(.session-page) {
+  height: 100dvh;
+  min-height: 0;
+  padding-block: 0;
+}
+
+main:has(> .session-screen) {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.session-screen {
+  --reader-frame: 66rem;
+  --reader-gutter: clamp(var(--space-4), 4.8vw, var(--space-8));
+  --reader-bottom: calc(var(--target) + var(--space-4) + env(safe-area-inset-bottom));
+  position: relative;
   display: grid;
-  place-items: center;
-  container-type: size;
+  flex: 1;
+  min-height: 0;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  color: var(--bone);
+  background: var(--void);
+}
+
+.session-range {
+  padding-top: env(safe-area-inset-top);
+}
+
+.session-range .note-navigation {
+  margin-bottom: 0;
+}
+
+.session-range .record-small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.reader-footer {
+  position: absolute;
+  z-index: 2;
+  inset: auto 0 0;
+  padding-bottom: env(safe-area-inset-bottom);
+  border-top: var(--thread);
+  background: var(--surface-1);
+}
+
+.reader-bar {
+  display: grid;
+  gap: var(--space-3);
+  align-items: center;
+  min-height: var(--target);
+  max-width: var(--reader-frame);
+  margin-inline: auto;
+  padding-inline: var(--reader-gutter);
+}
+
+.reader-turn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--target);
+  min-height: var(--target);
+  gap: var(--space-2);
+  font-weight: 600;
+  color: var(--bone);
+}
+
+.reader-previous > svg {
+  rotate: 180deg;
+}
+
+.reader-controls {
+  grid-template-columns: 1fr minmax(0, auto) 1fr;
+  padding-block: var(--space-1);
+}
+
+.reader-controls > select {
+  min-height: var(--target);
+  max-width: 100%;
+  padding-inline: var(--space-3);
+  border: var(--thread);
+  border-radius: var(--radius-touch);
+  background: var(--surface-2);
+  color: var(--bone);
+  font: 600 var(--copy-small)/1.25 var(--font-tertiary);
+}
+
+.reader-turn {
+  border: 0;
+  border-radius: var(--radius-touch);
+  background: transparent;
+  padding-inline: var(--space-2);
+  justify-self: end;
+}
+
+.reader-turn[aria-disabled="true"] {
+  color: var(--silver);
+  opacity: 0.55;
+  cursor: default;
+}
+
+.reader-turn[aria-disabled="false"]:hover {
+  background: var(--surface-2);
+}
+
+.reader-previous {
+  justify-self: start;
+}
+
+.reader-turn > span {
+  display: none;
+}
+
+.ruler-session {
+  display: flex;
+  gap: var(--space-1);
+  max-width: var(--reader-frame);
+  margin-inline: auto;
+  padding-inline: var(--reader-gutter);
+}
+
+.ruler-session > span {
+  flex: 1;
+  height: var(--space-1);
+  background: var(--line);
+}
+
+.ruler-session > [data-reached] {
+  background: var(--silver);
+}
+
+.ruler-session > [data-current] {
+  background: var(--accent-interface);
+}
+
+/* Os gestos mudam a posição do carrossel, uma folha de altura inteira por vez. */
+.session-page {
+  position: relative;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  scroll-snap-type: y mandatory;
+  touch-action: pan-x pinch-zoom;
+}
+
+.session-page:focus-visible,
+.session-card:focus-visible {
+  outline-offset: -2px;
+}
+
+.session-card {
+  height: 100%;
+  min-height: 0;
+  overflow: clip;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+@media (min-width: 40rem) {
+  .reader-turn > span {
+    display: inline;
+  }
+}
+
+/* A capa volta ao cartaz da Home. Só o miolo reserva espaço para a navegação de leitura. */
+.session-cover {
+  display: grid;
+  align-items: stretch;
+}
+
+.session-cover .today-panel {
+  min-height: 0;
+}
+
+.session-cover .today-center {
+  position: static;
+}
+
+.session-cover .today-center > :not(.session-dumbbell) {
+  position: relative;
+  z-index: 2;
+}
+
+.session-cover .today-display {
+  font-size: min(
+    clamp(72px, 27vw, 240px),
+    calc((min(100vw, 1080px) - 2 * var(--breath-side)) / (var(--letters) * 0.5))
+  );
+}
+
+/* A mesma altura acomoda os acentos tanto nas quebras do cartaz quanto nas quebras do navegador. */
+.session-cover .today-display:has(.today-line + .today-line) {
+  line-height: 1.06;
+}
+
+.session-cover .today-line + .today-line.with-accent {
+  padding-top: 0;
+}
+
+@media (max-height: 37rem) {
+  .session-cover .today-panel {
+    padding-block: var(--space-3);
+  }
+
+  .session-cover .today-center,
+  .session-cover .today-action {
+    gap: var(--space-2);
+    padding-block: var(--space-2);
+  }
+
+  .session-cover .today-display {
+    font-size: min(
+      clamp(42px, 16dvh, 120px),
+      calc((min(100vw, 1080px) - 2 * var(--breath-side)) / (var(--letters) * 0.5))
+    );
+  }
+}
+
+/* Cada folha ocupa exatamente a área de leitura; a régua fica sobre a margem inferior. */
+.cz-page {
+  --sheet-width: 75rem;
+  --sheet-top: clamp(var(--space-4), 3.6dvh, var(--space-7));
+  --sheet-bottom: calc(var(--reader-bottom) + var(--space-2));
+  --sheet-folio: var(--space-6);
+  --accent: var(--accent-interface);
+  --thread: 1px solid var(--line);
+  padding: var(--sheet-top) var(--reader-gutter) var(--sheet-bottom);
+  background: var(--void);
+  color: var(--bone);
+  color-scheme: dark;
+  border-block-start: var(--thread);
 }
 
 .cz {
-  --void: #09090b;
-  --surface-1: #121215;
-  --line: #2c2c33;
-  --line-strong: #45454f;
-  --bone: #ededf0;
-  --silver: #8e8e9a;
-  --crimson: #d2202c;
-  --pest: #12a150;
-  --vigil: #8b5cf6;
-  --success: #35c46a;
-  --warning: #e8a317;
-  --highlight: var(--crimson);
-  --on-highlight: #fff;
-  --accent-interface: var(--highlight);
+  --highlight: var(--accent-interface);
+  --on-highlight: var(--on-accent);
   --heading: var(--font-secondary);
   --running: var(--font-tertiary);
-  position: relative;
-  width: min(100cqw, 100cqh * 9 / 16);
-  aspect-ratio: 9 / 16;
-  container-type: inline-size;
-  overflow: hidden;
-  background: var(--void);
-  color: var(--bone);
-  box-shadow: 0 0 0 1px var(--line);
-}
-
-/* O acento é o do protocolo (a mesma regra do shell): rubro na Hipertrofia, verde na Dieta, violeta no Sono; o texto sobre ele é branco no rubro e --void nos outros. */
-.app-shell[data-pilar="dieta"] .cz {
-  --highlight: var(--pest);
-  --on-highlight: var(--void);
-}
-.app-shell[data-pilar="sono"] .cz {
-  --highlight: var(--vigil);
-  --on-highlight: var(--void);
-}
-
-/* O fundo animado (`CampoDePontos`) fica atrás de tudo e um pouco apagado, para o texto mandar. */
-.cz .dot-field {
-  opacity: 0.75;
-}
-
-/* A palavra da fronteira acende no acento, como no manifesto da landing; as ainda apagadas ficam por conta de `.headline[data-acendendo]`. */
-.cz-impact .word--current {
-  color: var(--highlight);
-}
-
-/* A cabeça corrida no topo e o folio embaixo, como em toda página de revista. */
-.cz-head,
-.cz-folio {
-  position: absolute;
-  z-index: 1;
-  left: 10cqw;
-  right: 10cqw;
-}
-.cz-head {
-  top: 4.6cqw;
-  display: flex;
-  justify-content: space-between;
-  padding-bottom: 1.8cqw;
-  border-bottom: max(0.9cqw, 3px) double currentColor;
-  font: 600 max(3.1cqw, 12px) / 1 var(--font-secondary);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-}
-.cz-folio {
-  bottom: 4cqw;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 3cqw;
-  font: 700 5.6cqw / 1 var(--heading);
-}
-.cz-folio::before,
-.cz-folio::after {
-  content: "";
-  width: 12cqw;
-  height: 1px;
-  background: currentColor;
-  opacity: 0.6;
-}
-
-/* O miolo: respiro em cima para a cabeça, embaixo para o folio. Sem rolagem própria: uma página que rola por dentro rouba o gesto do carrossel (o conteúdo "escorregava" antes de a página trocar). Se passar, ocupa o respiro de baixo. */
-.cz-in {
-  position: relative;
-  z-index: 1;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) var(--sheet-folio);
+  width: min(100%, var(--sheet-width));
   height: 100%;
+  margin-inline: auto;
+  container-type: inline-size;
+}
+
+.cz-in {
+  --rhythm: clamp(var(--space-3), 2.2dvh, var(--space-5));
   display: flex;
   flex-direction: column;
-  padding: 13cqw 10cqw 11cqw;
-  overflow: hidden;
-  font: 400 max(3.6cqw, 14px) / 1.6 var(--running);
+  gap: var(--rhythm);
+  align-self: center;
+  width: 100%;
+  min-width: 0;
+  font: var(--weight-regular) var(--copy-normal) / 1.55 var(--running);
+  overflow-wrap: anywhere;
 }
-.cz-in > * {
-  flex-shrink: 0;
+
+.reader-block {
+  display: flow-root;
+  min-width: 0;
+  flex: none;
 }
+
 .cz-in :where(p, h1, h2, ul, figure, aside) {
   margin: 0;
 }
+
 .cz-in p {
-  text-align: justify;
-  hyphens: auto;
-  hyphenate-limit-chars: 7 3 3;
-}
-/* Palavra de impacto e chapa de exercício: sozinhas, no meio da página. */
-.cz-in:has(> :is(.cz-impact, .cz-slab, .cz-word)) {
-  justify-content: center;
+  text-align: left;
 }
 
-/* A regra de espaçamento, uma só para a página inteira: todo bloco filho do miolo respira `--rhythm` do anterior, e só
-   há quatro exceções, todas por relação: o título solta mais, o subtítulo se cola ao parágrafo que ele abre, um
-   parágrafo seguido de outro respira menos, e um subtítulo depois de texto respira mais. Nenhum bloco define margem própria. */
-.cz-in {
-  --rhythm: 5.5cqw;
+.cz-in .reader-block > :is(.cz-prose, .cz-initial, .cz-wide, p:not([class])) {
+  max-width: var(--measure-max);
+  hyphens: auto;
+  text-align: justify;
 }
-.cz-in > * + * {
-  margin-top: var(--rhythm);
+
+.cz-heading,
+.cz-headline,
+.cz-slab figcaption,
+.session-end h2 {
+  font: var(--weight-black) clamp(36px, 6vw, 56px) / 1.05 var(--heading);
+  text-transform: uppercase;
 }
-.cz-in > p + p {
-  margin-top: 4cqw;
+
+.cz-lead {
+  max-width: 55ch;
+  font-weight: var(--weight-semi);
+  text-wrap: pretty;
 }
-.cz-in > :is(.cz-sub, .cz-answer) + * {
-  margin-top: 3.5cqw;
+
+.cz-in .cz-note {
+  max-width: 58ch;
+  margin-inline-start: auto;
+  padding-block-start: var(--space-3);
+  border-block-start: var(--thread);
+  color: var(--silver);
+  font-size: var(--copy-normal);
+  line-height: 1.45;
 }
-.cz-in > * + .cz-sub {
-  margin-top: 7cqw;
+
+.cz-folio {
+  display: flex;
+  align-items: end;
+  gap: var(--space-3);
+  height: var(--sheet-folio);
+  font: 750 1.125rem/1 var(--heading);
+  font-variant-numeric: tabular-nums;
 }
-.cz-in > :is(.cz-heading, .cz-headline) + * {
-  margin-top: 6.5cqw;
+
+.cz-folio::before {
+  content: "";
+  flex: 1;
+  align-self: end;
+  height: 1px;
+  margin-block-end: 0.45em;
+  background: currentColor;
+  opacity: 0.36;
+}
+
+.cz-page[data-layout="feature"] {
+  border-block-start: 5px solid var(--accent-interface);
+}
+
+.cz-page[data-layout="feature"] .cz-headline,
+.cz-page[data-layout="guide"] .cz-heading {
+  padding-block-end: var(--space-3);
+  border-block-end: var(--thread);
+}
+
+.cz-page[data-layout="guide"] .cz-myth > * {
+  border-block-start: var(--thread);
+  background: transparent;
+}
+
+.cz-page[data-layout="data"]
+  .reader-block
+  > :is(dl, .cz-list, .cz-costs, .cz-week, .cz-scoreboard) {
+  padding-block: var(--space-3);
+  border-block: var(--thread);
+}
+
+.cz-word {
+  color: var(--highlight);
+  font: 800 clamp(2.75rem, min(18cqw, 16dvh), 8rem)/0.9 var(--heading);
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.cz-page[data-layout="plate"] .reader-block > :is(figure, .cz-building, .cz-display, .cz-triangle) {
+  margin-inline: auto;
+  max-width: min(100%, 62rem);
+}
+
+.cz-page[data-layout="impact"] .cz-impact:not([data-size]) {
+  font-size: clamp(1.5rem, min(calc(11cqw * var(--impact-scale)), 9dvh), 5.5rem);
+}
+
+/* O folio de medição tem a largura, a tipografia e os recuos da página real. */
+.reader-measure {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.reader-measure .cz {
+  display: block;
+  height: auto;
+}
+
+.reader-measure .cz-in {
+  align-self: auto;
+}
+
+.reader-expanded {
+  width: min(92vw, 54rem);
+  max-height: 85dvh;
+  padding: var(--space-5);
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y pinch-zoom;
+  border: var(--thread);
+  background: var(--surface-1);
+  color: var(--bone);
+}
+
+.reader-expanded::backdrop {
+  background: var(--background-modal);
+}
+
+.reader-expanded form {
+  margin-block-end: var(--space-5);
+}
+
+@media (min-width: 50rem) {
+  .cz-in :is(.cz-sheet, .cz-steps, .cz-rules, .cz-deck, .cz-week):has(> :nth-child(2)),
+  .cz-pairs li {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-6);
+  }
+
+  .cz-in .cz-list:has(> :nth-child(2)) {
+    columns: 2;
+    column-gap: var(--space-6);
+  }
+
+  .cz-in .cz-list > li {
+    break-inside: avoid;
+  }
 }
 
 /* Manchete e título: a Secundária grossa, em caixa alta, entre um fio grosso e um fio fino. */
-.cz-kanji,
-.cz-seal {
+.cz-kanji {
   font-family: "Noto Sans JP Kanji", "Noto Sans JP", "Hiragino Sans", "Yu Gothic", sans-serif;
   font-weight: 700;
   line-height: 1;
 }
+
 .cz-kanji[data-cor="acento"] {
   color: var(--highlight);
 }
@@ -158,19 +434,6 @@
   font-size: 6cqw;
   letter-spacing: 0.3em;
 }
-.cz-initial::first-letter {
-  float: left;
-  padding: 0.9cqw 1.5cqw 0 0;
-  color: var(--highlight);
-  font: 700 19cqw / 0.72 var(--heading);
-}
-.cz-wide strong {
-  font-weight: 700;
-}
-.session-page[data-sessao="s01-primeira-vitoria"] .cz-page[data-pagina="1"] .cz-in {
-  font-size: max(3.5cqw, 14px);
-}
-
 /* O sumário: o nome, os pontinhos e a página, no jeito do "Nesta edição". */
 .cz-list :is(button, a, div) {
   width: 100%;
@@ -180,7 +443,7 @@
   border: 0;
   background: none;
   color: inherit;
-  font: 400 max(6.6cqw, 14px) / 1 var(--heading);
+  font: 650 clamp(1.125rem, 6cqw, 2.375rem)/1.12 var(--heading);
   letter-spacing: 0.02em;
   text-transform: uppercase;
   text-align: left;
@@ -188,7 +451,7 @@
   cursor: pointer;
 }
 .cz-list div {
-  font-size: max(5.8cqw, 13px);
+  font-size: clamp(1rem, 5.8cqw, 2rem);
 }
 .cz-list i {
   flex: 1;
@@ -203,58 +466,53 @@
 }
 .cz-list :is(button, a):hover span,
 .cz-list :is(button, a):focus-visible span {
-  color: var(--highlight);
+  text-decoration: underline;
+  text-underline-offset: var(--space-1);
 }
 .cz-list :is(button, a):focus-visible {
   outline: 2px solid var(--highlight);
   outline-offset: 2px;
 }
 
-/* A palavra de impacto: o texto grande que acende palavra por palavra. */
+/* O impacto cresce com a largura da página e mantém o mesmo ritmo em telas de alturas diferentes. */
 .cz-impact {
-  font: 700 10cqw / 1.08 var(--heading);
-  letter-spacing: 0.025em;
+  font: 700 clamp(1.5rem, calc(9cqw * var(--impact-scale, 1)), 3rem)/1.08 var(--heading);
+  letter-spacing: 0.015em;
   text-transform: uppercase;
-  text-align: left !important;
-  hyphens: manual !important;
+  text-wrap: balance;
+}
+
+.cz-impact[data-align="left"] {
   text-wrap: pretty;
 }
-.cz-impact::before {
-  content: "";
-  display: block;
-  width: 16cqw;
-  height: 1.2cqw;
-  margin-bottom: 8cqw;
-  background: var(--highlight);
+
+.cz-impact[data-size="p"] {
+  font-size: clamp(1.25rem, 5.4cqw, 2rem);
+  line-height: 1.16;
 }
-/* Na sessão 01 o fio de abertura da palavra de impacto das páginas 3 e 7 vai de margem a margem. */
-.session-page[data-sessao="s01-primeira-vitoria"]
-  .cz-page:is([data-pagina="3"], [data-pagina="7"])
-  .cz-impact::before {
-  width: 100%;
-  height: 2.4cqw;
+
+.cz-slab {
+  --plate-photo-width: min(100%, 36dvh);
+  display: grid;
+  gap: var(--space-4);
+  align-items: center;
 }
-/* O tamanho vem do `Impacto` (`screens/posters/pecas.jsx`), sempre o maior que cabe. Dividindo a página com outras peças ele se justifica, para
-   as bordas baterem com as delas, e não leva o fio de abertura. */
-.cz-in > .cz-impact:not(:only-child) {
-  text-align: justify !important;
-  text-wrap: wrap;
+
+.cz-frame {
+  width: var(--plate-photo-width);
+  margin-inline: auto;
 }
-.cz-in > .cz-impact:not(:only-child)::before {
-  display: none;
+
+@media (min-width: 48rem) {
+  .cz-slab {
+    --plate-photo-width: 100%;
+    grid-template-columns: minmax(0, 44dvh) minmax(0, 1fr);
+    gap: var(--space-7);
+  }
 }
-/* Com o mesmo `:not(:only-child)` da regra de cima, para ganhar dela na especificidade. */
-.cz-in > .cz-impact.cz-impact--esq:not(:only-child) {
-  text-align: left !important;
-}
-/* O "p" fecha a página: pequeno e fixo, para não tirar o lugar do texto grande. */
-.cz-impact--p {
-  font-size: 6.5cqw;
-  line-height: 1.2;
-  letter-spacing: 0.02em;
-}
-.cz-impact--p::before {
-  display: none;
+
+.cz-building section {
+  max-width: 75ch;
 }
 
 /* A página de dúvidas: o carimbo no canto e o quadro "O que é falha?" emoldurado. */
@@ -267,16 +525,7 @@
   font-size: 7.5cqw;
 }
 
-/* A chapa do exercício: o quadro do vídeo, com a retícula de impressão, e a legenda embaixo. */
-.cz-frame::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle, var(--highlight) 0 28%, transparent 30%) 0 0 / 5cqw 5cqw;
-  mask-image: linear-gradient(160deg, #000 0%, transparent 62%);
-}
-/* Com a imagem do exercício o quadro leva o mesmo `Quadro` da tela de execução (FotoExercicio.jsx): as duas posições empilhadas, com transição de opacidade
-   (keyframes e animação em exercises.css), e perde o ponto e o triângulo de vídeo. Aqui a figura só preenche o quadro. */
+/* A foto da execução preenche a prancha. */
 .cz-frame .exercise-photo {
   display: grid;
   grid-template-rows: 100%;
@@ -291,10 +540,6 @@
   height: 100%;
   aspect-ratio: auto;
 }
-.cz-frame:has(img)::before,
-.cz-frame:has(img)::after {
-  content: none;
-}
 /* Movimento reduzido: as duas posições lado a lado, como na tela de execução. */
 @media (prefers-reduced-motion: reduce) {
   .cz-frame .exercise-photo[data-imagens="2"] {
@@ -303,34 +548,17 @@
     gap: 1px;
   }
 }
-.cz-frame::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 0;
-  height: 0;
-  translate: -35% -50%;
-  border-left: 9cqw solid currentColor;
-  border-block: 5.6cqw solid transparent;
-}
 .cz-slab > figcaption {
   display: flex;
   flex-direction: column;
-  gap: 2.5cqw;
-}
-.cz-order::before {
-  content: "";
-  width: 1.8cqw;
-  height: 1.8cqw;
-  background: var(--highlight);
+  gap: var(--space-3);
 }
 
 /* A ficha: itens soltos, um por linha, com o marcador que diz o que fazer com eles. "caixa" confere, "alerta" interrompe, "rol" só lista. */
 .cz-sheet {
   display: grid;
   grid-template-columns: 1fr;
-  column-gap: 5cqw;
+  column-gap: var(--space-6);
   padding: 0;
   list-style: none;
 }
@@ -339,37 +567,29 @@
 }
 .cz-sheet li {
   display: flex;
-  gap: 2.4cqw;
+  gap: var(--space-2);
   align-items: flex-start;
-  padding: 1.2cqw 0;
-  border-bottom: 1px solid var(--line-strong);
-  font-size: max(3.2cqw, 12.5px);
+  padding-block: var(--space-2);
+  border-block-start: var(--thread);
   line-height: 1.35;
 }
 .cz-sheet li::before {
   content: "";
   flex: none;
-  width: 3cqw;
-  height: 3cqw;
-  margin-top: 0.15em;
-  border: max(0.4cqw, 1.5px) solid currentColor;
-}
-.cz-sheet--rol li {
-  font-size: max(3.5cqw, 13px);
+  width: 0.75em;
+  height: 0.75em;
+  margin-top: 0.25em;
+  border: 1px solid currentColor;
 }
 .cz-sheet--rol li::before {
-  width: 1.8cqw;
-  height: 1.8cqw;
+  width: 0.5em;
+  height: 0.5em;
   margin-top: 0.4em;
   border: 0;
   background: var(--highlight);
 }
 .cz-sheet--alerta {
-  padding-block: 2cqw;
-  border-block: 0.8cqw solid var(--highlight);
-}
-.cz-sheet--alerta li {
-  font-size: max(3.3cqw, 13px);
+  border-block-end: var(--thread);
 }
 .cz-sheet--alerta li::before {
   border-color: var(--highlight);
@@ -377,85 +597,476 @@
 }
 
 .cz-sheet[data-grande] li {
-  gap: 3cqw;
-  padding: 2.2cqw 0;
-  font-size: max(3.9cqw, 14px);
-  line-height: 1.4;
-}
-.cz-sheet[data-grande] li::before {
-  width: 3.8cqw;
-  height: 3.8cqw;
-  margin-top: 0.1em;
+  padding-block: var(--space-3);
+  font-size: var(--copy-medium);
 }
 .cz-sheet[data-grande="xl"] li {
-  gap: 3.4cqw;
-  padding-block: 2.4cqw;
-  font-size: max(4.2cqw, 15px);
-  line-height: 1.4;
-}
-.cz-sheet[data-grande="xl"] li::before {
-  width: 4.2cqw;
-  height: 4.2cqw;
+  font-weight: var(--weight-semi);
 }
 
 /* O visor: o quadro da foto, com os cantos de enquadramento e o ponto de gravar no acento. */
-.cz-display::before {
-  content: "";
-  position: absolute;
-  top: 4.5cqw;
-  left: 4.5cqw;
-  width: 2.6cqw;
-  height: 2.6cqw;
-  border-radius: 50%;
-  background: var(--highlight);
-}
 .cz-display p {
   margin: 0;
   text-align: center !important;
   hyphens: manual !important;
 }
 
-/* O baralho: cartas de "o que o protocolo dá", cada uma com o que o feed dá, riscado. */
-.cz-deck li {
-  padding: 2.4cqw 4cqw;
-  border-left: 0.9cqw solid var(--highlight);
-  background: var(--surface-1);
-}
-.cz-deck h3 {
+/* As etiquetas: o que foi comparado, em linha, e a legenda embaixo. */
+.cz-tags ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2cqw;
   margin: 0;
-  font: 700 5.6cqw / 1.05 var(--heading);
+  padding: 0;
+  list-style: none;
+}
+.cz-tags li {
+  padding: 1.6cqw 3cqw;
+  border: max(0.4cqw, 1.5px) solid var(--line-strong);
+  font: 700 5cqw / 1 var(--heading);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+.cz-tags p {
+  margin-top: 2.6cqw;
+  font-size: max(3.4cqw, 13px);
+  line-height: 1.45;
+  text-align: left !important;
+  hyphens: manual !important;
+  opacity: 0.85;
+}
+
+/* As regras de "se... então...": a condição pequena e o que fazer grande, num cartão com o fio do acento. */
+.cz-rules {
+  display: flex;
+  flex-direction: column;
+  gap: 3cqw;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cz-rules li {
+  padding-block-start: var(--space-3);
+  border-block-start: var(--thread);
+}
+.cz-rules p {
+  margin: 0;
+  line-height: 1.45;
+  text-align: left !important;
+  hyphens: manual !important;
+  opacity: 0.85;
+}
+.cz-rules b {
+  display: block;
+  margin-top: var(--space-2);
+  font-size: var(--copy-medium);
+}
+
+/* O ranking de custo: posição, nome e preço em cima, e a barra da faixa de preço numa régua; os primeiros no acento. */
+.cz-costs ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cz-costs li {
+  padding-block: var(--space-3);
+  border-block-end: var(--thread);
+}
+.cz-costs li > div:first-child {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+.cz-costs li > div:first-child span {
+  color: var(--silver);
+}
+.cz-costs b {
+  flex: 1;
+  font-weight: 700;
+}
+.cz-costs em {
+  font-style: normal;
+  color: var(--silver);
+  font-variant-numeric: tabular-nums;
+}
+.cz-costs-track i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: var(--silver);
+}
+.cz-costs [data-top] .cz-costs-track i {
+  background: var(--highlight);
+}
+.cz-costs > p {
+  display: flex;
+  justify-content: space-between;
+  margin: 1.6cqw 0 0;
+  font-size: var(--copy-small);
+  color: var(--silver);
+  text-align: left !important;
+}
+
+/* O que é e o que não é: a lista do "é" com marcador cheio no acento, a do "não é" riscada, apagada e com marcador vazio. */
+.cz-contrast h3 {
+  margin: 0 0 1.6cqw;
+  font: 700 7.4cqw / 1 var(--heading);
   letter-spacing: 0.02em;
   text-transform: uppercase;
 }
-.cz-deck p {
-  margin-top: 1cqw;
-  font-size: max(3.4cqw, 13px);
+.cz-contrast ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cz-contrast li {
+  display: flex;
+  align-items: baseline;
+  gap: 2.6cqw;
+  padding: 1.3cqw 0;
+  border-bottom: 1px solid var(--line-strong);
+  font-size: clamp(0.9375rem, 3.7cqw, 1.25rem);
+  line-height: 1.35;
+}
+.cz-contrast li::before {
+  content: "";
+  flex: none;
+  width: 2.2cqw;
+  height: 2.2cqw;
+  border: max(0.4cqw, 1.5px) solid var(--highlight);
+  background: var(--highlight);
+}
+.cz-contrast [data-lado="nao"] li {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+.cz-contrast [data-lado="nao"] li::before {
+  background: transparent;
+  border-color: currentColor;
+}
+
+/* O placar da semana: sete quadradinhos, os da meta cheios no acento e os outros tracejados. */
+.cz-scoreboard ol {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 1.4cqw;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cz-scoreboard li {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border: max(0.5cqw, 2px) dashed var(--line-strong);
+  font: 700 max(3.4cqw, 12px) / 1 var(--heading);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.cz-scoreboard [data-verde] {
+  border: 0;
+  background: var(--highlight);
+  color: var(--on-highlight);
+}
+.cz-scoreboard p {
+  margin-top: 3cqw;
+  font-size: clamp(0.9375rem, 3.6cqw, 1.25rem);
+  line-height: 1.45;
+  text-align: left !important;
+  hyphens: manual !important;
+}
+
+/* O triângulo dos três protocolos: o protocolo atual com o ponto cheio no acento, os outros dois como links com o ponto vazio. */
+.cz-triangle polygon {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+.cz-triangle circle {
+  fill: var(--void);
+  stroke: var(--bone);
+  stroke-width: 2;
+}
+.cz-triangle circle[data-atual] {
+  fill: var(--highlight);
+  stroke: var(--highlight);
+}
+.cz-triangle text {
+  fill: var(--bone);
+}
+.cz-triangle a {
+  cursor: pointer;
+}
+.cz-triangle a:hover circle,
+.cz-triangle a:focus-visible circle {
+  stroke: var(--highlight);
+}
+.cz-triangle a:focus-visible {
+  outline: 2px solid var(--highlight);
+  outline-offset: 4px;
+}
+
+/* A chamada grande para outra trilha: um bloco com o fio do acento, o protocolo pequeno em cima e o nome grande embaixo. */
+.cz-callout span {
+  display: block;
+  font: 600 max(3.4cqw, 12px) / 1 var(--font-secondary);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+.cz-callout b {
+  display: block;
+  margin-top: 1.6cqw;
+  font: var(--weight-black) var(--heading-screen) / 1.05 var(--heading);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.cz-callout:hover b,
+.cz-callout:focus-visible b {
+  text-decoration: underline;
+}
+.cz-callout:focus-visible {
+  outline: 2px solid var(--highlight);
+  outline-offset: 3px;
+}
+
+/* Os passos de um gesto: o número grande no acento (é uma sequência), o nome do passo e o que fazer. */
+.cz-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 3cqw;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cz-steps li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: start;
+  padding-block-start: var(--space-3);
+  border-block-start: var(--thread);
+}
+.cz-steps b {
+  font: var(--weight-black) var(--data-size) / 1 var(--heading);
+  color: var(--highlight);
+}
+.cz-steps h3 {
+  margin: 0;
+  font-size: var(--copy-medium);
+}
+.cz-steps p {
+  margin-top: var(--space-2);
+  line-height: 1.45;
+  text-align: left !important;
+  hyphens: manual !important;
+}
+
+/* O erro comum, riscado, e a autocorreção: um quadro só, com o fio apagado e o rótulo na própria linha. */
+.cz-error {
+  padding: 3.5cqw 4cqw;
+  border-left: 0.9cqw solid var(--line-strong);
+  background: var(--surface-1);
+}
+.cz-error p {
+  margin: 0;
+  font-size: clamp(0.9375rem, 3.6cqw, 1.25rem);
+  line-height: 1.45;
+  text-align: left !important;
+  hyphens: manual !important;
+}
+.cz-error p + p {
+  margin-top: 2cqw;
+}
+.cz-error b {
+  display: inline-block;
+  margin-right: 2cqw;
+  font: 600 max(3.1cqw, 12px) / 1 var(--font-secondary);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+.cz-error s {
+  opacity: 0.7;
+}
+
+/* O prato visto de cima, desenhado em SVG: borda dupla, fundo e quatro quartos com o nome escrito neles; a mistura, solta, no acento. */
+.cz-plate {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7cqw;
+}
+:is(.cz-plate svg, .cz-triangle) {
+  width: min(100%, 48dvh);
+  height: auto;
+  overflow: visible;
+}
+.cz-plate-edge {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 1.6;
+}
+.cz-plate-background {
+  fill: var(--surface-1);
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.cz-plate path {
+  stroke: var(--void);
+  stroke-width: 5;
+  stroke-linejoin: round;
+}
+.cz-plate g[data-cor="mistura"] path {
+  fill: var(--highlight);
+}
+.cz-plate g[data-cor="feijao"] path {
+  fill: var(--silver);
+}
+.cz-plate g[data-cor="arroz"] path {
+  fill: var(--bone);
+}
+.cz-plate g[data-cor="salada"] path {
+  fill: var(--line-strong);
+}
+.cz-plate text {
+  fill: var(--void);
+}
+.cz-plate g[data-cor="mistura"] text {
+  fill: var(--on-highlight);
+}
+.cz-plate g[data-cor="salada"] text {
+  fill: var(--bone);
+}
+.cz-plate-name {
+  font: 700 12px / 1 var(--heading);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.cz-plate-detail {
+  font: 400 6.6px / 1 var(--running);
+}
+.cz-plate figcaption {
+  max-width: var(--measure-max);
+  text-align: center;
+  color: var(--silver);
+}
+
+/* A fala pronta: um quadro grande de citação, com o fio do acento. */
+.cz-speech {
+  margin: 0;
+  padding: var(--space-4) var(--space-5);
+  border-left: 0.9cqw solid var(--highlight);
+  background: var(--surface-1);
+  font-size: clamp(1rem, 4.2cqw, 1.75rem);
+  line-height: 1.5;
+  text-align: left;
+  hyphens: manual;
+}
+
+/* O prédio: o andar de baixo é o mais largo e cheio no acento, o do meio leva o contorno do acento e o de cima fica tracejado e apagado. */
+.cz-building section {
+  padding: var(--space-2) var(--space-4);
+  text-align: left;
+}
+.cz-building h3 {
+  margin: 1cqw 0 0;
+  font: 700 clamp(1.375rem, 6.5cqw, 2.625rem)/1 var(--heading);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.cz-building p {
+  margin-top: var(--space-2);
   line-height: 1.5;
   text-align: left !important;
+  hyphens: manual !important;
 }
-.cz-deck s {
+.cz-building .cz-label {
+  margin: 0;
+}
+.cz-building [data-andar="3"] {
+  width: 76%;
+  border: max(0.4cqw, 1.5px) dashed var(--line-strong);
+  opacity: 0.75;
+}
+.cz-building [data-andar="2"] {
+  width: 88%;
+  border: max(0.6cqw, 2px) solid var(--highlight);
+  background: var(--surface-1);
+}
+.cz-building [data-andar="1"] {
+  width: 100%;
+  background: var(--highlight);
+  color: var(--on-highlight);
+}
+
+/* O baralho: cartas de "o que o protocolo dá", cada uma com o que o feed dá, riscado. */
+.cz-deck li {
+  padding-block-start: var(--space-3);
+  border-block-start: var(--thread);
+}
+.cz-deck h3 {
+  margin: 0;
+  font-size: var(--copy-medium);
+}
+.cz-deck p {
+  margin-top: var(--space-2);
+}
+.cz-deck :is(s, small) {
   display: block;
-  margin-top: 1.2cqw;
-  font-size: max(3cqw, 12px);
+  margin-top: var(--space-2);
   line-height: 1.4;
-  opacity: 0.65;
+  color: var(--silver);
 }
 
 /* A palavra gigante, sozinha na página, e a legenda embaixo dela. */
 
 /* Os números crus: o dado grande e o que ele conta, num fio de acento. */
 .cz-numbers > div {
-  padding-top: 2cqw;
-  border-top: max(0.5cqw, 2px) solid var(--highlight);
+  padding-block-start: var(--space-3);
+  border-block-start: var(--thread);
 }
 .cz-numbers dt {
-  font: 700 11cqw / 1 var(--heading);
-  letter-spacing: 0.01em;
+  font: var(--weight-black) clamp(40px, 5vw, 72px) / 1 var(--heading);
+  font-variant-numeric: tabular-nums;
 }
 .cz-numbers dd {
-  margin: 1cqw 0 0;
-  font-size: max(3.4cqw, 13px);
+  margin: var(--space-2) 0 0;
+  color: var(--silver);
   line-height: 1.35;
+}
+
+/* A pilha: poucas linhas grandes, uma sobre a outra, cada uma num fio; a última fecha a ideia no acento. */
+.cz-stack {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cz-stack li {
+  padding: 2.6cqw 0;
+  border-bottom: max(0.4cqw, 1.5px) solid var(--line-strong);
+  font: 700 clamp(1.5rem, 7cqw, 3.25rem)/1 var(--heading);
+  letter-spacing: 0.015em;
+  text-transform: uppercase;
+}
+.cz-stack[data-tam="m"] li {
+  font-size: clamp(1.375rem, 7cqw, 2.75rem);
+  line-height: 1.05;
+}
+.cz-stack[data-tam="p"] li {
+  padding-block: 1.8cqw;
+  font-size: clamp(1.25rem, 6.6cqw, 2.5rem);
+  line-height: 1.05;
+}
+.cz-stack li:last-child {
+  border-bottom-color: var(--highlight);
+  color: var(--bone);
+}
+.cz-stack[data-liso] li:last-child {
+  border-bottom-color: var(--line-strong);
+  color: inherit;
 }
 
 /* O mito: o que dizem, riscado e apagado, sobre o que acontece, em destaque e com o fio do acento. */
@@ -476,28 +1087,28 @@
 .cz-myth-fact {
   border-left: 0.9cqw solid var(--highlight);
   background: var(--surface-1);
-  font-size: max(3.6cqw, 14px);
+  font-size: clamp(0.9375rem, 3.6cqw, 1.25rem);
   line-height: 1.55;
 }
 .cz-myth-fact strong {
   display: block;
   margin-bottom: 1.5cqw;
   color: var(--highlight);
-  font: 700 8cqw / 1.05 var(--heading);
+  font: 700 clamp(1.5rem, 8cqw, 3rem)/1.05 var(--heading);
   letter-spacing: 0.02em;
   text-transform: uppercase;
 }
 .cz-myth[data-grande] > * {
-  padding: 4.5cqw 5cqw;
+  padding: var(--space-5);
 }
 .cz-myth[data-grande] .cz-myth-say {
-  font-size: max(5cqw, 15px);
+  font-size: clamp(1rem, 5cqw, 1.5rem);
 }
 .cz-myth[data-grande] .cz-myth-fact {
-  font-size: max(4.2cqw, 15px);
+  font-size: clamp(1rem, 4.2cqw, 1.375rem);
 }
 .cz-myth[data-grande] .cz-myth-fact strong {
-  font-size: 9.5cqw;
+  font-size: clamp(1.5rem, 9.5cqw, 3.25rem);
   margin-bottom: 2cqw;
 }
 .cz-label {
@@ -516,63 +1127,212 @@
 }
 .cz-data > div {
   display: grid;
-  grid-template-columns: 34cqw 1fr;
+  grid-template-columns: minmax(0, 34%) minmax(0, 1fr);
   align-items: center;
   gap: 4cqw;
-  padding: 3cqw 0;
-  border-bottom: 1px solid var(--line-strong);
-}
-.cz-data > div:last-child {
-  border-bottom: max(0.8cqw, 3px) solid var(--highlight);
+  padding-block: var(--space-4);
+  border-block-end: var(--thread);
 }
 .cz-data dt {
-  font: 700 13cqw / 1 var(--heading);
-  letter-spacing: 0.01em;
+  font: var(--weight-black) var(--data-size) / 1 var(--heading);
   text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
 }
 .cz-data > div:last-child dt {
   color: var(--highlight);
 }
 .cz-data[data-compacto] > div {
-  padding-block: 2.4cqw;
+  padding-block: var(--space-3);
 }
 .cz-data[data-compacto] dt {
-  font-size: 10cqw;
+  font-size: clamp(1.5rem, 6cqw, 2.5rem);
 }
 .cz-data[data-numeros] dt {
-  font-size: 24cqw;
-  line-height: 0.9;
+  font-size: clamp(40px, 5vw, 72px);
 }
 .cz-data dd {
   margin: 0;
-  font-size: max(3.7cqw, 14px);
+  color: var(--silver);
   line-height: 1.45;
 }
 
 /* Os números crus em três colunas, quando são três. */
 .cz-numbers[data-colunas="3"] dt {
-  font-size: 10cqw;
+  font-size: clamp(1.5rem, 8cqw, 4.5rem);
 }
 
-/* As cartas com uma linha miúda embaixo (o setup, a ressalva). */
-.cz-deck small {
-  display: block;
-  margin-top: 1.2cqw;
-  font-size: max(3cqw, 12px);
-  line-height: 1.4;
-  opacity: 0.75;
+/* A semana: um dia por linha; o treino em destaque, o dia livre apagado, o opcional tracejado. */
+.cz-week {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cz-week li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 3cqw;
+  padding: 2cqw 0;
+  border-bottom: 1px solid var(--line-strong);
+  font: 700 clamp(1.1875rem, 6cqw, 2rem)/1.1 var(--heading);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.cz-week b {
+  font-weight: 700;
+}
+.cz-week [data-tipo="treino"] {
+  border-bottom-color: var(--highlight);
+}
+.cz-week [data-tipo="livre"] {
+  color: var(--silver);
+  font-weight: 400;
+}
+.cz-week [data-tipo="opcional"] {
+  border-bottom-style: dashed;
+}
+
+/* As fases: a régua das semanas (cada fase com o seu preenchimento) e uma faixa por fase, com o fio da mesma cor. */
+.cz-ruler {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 0.8cqw;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cz-ruler li {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border: max(0.4cqw, 1.5px) solid var(--line-strong);
+  font: 700 max(3cqw, 11px) / 1 var(--heading);
+}
+.cz-ruler li[data-inicio] {
+  margin-left: 1.6cqw;
+}
+.cz-ruler [data-fase="2"] {
+  border-color: var(--bone);
+  background: var(--bone);
+  color: var(--void);
+}
+.cz-ruler [data-fase="3"] {
+  border-color: var(--highlight);
+  background: var(--highlight);
+  color: var(--on-highlight);
+}
+.cz-ruler [data-marco] {
+  border-color: var(--highlight);
+  background: var(--highlight);
+  color: var(--on-highlight);
+}
+.cz-ranges {
+  gap: 3cqw;
+}
+.cz-ranges li {
+  padding: 2.4cqw 4cqw;
+  border-left-color: var(--line-strong);
+}
+.cz-ranges [data-fase="2"] {
+  border-left-color: var(--bone);
+}
+.cz-ranges [data-fase="3"] {
+  border-left-color: var(--highlight);
+}
+.cz-ranges li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  column-gap: 3cqw;
+}
+.cz-ranges p {
+  grid-column: 1 / -1;
+}
+.cz-ranges small {
+  margin: 0;
 }
 
 /* O rótulo de grupo cola na lista que ele abre. */
-.cz-in > .cz-label {
+.cz-in .cz-label {
   margin-bottom: 0;
 }
-.cz-in > .cz-label + * {
+.cz-in .cz-label + * {
   margin-top: 2cqw;
 }
 
-.cz-note a {
+/* A decisão: a pergunta no alto e os dois caminhos, o "sim" com o fio do acento e o "não" apagado. */
+.cz-decision [data-ramo] {
+  padding: 2.6cqw 4cqw;
+  background: var(--surface-1);
+  border-left: 0.9cqw solid var(--line-strong);
+}
+.cz-decision [data-ramo="sim"] {
+  border-left-color: var(--highlight);
+}
+.cz-decision b {
+  display: block;
+  font-size: var(--copy-medium);
+}
+.cz-decision [data-ramo="sim"] b {
   color: var(--highlight);
+}
+.cz-decision [data-ramo="nao"] {
+  opacity: 0.85;
+}
+.cz-decision [data-ramo] p {
+  margin-top: var(--space-2);
+  line-height: 1.5;
+  text-align: left !important;
+}
+
+/* O placar semanal: o número grande na cor da semana, e o nome dela escrito (a cor nunca fala sozinha). */
+.cz-traffic-light {
+  display: flex;
+  flex-direction: column;
+  gap: 5.5cqw;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cz-traffic-light li {
+  display: grid;
+  grid-template-columns: 24cqw 1fr;
+  align-items: center;
+  gap: 3cqw;
+  padding: var(--space-4);
+  border-left: 0.9cqw solid var(--line-strong);
+  background: var(--surface-1);
+}
+.cz-traffic-light [data-cor="green"] {
+  border-left-color: var(--success);
+}
+.cz-traffic-light [data-cor="yellow"] {
+  border-left-color: var(--warning);
+}
+.cz-traffic-light b {
+  font: 700 clamp(2.3rem, 18cqw, 5rem)/0.9 var(--heading);
+}
+.cz-traffic-light [data-cor="green"] b {
+  color: var(--success);
+}
+.cz-traffic-light [data-cor="yellow"] b {
+  color: var(--warning);
+}
+.cz-traffic-light h3 {
+  margin: 0;
+  font: 700 7cqw / 1.05 var(--heading);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.cz-traffic-light p {
+  margin-top: 1cqw;
+  font-size: clamp(0.9375rem, 3.6cqw, 1.25rem);
+  line-height: 1.5;
+  text-align: left !important;
+}
+
+.cz-note a {
+  color: var(--bone);
   text-underline-offset: 0.2em;
 }
 .cz-note a:focus-visible {
@@ -587,90 +1347,76 @@
   list-style: none;
 }
 .cz-pairs li {
-  padding: 2.6cqw 0;
-  border-bottom: 1px solid var(--line-strong);
-  font: 700 5.8cqw / 1.25 var(--heading);
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
+  display: grid;
+  gap: var(--space-2);
+  padding-block: var(--space-3);
+  border-block-start: var(--thread);
 }
 .cz-pairs span {
   display: flex;
   align-items: baseline;
-  gap: 2.4cqw;
+  gap: var(--space-2);
 }
 .cz-pairs span::before {
   content: "";
   flex: none;
-  width: 1.8cqw;
-  height: 1.8cqw;
-  border: max(0.4cqw, 1.5px) solid var(--highlight);
+  width: 0.5em;
+  height: 0.5em;
+  border: 1px solid var(--highlight);
 }
 .cz-pairs span + span::before {
   background: var(--highlight);
 }
 
-/* A última página, a ficha de fechamento: a cabeça corrida das outras páginas, o nome da sessão
-   e as saídas ancoradas embaixo. O acento aparece uma vez só, no botão que fecha a sessão (e no quadradinho do kicker). */
-.session-end {
-  justify-content: space-between;
-  padding-top: 19cqw;
+/* As pontes para os outros protocolos: o título da carta é o link. */
+.cz-bridges h3 a {
+  color: inherit;
+  text-decoration: none;
 }
-.cz-closing-kicker {
-  display: flex;
-  align-items: center;
-  gap: 2.4cqw;
-  color: var(--silver);
-  text-align: left !important;
-  font: 600 max(3.1cqw, 12px) / 1 var(--font-secondary);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+.cz-bridges h3 a:hover,
+.cz-bridges h3 a:focus-visible {
+  text-decoration: underline;
 }
-.cz-closing-kicker::before {
-  content: "";
-  flex: none;
-  width: 2.4cqw;
-  height: 2.4cqw;
-  background: var(--highlight);
-}
-.cz-closing-heading {
-  margin-top: 5cqw;
-  font: 800 14cqw / 0.94 var(--heading);
-  letter-spacing: 0.01em;
-  text-transform: uppercase;
-  text-wrap: balance;
-  overflow-wrap: anywhere;
-}
-.cz-closing-actions {
-  display: flex;
-  flex-direction: column;
-  gap: max(3cqw, 12px);
-}
-.cz-closing-actions .button {
-  width: 100%;
-  min-height: max(13.5cqw, 52px);
-}
-.cz-closing-actions .error {
-  text-align: left;
-}
-.cz-closing-sources {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 3cqw;
-  min-height: max(12cqw, 48px);
-  margin-bottom: 2cqw;
-  padding-inline: 0;
-  border-block: 1px solid var(--line);
-  color: var(--bone);
-  font: 600 max(4.4cqw, 17px) / 1.1 var(--font-secondary);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-.cz-closing-sources:hover {
-  background: var(--surface-1);
-  border-color: var(--line-strong);
-}
-.cz-closing-sources:focus-visible {
+.cz-bridges h3 a:focus-visible {
   outline: 2px solid var(--highlight);
   outline-offset: 2px;
+}
+
+/* O fecho usa o mesmo papel da reportagem, com um fio na cor da trilha. */
+.cz.session-end {
+  grid-template-rows: minmax(0, 1fr);
+  padding-block-start: var(--space-5);
+  border-block-start: 4px solid var(--highlight);
+}
+
+.reader-end-mark {
+  display: grid;
+  place-items: center;
+  width: var(--target);
+  height: var(--target);
+  border: 1px solid var(--highlight);
+}
+
+.reader-end-copy {
+  color: var(--silver);
+}
+
+.reader-end-actions {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.reader-end-actions > .reader-action {
+  justify-content: space-between;
+  min-height: calc(var(--target) + var(--space-2));
+  border-radius: var(--radius-touch);
+  font: 650 var(--copy-normal)/1.2 var(--font-tertiary);
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.reader-end-actions > .reader-action:hover:not(:disabled) {
+  border-color: var(--bone);
+  background: var(--bone);
+  color: var(--surface-1);
 }

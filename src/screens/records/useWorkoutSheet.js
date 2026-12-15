@@ -1,5 +1,5 @@
 import { parseDecimal } from "../../domain/numbers.js";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { REMOVE, updateRecord } from "../../data/infra/repository.ts";
 import { useDraft } from "../../components/ui/useDraft.js";
 import { useContent } from "../../components/ui/useContent.js";
@@ -7,39 +7,37 @@ import { getLoggedSets } from "../../domain/indicators.js";
 import { getLocalTimeZone } from "../../domain/calendar.js";
 import { findSeriesProblem, WORKOUT_SET_LIMIT_ERROR } from "../../domain/records.js";
 import {
+  DEMO_PHASE,
+  DEMO_WORKOUT,
   PROTOCOL,
   getLoggedExercise,
   logSet,
   undoLastSet,
   finishWorkout,
   getCurrentExerciseIndex,
-  getCurrentPhase,
   getWorkoutSheet,
   getProposedSet,
-  getNextWorkout,
   swapMovement,
   getSetUnit,
 } from "../../domain/workout.js";
 import { buildLink } from "../../components/ui/format.js";
-import { scrollToTarget } from "../../sensory/scroll.js";
 import { trackFirstInteraction } from "../../lib/tracking.ts";
+import { scrollToTarget } from "../../sensory/scroll.js";
 
 /** @typedef {import("../../domain/workout.js").SheetExercise} SheetExercise */
 /** @typedef {import("../../domain/workout.js").Movement} Movement */
 /** @typedef {import("../../domain/workout.js").WorkoutPlan} WorkoutPlan */
-/** @typedef {import("../../domain/workout.js").WorkoutLetter} WorkoutLetter */
 /** @typedef {import("../../domain/records.js").WorkoutRecord} WorkoutRecord */
-/** @typedef {import("../../domain/records.js").UserRecord} UserRecord */
 /** @typedef {import("../../domain/records.js").UserData} UserData */
 /** @typedef {import("../../domain/records.js").LoggedSet} LoggedSet */
 /** @typedef {import("../../domain/workout.js").WorkoutSheet} WorkoutSheet */
-/** @typedef {import("../../domain/records.js").UserRecord & {revision: number}} StoredRecord */
+/** @typedef {import("../../data/infra/repository.ts").StoredRecord} StoredRecord */
 
 /**
  * Estado e orquestração da ficha do treino. A tela só compõe o JSX a partir do que este hook devolve.
- * Chaves devolvidas: `loadState` (conteúdo do protocolo), `plan`, `sheet` (ficha da vez), `record` (treino gravado),
- * `letter`, `phase`, `error` (mensagem da ficha), `rest` (descanso em curso), `substituting` (exercício com a troca aberta),
- * `openIndex` (exercício aberto, -1 se nenhum), e as funções `logged`, `doneSetsOf`, `movementOf`, `proposal`, `choose`, `finish` e `actionsOf`.
+ * Chaves devolvidas: `loadState` (conteúdo do protocolo), `sheet` (ficha), `record` (treino gravado),
+ * `error` (mensagem da ficha), `rest` (descanso em curso), `substituting` (exercício com a troca aberta),
+ * `openIndex` (exercício aberto, -1 se nenhum), e as funções `logged`, `doneSetsOf`, `movementOf`, `proposal`, `finish` e `actionsOf`.
  * @param {object} params
  * @param {UserData} params.userData - Documento do leitor.
  * @param {string} [params.recordId] - Id do treino a abrir; sem ele, o rascunho do dia.
@@ -49,9 +47,6 @@ export function useWorkoutSheet({ userData, recordId, day }) {
   const loadState = useContent(PROTOCOL);
   // `content` chega como `object|null` de useContent; o protocolo de treino traz `plan` (WorkoutPlan).
   const plan = /** @type {{plan?: WorkoutPlan}|null} */ (loadState.content)?.plan;
-  const [choice, setChoice] = useState(
-    /** @type {{workout?: WorkoutLetter, phase?: number}|null} */ (null),
-  );
   const [values, setValues] = useState(/** @type {Record<string, LoggedSet|undefined>} */ ({}));
   const [swaps, setSwaps] = useState(/** @type {Record<string, Movement|undefined>} */ ({}));
   const [substituting, setSubstituting] = useState(/** @type {string|null} */ (null));
@@ -60,6 +55,9 @@ export function useWorkoutSheet({ userData, recordId, day }) {
     /** @type {{exerciseId: string, startedAt: number}|null} */ (null),
   );
   const [error, setError] = useState("");
+  const [seriesError, setSeriesError] = useState(
+    /** @type {{exerciseId: string, message: string}|null} */ (null),
+  );
   const [newId] = useState(() => crypto.randomUUID());
   const [workedId, setWorkedId] = useState(/** @type {string|null} */ (null));
 
@@ -83,8 +81,8 @@ export function useWorkoutSheet({ userData, recordId, day }) {
           note: "",
           state: "draft",
           timeZone: getLocalTimeZone(),
-          workout: letter,
-          planRef: { protocol: PROTOCOL, phase },
+          workout: DEMO_WORKOUT,
+          planRef: { protocol: PROTOCOL, phase: DEMO_PHASE },
           exercises: [],
         }),
       )
@@ -94,20 +92,7 @@ export function useWorkoutSheet({ userData, recordId, day }) {
     () => userData.records.filter((entry) => entry.id !== record?.id),
     [userData.records, record?.id],
   );
-  const letter = choice?.workout ?? record?.workout ?? getNextWorkout();
-  // `today` é opcional em workout.js (padrão: hoje), mas a JSDoc o declara obrigatório: cast local até a correção no domínio.
-  const phase =
-    choice?.phase ??
-    record?.planRef?.phase ??
-    /** @type {(records: UserRecord[], plan: WorkoutPlan|undefined) => number} */ (getCurrentPhase)(
-      userData.records,
-      plan,
-    );
-  // Tecla e toque de ajuste não mudam a ficha: ela só se refaz quando o histórico, a letra ou a fase mudam.
-  const sheet = useMemo(
-    () => plan && getWorkoutSheet(plan, history, letter, phase),
-    [plan, history, letter, phase],
-  );
+  const sheet = useMemo(() => getWorkoutSheet(plan, history), [plan, history]);
   // Um exercício aberto por vez: o que o leitor tocou, ou o da vez. -1 é todos fechados.
   const openIndex = sheet ? (expanded ?? getCurrentExerciseIndex(sheet, record)) : -1;
 
@@ -116,26 +101,6 @@ export function useWorkoutSheet({ userData, recordId, day }) {
   const undoing = useRef(/** @type {WorkoutRecord|undefined|null} */ (null));
   // A confirmação em curso: o segundo toque antes de a gravação voltar não grava a mesma série outra vez.
   const confirming = useRef(false);
-  const firstSetAnchor = useRef(
-    /** @type {{button: HTMLButtonElement, top: number, scrollY: number}|null} */ (null),
-  );
-  const hasSets = Boolean(record?.exercises.length);
-  useLayoutEffect(() => {
-    if (!hasSets) return;
-    const anchor = firstSetAnchor.current;
-    firstSetAnchor.current = null;
-    if (
-      !anchor?.button.isConnected ||
-      !anchor.button.closest('[data-aberto="true"]') ||
-      Math.abs(window.scrollY - anchor.scrollY) > 2
-    )
-      return;
-
-    // A primeira série recolhe os seletores acima da ficha. Compensa antes de pintar o quadro.
-    const currentTop = anchor.button.getBoundingClientRect().top;
-    const offset = currentTop - anchor.top;
-    if (Math.abs(offset) > 1) window.scrollBy({ top: offset, behavior: "instant" });
-  }, [hasSets]);
   useEffect(() => {
     const target = document.querySelector(".log-list")?.children[openIndex];
     if (target) return scrollToTarget(target);
@@ -222,9 +187,8 @@ export function useWorkoutSheet({ userData, recordId, day }) {
 
   /**
    * @param {SheetExercise} exercise
-   * @param {HTMLButtonElement} button
    */
-  function confirmSet(exercise, button) {
+  function confirmSet(exercise) {
     if (confirming.current) return;
     const movement = movementOf(exercise);
     const { load, reps } = proposal(exercise);
@@ -235,18 +199,14 @@ export function useWorkoutSheet({ userData, recordId, day }) {
       doneSetsOf(exercise).length,
     );
     if (problem) {
-      if (problem !== WORKOUT_SET_LIMIT_ERROR) setError(problem);
+      if (problem !== WORKOUT_SET_LIMIT_ERROR) {
+        setSeriesError({ exerciseId: exercise.exerciseId, message: problem });
+      }
       return;
     }
+    setSeriesError(null);
     const set = load == null ? { reps } : { load, reps };
     const closed = doneSetsOf(exercise).length + 1 === exercise.planned;
-    if (!hasSets && !closed) {
-      firstSetAnchor.current = {
-        button,
-        top: button.getBoundingClientRect().top,
-        scrollY: window.scrollY,
-      };
-    }
     confirming.current = true;
     writeRecord((entry) =>
       logSet(entry, {
@@ -255,15 +215,10 @@ export function useWorkoutSheet({ userData, recordId, day }) {
         exercicio: exercise,
         movement,
         serie: set,
-        letra: letter,
-        phase,
       }),
     )
       .then((saved) => {
-        if (!saved) {
-          firstSetAnchor.current = null;
-          return;
-        }
+        if (!saved) return;
         trackFirstInteraction();
         setSubstituting(null);
         setRest({ exerciseId: exercise.exerciseId, startedAt: Date.now() });
@@ -309,6 +264,7 @@ export function useWorkoutSheet({ userData, recordId, day }) {
    * @param {Movement} movement
    */
   function substitute(exercise, movement) {
+    setSeriesError(null);
     setSwaps((current) => ({
       ...current,
       [exercise.exerciseId]: movement.exerciseId === exercise.exerciseId ? undefined : movement,
@@ -318,21 +274,17 @@ export function useWorkoutSheet({ userData, recordId, day }) {
     if (logged(exercise)) writeRecord((entry) => swapMovement(entry, exercise, movement));
   }
 
-  /** @param {{workout?: WorkoutLetter, phase?: number}} change */
-  function choose(change) {
-    setChoice({ workout: letter, phase, ...change });
-    setValues({});
-    setSwaps({});
-    setExpanded(null);
-  }
-
   /** As ações de um exercício da ficha, na forma que `ExerciseEntry` recebe. */
   /**
    * @param {SheetExercise} exercise
    * @param {number} index
    */
   const actionsOf = (exercise, index) => ({
-    open: () => setExpanded(index === openIndex ? -1 : index),
+    seriesError: seriesError?.exerciseId === exercise.exerciseId ? seriesError.message : "",
+    open: () => {
+      setSeriesError(null);
+      setExpanded(index === openIndex ? -1 : index);
+    },
     /**
      * @param {"load"|"reps"} field
      * @param {number} delta
@@ -340,6 +292,7 @@ export function useWorkoutSheet({ userData, recordId, day }) {
      */
     adjust: (field, delta, minimum) => {
       trackFirstInteraction();
+      setSeriesError(null);
       adjustValue(exercise, field, delta, minimum);
     },
     /**
@@ -348,10 +301,10 @@ export function useWorkoutSheet({ userData, recordId, day }) {
      */
     input: (field, text) => {
       trackFirstInteraction();
+      setSeriesError(null);
       typeValue(exercise, field, text);
     },
-    /** @param {HTMLButtonElement} button */
-    confirm: (button) => confirmSet(exercise, button),
+    confirm: () => confirmSet(exercise),
     undo: () => undoSet(exercise),
     /** @param {Movement} movement */
     substitute: (movement) => substitute(exercise, movement),
@@ -361,11 +314,8 @@ export function useWorkoutSheet({ userData, recordId, day }) {
 
   return {
     loadState,
-    plan,
     sheet,
     record,
-    letter,
-    phase,
     error,
     rest,
     substituting,
@@ -374,7 +324,6 @@ export function useWorkoutSheet({ userData, recordId, day }) {
     doneSetsOf,
     movementOf,
     proposal,
-    choose,
     finish,
     actionsOf,
   };

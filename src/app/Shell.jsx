@@ -1,5 +1,5 @@
 import { buildLink } from "../components/ui/format.js";
-import { usePulse } from "../sensory/usePulse.js";
+import { openPaywall } from "../demo/paywall-store.ts";
 import { Icon } from "../components/ui/Icon.jsx";
 import { TABS, ROUTES } from "./routes.js";
 
@@ -32,6 +32,7 @@ export function SideNavigation({ screen, pillar }) {
             key={id}
             href={buildLink(id, ROUTES[id].pillar && pillar)}
             aria-current={tab === id ? "page" : undefined}
+            data-icon-motion={id === "exercicios" || id === "trilha" ? "settle" : undefined}
           >
             <Icon name={id} />
             <span>{name}</span>
@@ -49,22 +50,23 @@ export function SideNavigation({ screen, pillar }) {
  * @returns {import("react").JSX.Element} A barra superior.
  */
 export function TopBar() {
-  const pulseRef = usePulse();
   return (
     <header className="bar-top">
       <a className="mark-top" href="#/hoje" aria-label="Lithium, início">
         <img className="wordmark" src="/lithium-wordmark.svg" alt="" width="104" height="28" />
       </a>
       <div className="bar-actions flex items-center gap-4 ml-auto [@media(max-width:899px)]:gap-2">
-        <a
-          ref={/** @type {import("react").RefObject<HTMLAnchorElement>} */ (pulseRef)}
-          className="button-icon"
-          href={buildLink("eu", "vibe")}
-          aria-label="Social Vibe"
-          title="Social Vibe"
-        >
+        <a className="button-icon" href={buildLink("eu", "vibe")} aria-label="Social Vibe">
           <Icon name="raio" />
         </a>
+        <button
+          type="button"
+          className="bar-unlock"
+          data-seta="nenhuma"
+          onClick={() => openPaywall("topbar_unlock")}
+        >
+          DESBLOQUEAR
+        </button>
       </div>
     </header>
   );

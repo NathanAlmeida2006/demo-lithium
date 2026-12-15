@@ -2,11 +2,13 @@
 import { getNoon } from "../../domain/calendar.js";
 
 /**
- * `buildLink("trilha", pilar, sessao)` vira `#/trilha/<pilar>/<sessao>`; partes vazias somem.
+ * `buildLink("trilha", pilar, sessao)` vira `#/trilha/<pilar>/<sessao>`; partes vazias somem. Cada parte é codificada:
+ * um id com barra continua sendo um trecho só.
  * @param {...(string|undefined|null|false)} parts - Partes do endereço, na ordem.
  * @returns {string} Endereço de rota com `#/` na frente.
  */
-export const buildLink = (...parts) => "#/" + parts.filter(Boolean).join("/");
+export const buildLink = (...parts) =>
+  "#/" + parts.flatMap((part) => (part ? [encodeURIComponent(part)] : [])).join("/");
 
 /**
  * Valor ausente vira hífen, e nunca "Sem registro": ausência escrita em destaque é o defeito que a REF-19 proíbe.
@@ -29,11 +31,28 @@ export const formatDate = (date) => getNoon(date).toLocaleDateString("pt-BR");
 export { padTwoDigits } from "../../domain/calendar.js";
 
 /**
- * Peso não tem ícone próprio: usa o alvo. Os outros tipos têm ícone com o próprio nome.
+ * O peso usa a balança, a mesma da Hoje; os outros tipos têm ícone com o próprio nome.
  * @param {string} type - Tipo de registro (`treino`, `sono`, `dieta`, `peso`).
  * @returns {string} Nome do ícone da barra.
  */
-export const getTypeIcon = (type) => (type === "peso" ? "alvo" : type);
+export const getTypeIcon = (type) => (type === "peso" ? "scale" : type);
+
+/**
+ * O que falta para uma sessão fechada abrir (`getMissingRequirements`, em domain/progress.js), numa frase só, igual no mapa e no aviso.
+ * @param {object} missing - Pendências da sessão.
+ * @param {{name: string}} [missing.read] - Trecho a ler antes, se faltar.
+ * @param {number} [missing.workouts] - Treinos que ainda faltam, se houver.
+ * @returns {string} Frase pronta para a tela.
+ */
+export const describeMissingRequirements = ({ read, workouts }) =>
+  "Abre depois de " +
+  [
+    read && "ler “" + read.name + "”",
+    workouts && "mais " + workouts + (workouts === 1 ? " treino" : " treinos"),
+  ]
+    .filter(Boolean)
+    .join(" e de ") +
+  ".";
 
 /**
  * A diferença para os 7 dias de antes; sem número de antes, não há seta.

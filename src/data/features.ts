@@ -10,8 +10,8 @@ export type PaywallFeature =
   | "profile"
   | "topbar_unlock";
 
-/** Quantas sessões de cada trilha vêm abertas: a 00 e a 01. */
-export const OPEN_SESSION_COUNT = 2;
+/** Quantas sessões de cada trilha vêm abertas: só a 00, a Abertura. */
+export const OPEN_SESSION_COUNT = 1;
 
 /** A sessão de hipertrofia do plano de retorno é a trava de constância. */
 const RETURN_PLAN_SESSION = 7;

@@ -1,38 +1,8 @@
-import { padTwoDigits, buildLink } from "../../components/ui/format.js";
 import { getSessionFeature } from "../../data/features.ts";
 import { LockedButton } from "../../demo/LockedButton.tsx";
+import { padTwoDigits, buildLink } from "../../components/ui/format.js";
 import { Icon } from "../../components/ui/Icon.jsx";
-import { DotField } from "../../components/ui/DotField.jsx";
 import { Model3D } from "../../components/features/Model3D.jsx";
-
-/**
- * Os cinco pontinhos na borda direita, no lugar da régua horizontal: um por
- * parte, acesos até onde a leitura chegou. Informam, não navegam.
- * @param {object} props
- * @param {number} props.parts - Quantidade de partes da sessão.
- * @param {number} props.current - Parte atual, a partir de 0; -1 é a capa e `parts` é o fecho.
- * @returns {import("react").JSX.Element|null} A régua de pontinhos, ou nada quando a sessão não tem partes.
- */
-export function SessionRuler({ parts, current }) {
-  if (!parts) return null;
-  const label =
-    current < 0
-      ? "Capa da sessão, antes da parte 1 de " + parts
-      : current >= parts
-        ? "Fecho da sessão, depois da parte " + parts + " de " + parts
-        : "Parte " + (current + 1) + " de " + parts + " desta sessão";
-  return (
-    <div className="ruler-session" role="img" aria-label={label}>
-      {Array.from({ length: parts }, (_, index) => (
-        <span
-          key={index}
-          data-passada={index <= current ? "" : undefined}
-          data-atual={index === current ? "" : undefined}
-        />
-      ))}
-    </div>
-  );
-}
 
 /**
  * A sessão concluída. Quando a seguinte é travada, o passo a um toque abre o Paywall.
@@ -45,15 +15,14 @@ export function SessionRuler({ parts, current }) {
  * @returns {import("react").JSX.Element} A tela de sessão concluída.
  */
 export function Celebration({ pillar, track, session, states, next }) {
-  const isNextLocked = Boolean(next) && states[track.sessions.indexOf(session) + 1] === "blocked";
   const index = track.sessions.indexOf(session);
+  const isNextLocked = Boolean(next) && states[index + 1] === "blocked";
   /** @param {number} i */
   const isDone = (i) => i === index || states[i] === "completed";
   const completed = track.sessions.filter((_, i) => isDone(i)).length;
   return (
     <div className="today-screen">
       <section className="note-cover celebration">
-        <DotField variant="capa" />
         <div className="note-envelope">
           <p className="overtitle">
             {track.name} · sessão {padTwoDigits(session.number)}
