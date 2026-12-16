@@ -16,3 +16,18 @@
 # Só nomes com hash de conteúdo podem ficar um ano no navegador.
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
+
+# Arquivos de `public/` sem hash: um dia no navegador (OPS-41), para a revisita do anúncio não esperar o servidor.
+# Trocar um deles mantendo o nome leva até um dia para aparecer; para valer na hora, mude o nome.
+/fonts/*
+  Cache-Control: public, max-age=86400
+/images/*
+  Cache-Control: public, max-age=86400
+/execution/*
+  Cache-Control: public, max-age=86400
+/vibe/*
+  Cache-Control: public, max-age=86400
+/cards/*
+  Cache-Control: public, max-age=86400
+/models-3d/*
+  Cache-Control: public, max-age=86400

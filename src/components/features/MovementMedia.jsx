@@ -24,6 +24,8 @@ export function MovementMedia({ guide, exerciseId, isOpen }) {
           key={src}
           src={src}
           srcSet={isOpen ? getFullImage(src) : undefined}
+          // A leve (~25 KB) fica de fundo enquanto a nítida (~400 KB) baixa: a prévia aparece na hora, como no `PhotoFrame`.
+          style={isOpen ? { backgroundImage: "url(" + src + ")" } : undefined}
           onError={(event) => event.currentTarget.removeAttribute("srcset")}
           alt=""
           decoding={isOpen ? "async" : "sync"}

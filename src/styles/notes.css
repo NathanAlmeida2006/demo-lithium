@@ -938,6 +938,8 @@ main:has(> .log-screen) {
   height: 100%;
   object-fit: contain;
   padding: var(--space-1);
+  /* O fundo leve do `MovementMedia` ocupa a mesma caixa da imagem: some sob a nítida quando ela chega. */
+  background: content-box center / contain no-repeat;
 }
 .exercise-media img + img {
   position: absolute;

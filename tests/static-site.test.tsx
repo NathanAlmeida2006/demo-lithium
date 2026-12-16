@@ -18,7 +18,8 @@ function readHeaderRules() {
 }
 
 // Sem Function, este arquivo é a única fonte dos cabeçalhos de segurança e de cache.
-it("sends the security headers everywhere, revalidates the page and caches only hashed assets", () => {
+it("sends security headers, revalidates the page, caches hashed assets a year and media a day", () => {
+  const oneDay = ["Cache-Control: public, max-age=86400"];
   expect(readHeaderRules()).toEqual({
     "/*": [
       "Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests",
@@ -29,7 +30,22 @@ it("sends the security headers everywhere, revalidates the page and caches only 
     ],
     "/": ["Cache-Control: no-cache"],
     "/assets/*": ["Cache-Control: public, max-age=31536000, immutable"],
+    "/fonts/*": oneDay,
+    "/images/*": oneDay,
+    "/execution/*": oneDay,
+    "/vibe/*": oneDay,
+    "/cards/*": oneDay,
+    "/models-3d/*": oneDay,
   });
+});
+
+it("preloads both latin fonts from the home page", () => {
+  const html = readFileSync("index.html", "utf8");
+  for (const font of ["big-shoulders-display-latin", "ibm-plex-sans-latin"]) {
+    const flags =
+      '(?=[^>]*rel="preload")(?=[^>]*as="font")(?=[^>]*type="font/woff2")(?=[^>]*crossorigin)';
+    expect(html).toMatch(new RegExp(`<link${flags}[^>]*href="/fonts/${font}\\.woff2"`));
+  }
 });
 
 it("ships no server code", () => {

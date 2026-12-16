@@ -227,6 +227,18 @@ describe("workout A", () => {
       expect([...poses].every((img) => img.getAttribute("srcset")?.endsWith("-full.webp"))).toBe(
         true,
       );
+      // A leve fica de fundo enquanto a nítida baixa; o jsdom pode tirar as aspas da url().
+      for (const img of poses) {
+        const background = (img as HTMLImageElement).style.backgroundImage.replace(/["']/g, "");
+        expect(background).toBe(`url(${img.getAttribute("src")})`);
+      }
+      const closed = container.querySelectorAll(
+        '.log-heading[aria-expanded="false"] .exercise-media img',
+      );
+      expect(closed.length).toBeGreaterThan(0);
+      expect([...closed].every((img) => !(img as HTMLImageElement).style.backgroundImage)).toBe(
+        true,
+      );
     }
     expect(screen.queryByRole("button", { name: "Como executar" })).toBeNull();
   }, 15000);
