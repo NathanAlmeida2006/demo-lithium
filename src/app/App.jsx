@@ -1,3 +1,4 @@
+import { ConsentBanner } from "../demo/ConsentBanner.tsx";
 import { useEffect, useMemo, useRef } from "react";
 import { CATALOG } from "../content/catalog.js";
 import { useUserData } from "../data/infra/repository.ts";
@@ -220,6 +221,7 @@ export function App() {
       >
         Pular para o conteúdo
       </a>
+      {!isEmbedded && <ConsentBanner />}
       {!isFocusMode && <SideNavigation screen={screenId} pillar={activePillar ?? "hipertrofia"} />}
       <div className="app-body">
         {!isFocusMode && <TopBar />}

@@ -16,12 +16,17 @@ const CLEAN_BUNDLE = [
   "https://pay.hotmart.com/Y108171272A",
 ].join(" ");
 
-/** Roda o script real sobre um `dist/` sintético. */
+const HOME =
+  '<script type="module" crossorigin src="/app.js"></script>' +
+  '<link rel="stylesheet" crossorigin href="/app.css">';
+
+/** Roda o script real sobre um `dist/` sintético, com a página inicial certa se o teste não der outra. */
 function check(files: Record<string, string>) {
   const root = mkdtempSync(join(tmpdir(), "check-dist-"));
   onTestFinished(() => rmSync(root, { recursive: true, force: true }));
   mkdirSync(join(root, "dist"));
-  for (const [name, text] of Object.entries(files)) writeFileSync(join(root, "dist", name), text);
+  for (const [name, text] of Object.entries({ "index.html": HOME, ...files }))
+    writeFileSync(join(root, "dist", name), text);
   const { status, stderr } = spawnSync(process.execPath, [SCRIPT], {
     cwd: root,
     encoding: "utf8",
@@ -39,6 +44,7 @@ describe("check-dist", () => {
     ["a checkout start event", 'track("InitiateCheckout")'],
     ["a purchase event", 'track("Purchase")'],
     ["a lead event", 'track("Lead")'],
+    ["persistent workout data", 'localStorage.setItem("records", data)'],
     ["IndexedDB", "indexedDB.open()"],
     ["a service worker", "navigator.serviceWorker.register()"],
     ["an editorial dossier name", '{"backing":"dossie-synthetic"}'],
@@ -63,4 +69,15 @@ describe("check-dist", () => {
       expect(result.stderr).toContain("missing_text");
     },
   );
+
+  it.each([
+    ["a hashed script", HOME.replace("/app.js", "/assets/index-B55r_6SK.js")],
+    ["a hashed stylesheet", HOME.replace("/app.css", "/assets/index-D4Cn4vCe.css")],
+    ["one more hashed file", HOME + '<link rel="modulepreload" href="/assets/lazy-6UstAddT.js">'],
+    ["no script", HOME.replace(/<script.*<\/script>/, "")],
+  ])("fails when the home page asks for %s", (_name, html) => {
+    const result = check({ "app.js": CLEAN_BUNDLE, "index.html": html });
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain("unstable_entry");
+  });
 });

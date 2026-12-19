@@ -1,3 +1,14 @@
 # A página do método morava na demo. Um endereço antigo, ou uma aba aberta antes da troca, cai na landing.
 /metodo https://lithium.app.br/ 302
 /metodo.html https://lithium.app.br/ 302
+
+# As quatro versões anteriores ao nome fixo pediam estes arquivos, e uma página guardada no aparelho ainda os pede.
+# Podem sair daqui quando nenhuma dessas páginas circular mais.
+/assets/index-B55r_6SK.js /app.js 302
+/assets/index-D4Cn4vCe.css /app.css 302
+/assets/main-DI_s9Zov.js /app.js 302
+/assets/main-BfoUcE5W.css /app.css 302
+/assets/main-CE__s1N8.js /app.js 302
+/assets/main-CZv9UG9J.css /app.css 302
+/assets/main-Cz7hhgbk.js /app.js 302
+/assets/main-CLtzzbzX.css /app.css 302

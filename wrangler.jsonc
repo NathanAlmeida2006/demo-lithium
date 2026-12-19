@@ -3,6 +3,8 @@
   "name": "demo-lithium",
   "assets": {
     "directory": "./dist",
+    // Um endereço errado no anúncio mostra o 404.html. Sem isto, a resposta vem vazia: uma tela branca.
+    "not_found_handling": "404-page",
   },
   "compatibility_date": "2026-09-25",
 }

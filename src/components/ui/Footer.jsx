@@ -1,3 +1,4 @@
+import { ManageCookies } from "../../demo/ConsentBanner.tsx";
 import { useState } from "react";
 import { TermsDialog } from "../features/TermsDialog.jsx";
 
@@ -24,6 +25,7 @@ export function Footer({ showTerms = false } = {}) {
               Termos de uso
             </button>
           )}
+          <ManageCookies />
         </div>
         <div className="today-footer-range">
           <img

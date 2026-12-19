@@ -24,7 +24,7 @@ it("sends security headers, revalidates the page, caches hashed assets a year an
   const oneDay = ["Cache-Control: public, max-age=86400"];
   expect(readHeaderRules()).toEqual({
     "/*": [
-      "Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors https://lithium.app.br https://www.lithium.app.br; upgrade-insecure-requests",
+      "Content-Security-Policy: default-src 'self'; script-src 'self' https://www.clarity.ms https://scripts.clarity.ms; style-src 'self'; img-src 'self' data: https://*.clarity.ms https://c.bing.com; font-src 'self'; connect-src 'self' https://*.clarity.ms https://c.bing.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors https://lithium.app.br https://www.lithium.app.br; upgrade-insecure-requests",
       "Strict-Transport-Security: max-age=31536000",
       "X-Content-Type-Options: nosniff",
       "Referrer-Policy: strict-origin-when-cross-origin",
@@ -73,15 +73,27 @@ it("shows the demo to a visitor who has cookies, without reading them or leaving
   root.remove();
 }, 15000);
 
-// A página do método saiu da demo. Só os endereços dela vão para a landing: a demo não redireciona mais ninguém.
-it("redirects only the old method page, to the landing", () => {
+// A página do método saiu da demo: só os endereços dela vão para a landing. Os nomes com hash são os que o index.html
+// pedia antes dos nomes fixos, e uma página guardada no aparelho ainda os pede.
+it("redirects only the old method page and the old entry files", () => {
   const rules = readFileSync("public/_redirects", "utf8")
     .split("\n")
     .filter((line) => line && !line.startsWith("#"));
-  expect(rules).toEqual([
+  expect(rules.slice(0, 2)).toEqual([
     "/metodo https://lithium.app.br/ 302",
     "/metodo.html https://lithium.app.br/ 302",
   ]);
+  // Script vai para script e estilo para estilo: trocados, o navegador recusa o arquivo pelo tipo.
+  const entryRules = rules.slice(2);
+  expect(entryRules).toHaveLength(8);
+  for (const rule of entryRules)
+    expect(rule).toMatch(/^\/assets\/(?:index|main)-[\w-]{8}\.(js|css) \/app\.\1 302$/);
+});
+
+// Sem a opção, um endereço errado no anúncio responde 404 de corpo vazio: uma tela branca.
+it("answers an unknown address with the not-found page, which leads to the demo", () => {
+  expect(readFileSync("wrangler.jsonc", "utf8")).toContain('"not_found_handling": "404-page"');
+  expect(readFileSync("public/404.html", "utf8")).toContain('<a href="/">');
 });
 
 // Os cartões da demo usam as imagens do `public/`: todo arquivo do srcset tem de existir lá.

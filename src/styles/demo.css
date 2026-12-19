@@ -508,3 +508,33 @@ html:has(.paywall[open]) {
   text-transform: uppercase;
   cursor: pointer;
 }
+
+.demo-consent {
+  position: fixed;
+  inset: auto 0 var(--height-bar-bottom);
+  z-index: 25;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--line-strong);
+  background: var(--surface-1);
+  color: var(--bone);
+  font: 14px/1.4 var(--font-secondary);
+  text-align: center;
+}
+.demo-consent button {
+  min-height: var(--target);
+  padding-inline: var(--space-4);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-touch);
+  color: inherit;
+  background: transparent;
+  font-weight: var(--weight-semi);
+}
+
+.today-footer-terms + .today-footer-terms {
+  margin-inline-start: var(--space-4);
+}

@@ -10,6 +10,15 @@ export default defineConfig({
     target: "es2020",
     cssMinify: "esbuild",
     assetsInlineLimit: 2048,
+    rolldownOptions: {
+      output: {
+        // Sem hash no que o index.html pede: o Instagram pode abrir a página que guardou antes da última publicação,
+        // e cada publicação tira do ar os nomes com hash da anterior. Sem o arquivo, a tela fica branca.
+        entryFileNames: "app.js",
+        assetFileNames: (asset) =>
+          asset.names.includes("index.css") ? "app.css" : "assets/[name]-[hash][extname]",
+      },
+    },
   },
   test: { include: ["tests/**/*.test.{ts,tsx}"] },
 });
