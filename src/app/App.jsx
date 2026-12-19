@@ -6,6 +6,7 @@ import { PaywallModal } from "../demo/PaywallModal.tsx";
 import { LockedPanel } from "../demo/LockedPanel.tsx";
 import { OPEN_SESSION_COUNT, getSessionFeature } from "../data/features.ts";
 import { openPaywall } from "../demo/paywall-store.ts";
+import { isEmbedded } from "../lib/embed.ts";
 import { trackDemoView } from "../lib/tracking.ts";
 import { buildLink, padTwoDigits, splitInTwoLines } from "../components/ui/format.js";
 import { animateScreen, pulse } from "../sensory/reveal.js";
@@ -103,7 +104,8 @@ export function App() {
   const isReady = !lazyRoute || Screen !== null || screenError !== null;
   // Pré-carga no ocioso, depois da primeira tela pintada: as telas sob demanda, em silêncio.
   useEffect(() => {
-    if (!hasUserData) return;
+    // Embutida, o piloto só passa pelo treino e pela Hoje: as outras telas não precisam descer.
+    if (!hasUserData || isEmbedded) return;
     if (window.requestIdleCallback) {
       const id = window.requestIdleCallback(preloadScreens);
       return () => window.cancelIdleCallback(id);
@@ -115,7 +117,9 @@ export function App() {
     if (!hasUserData || !isReady) return;
     document.title = getScreenTitle(route, pillar);
     scrollToTop();
-    document.querySelector("main")?.querySelector("h1")?.focus({ preventScroll: true });
+    // Embutida, a demo é só uma animação: o foco do visitante fica na landing.
+    if (!isEmbedded)
+      document.querySelector("main")?.querySelector("h1")?.focus({ preventScroll: true });
     // A tela se revela a cada entrada, inclusive ao voltar a uma aba já vista.
     const entryKey = getEntryKey(route);
     const isFirstEntry = entryKey !== lastEntryRef.current;

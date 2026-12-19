@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { App } from "./app/App.jsx";
 import { ScreenError } from "./app/ScreenError.jsx";
 import { start } from "./data/infra/repository.ts";
+import { isEmbedded } from "./lib/embed.ts";
 import { captureUtms } from "./lib/utm.ts";
 import "./styles/main.css";
 import "./styles/page-transition.css";
@@ -22,3 +23,22 @@ createRoot(root).render(
     </ScreenError>
   </StrictMode>,
 );
+
+if (isEmbedded) {
+  document.documentElement.dataset.embedded = "";
+  const landingOrigins = ["https://lithium.app.br", "https://www.lithium.app.br"];
+  // O `npm run dev` da landing, para ver as duas juntas antes de publicar.
+  if (import.meta.env.DEV) landingOrigins.push("http://localhost:5173");
+
+  const handleInit = (event: MessageEvent) => {
+    if (event.source !== window.parent || event.data !== "lithium-demo-init") return;
+    if (!landingOrigins.includes(event.origin)) return;
+    window.removeEventListener("message", handleInit);
+    window.parent.postMessage("lithium-demo-ready", event.origin);
+    // Se o piloto não chegar ou parar, a landing fica com a tela da demo parada.
+    import("./demo/autopilot.ts")
+      .then(({ runAutopilot }) => runAutopilot())
+      .catch((error: unknown) => console.error("autopilot_stopped", error));
+  };
+  window.addEventListener("message", handleInit);
+}

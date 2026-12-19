@@ -1,4 +1,5 @@
 import type { PaywallFeature } from "../data/features.ts";
+import { isEmbedded } from "./embed.ts";
 
 type EventProperties = Record<string, string | number>;
 
@@ -9,8 +10,12 @@ declare global {
   }
 }
 
-/** Medição nunca derruba a demo nem o checkout: falha do Zaraz só aparece em desenvolvimento. */
+/**
+ * Medição nunca derruba a demo nem o checkout: falha do Zaraz só aparece em desenvolvimento.
+ * Embutida na landing, quem aperta os botões é o piloto: nada é medido.
+ */
 async function send(event: string, properties?: EventProperties): Promise<void> {
+  if (isEmbedded) return;
   if (import.meta.env.DEV) console.info("[tracking]", event, properties);
   try {
     await window.zaraz?.track?.(event, properties);

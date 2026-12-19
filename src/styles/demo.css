@@ -1,5 +1,38 @@
 /* O que é só da demo: o Paywall e os controles travados. Usa os tokens do app. */
 
+/* ---- Embutida na landing -------------------------------------------------
+   O quadro é baixo: com a foto inteira, os números e o botão da série ficariam fora dele. */
+html[data-embedded] .workout-internal .log-heading {
+  --workout-preview-height: 40cqi;
+}
+html[data-embedded] {
+  scrollbar-width: none;
+}
+html[data-embedded]::-webkit-scrollbar {
+  display: none;
+}
+/* O dedo do piloto (`demo/autopilot.ts`): `translate` leva até o botão e `scale` aperta. Entra por baixo da tela. */
+.autopilot-finger {
+  position: fixed;
+  z-index: 100;
+  inset: -24px auto auto -24px;
+  width: 48px;
+  height: 48px;
+  border: 2px solid var(--bone);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--bone) 30%, transparent);
+  translate: 50vw 110vh;
+  pointer-events: none;
+  transition:
+    translate 600ms var(--ease-expo),
+    scale 90ms,
+    background 90ms;
+}
+.autopilot-finger[data-pressed] {
+  scale: 0.78;
+  background: color-mix(in srgb, var(--bone) 65%, transparent);
+}
+
 /* ---- Controles travados -------------------------------------------------- */
 button.is-locked {
   cursor: pointer;

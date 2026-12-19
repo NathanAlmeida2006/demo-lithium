@@ -22,7 +22,7 @@ it("sends security headers, revalidates the page, caches hashed assets a year an
   const oneDay = ["Cache-Control: public, max-age=86400"];
   expect(readHeaderRules()).toEqual({
     "/*": [
-      "Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests",
+      "Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors https://lithium.app.br https://www.lithium.app.br; upgrade-insecure-requests",
       "Strict-Transport-Security: max-age=31536000",
       "X-Content-Type-Options: nosniff",
       "Referrer-Policy: strict-origin-when-cross-origin",
