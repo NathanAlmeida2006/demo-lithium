@@ -1,4 +1,4 @@
-import { CardImage } from "../../../method/components/ui/CardImage.jsx";
+import { CardImage } from "../ui/CardImage.jsx";
 import { FEATURE_CARDS, PROTOCOL_CARDS } from "../../content/marketingCards.js";
 
 /** @param {{pillar: string}} props */

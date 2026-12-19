@@ -1,9 +1,9 @@
 import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { Icon } from "../components/ui/Icon.jsx";
-import { APP_URL, HOTMART_CHECKOUT_URL } from "../config/links.ts";
+import { APP_URL, HOTMART_CHECKOUT_URL, LANDING_URL } from "../config/links.ts";
 import { isMotionReduced } from "../sensory/tokens.js";
 import { trackLandingClick } from "../lib/tracking.ts";
-import { buildHotmartUrl } from "../lib/utm.ts";
+import { buildHotmartUrl, buildLandingUrl } from "../lib/utm.ts";
 import { closePaywall, usePaywallFeature } from "./paywall-store.ts";
 
 /** O mesmo título (e os mesmos benefícios) em toda tela de oferta, qualquer que seja o recurso que a abriu. */
@@ -11,9 +11,6 @@ const TITLE = "Lithium completo";
 
 /** O tempo da animação de saída (`paywall-out` em demo.css). */
 const CLOSE_MS = 240;
-
-/** O método fica no código da demo (`metodo.html`, a cópia da landing): "Conhecer mais" não sai dela. */
-const METHOD_URL = "/metodo.html";
 
 /** A ordem de entrada: cada bloco chega um pouco depois do anterior. */
 const at = (order: number) => ({ "--i": order }) as CSSProperties;
@@ -93,8 +90,9 @@ export function PaywallModal() {
   const feature = usePaywallFeature();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
-  // As UTMs são capturadas antes da primeira renderização e não mudam: o link é montado uma vez.
+  // As UTMs são capturadas antes da primeira renderização e não mudam: os links são montados uma vez.
   const [checkoutUrl] = useState(() => buildHotmartUrl(HOTMART_CHECKOUT_URL));
+  const [landingUrl] = useState(() => buildLandingUrl(LANDING_URL));
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -186,7 +184,7 @@ export function PaywallModal() {
                 </span>
               </p>
               <footer className="paywall-links">
-                <a href={METHOD_URL} onClick={trackLandingClick}>
+                <a href={landingUrl} onClick={trackLandingClick}>
                   Conhecer mais
                 </a>
                 <a href={APP_URL}>Login</a>

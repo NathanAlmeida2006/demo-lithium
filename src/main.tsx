@@ -6,7 +6,6 @@ import { start } from "./data/infra/repository.ts";
 import { isEmbedded } from "./lib/embed.ts";
 import { captureUtms } from "./lib/utm.ts";
 import "./styles/main.css";
-import "./styles/page-transition.css";
 
 // Antes da primeira renderização: o Paywall monta os links com as UTMs capturadas.
 captureUtms();

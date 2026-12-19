@@ -52,7 +52,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ["src/**/*.{ts,tsx,js,jsx}", "method/**/*.{js,jsx}", "tests/**/*.{ts,tsx}"],
+    files: ["src/**/*.{ts,tsx,js,jsx}", "tests/**/*.{ts,tsx}"],
     languageOptions: { globals: globals.browser },
   },
   { files: ["src/**/*.{ts,tsx,js,jsx}"], rules: NO_RAW_HTML },

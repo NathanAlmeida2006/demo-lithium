@@ -1,8 +1,10 @@
 // @vitest-environment jsdom
 import "./setup-dom.ts";
-import { act, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import { existsSync, readFileSync } from "node:fs";
 import { expect, it, vi } from "vitest";
+import { FeatureHighlight, ProtocolHighlight } from "../src/components/features/DemoHighlights.jsx";
+import { FEATURE_CARDS, PROTOCOL_CARDS } from "../src/content/marketingCards.js";
 import { findTitle } from "./app-harness.tsx";
 
 /** Lê o `_headers` do Cloudflare Pages como { caminho: cabeçalhos }. */
@@ -71,10 +73,31 @@ it("shows the demo to a visitor who has cookies, without reading them or leaving
   root.remove();
 }, 15000);
 
-// O método é uma página estática da demo: sem script inline (a CSP só aceita 'self') e sem endereço de fora.
-it("ships the method page as local code, with no inline script and no outside host", () => {
-  const html = readFileSync("metodo.html", "utf8");
-  expect(html).not.toMatch(/<script(?![^>]*\bsrc=)[^>]*>/);
-  expect(html).not.toMatch(/(?:src|href)="https?:/);
-  expect(html).toContain('src="/method/entry.jsx"');
+// A página do método saiu da demo. Só os endereços dela vão para a landing: a demo não redireciona mais ninguém.
+it("redirects only the old method page, to the landing", () => {
+  const rules = readFileSync("public/_redirects", "utf8")
+    .split("\n")
+    .filter((line) => line && !line.startsWith("#"));
+  expect(rules).toEqual([
+    "/metodo https://lithium.app.br/ 302",
+    "/metodo.html https://lithium.app.br/ 302",
+  ]);
+});
+
+// Os cartões da demo usam as imagens do `public/`: todo arquivo do srcset tem de existir lá.
+it("serves every highlight card image and srcset file from public", () => {
+  const pillars = Object.keys(PROTOCOL_CARDS);
+  const features = Object.keys(FEATURE_CARDS) as (keyof typeof FEATURE_CARDS)[];
+  for (const pillar of pillars) render(<ProtocolHighlight pillar={pillar} />);
+  for (const feature of features) render(<FeatureHighlight feature={feature} />);
+
+  const images = [...document.querySelectorAll("img")];
+  expect(images).toHaveLength(pillars.length + features.length);
+  for (const image of images) {
+    const srcset = image.getAttribute("srcset") ?? "";
+    expect(srcset).not.toBe("");
+    const candidates = srcset.split(",").map((candidate) => candidate.trim().split(" ")[0]);
+    for (const url of [image.getAttribute("src"), ...candidates])
+      expect(existsSync(`public${url}`), String(url)).toBe(true);
+  }
 });

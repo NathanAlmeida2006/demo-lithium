@@ -2,29 +2,22 @@
 // As variantes têm de manter a proporção EXATA do original (largura * H == altura * W, em inteiros): a altura do card sai dela, e 0,3 px de
 // arredondamento descia a página inteira e mudava o antialiasing do texto. Variante na largura do original e ele recomprimido, e o substitui.
 const IMAGES = Object.fromEntries(
-  [0, 1, 2, 3, 4, 5, 6, 7, 8].map((n) => [
+  [3, 4, 5, 6, 8].map((n) => [
     `/images/image${n}.webp`,
     { original: 1440, variants: [480, 828, 1080] },
   ]),
 );
 
 /**
- * Imagem dos cards (images/image0.webp). Decorativa (alt vazio): o texto do card já diz tudo.
+ * Imagem dos cards (images/image3.webp). Decorativa (alt vazio): o texto do card já diz tudo.
  * `sizes` e a largura real da imagem na grade de cada seção (nunca menor, ou ela amolece).
- * isDimmed: arte provisória, a 70% de opacidade.
  * @param {object} props
  * @param {string} [props.className="aspect-video"] - Classes de proporção e de posição.
- * @param {string} [props.src="/images/image0.webp"] - Caminho da imagem; as variantes saem da tabela IMAGES.
+ * @param {string} props.src - Caminho da imagem; as variantes saem da tabela IMAGES.
  * @param {string} [props.sizes] - Atributo `sizes`, a largura real da imagem na grade da seção.
- * @param {boolean} [props.isDimmed=false] - Arte provisória, a 70% de opacidade.
  * @returns {import("react").JSX.Element}
  */
-export function CardImage({
-  className = "aspect-video",
-  src = "/images/image0.webp",
-  sizes,
-  isDimmed = false,
-}) {
+export function CardImage({ className = "aspect-video", src, sizes }) {
   const { original, variants } = IMAGES[src] ?? {};
   const srcSet = original
     ? [
@@ -34,7 +27,7 @@ export function CardImage({
     : undefined;
   return (
     <img
-      className={`w-full h-full object-cover bg-surface-1${isDimmed ? " opacity-70" : ""} ${className}`}
+      className={`w-full h-full object-cover bg-surface-1 ${className}`}
       src={src}
       srcSet={srcSet}
       sizes={srcSet ? sizes : undefined}

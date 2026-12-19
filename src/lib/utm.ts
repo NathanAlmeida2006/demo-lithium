@@ -43,3 +43,8 @@ export function buildHotmartUrl(baseUrl: string): string {
   if (content) url.searchParams.set("sck", content);
   return url.toString();
 }
+
+/** A landing recebe a campanha e a repassa ao checkout dela. */
+export function buildLandingUrl(baseUrl: string): string {
+  return appendUtms(baseUrl, capturedUtms).toString();
+}

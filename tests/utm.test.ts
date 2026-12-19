@@ -35,6 +35,7 @@ describe("UTMs", () => {
       src: "meta",
       sck: "ad 1",
     });
+    expect(getParams(utm.buildLandingUrl("https://lithium.app.br"))).toEqual(utms);
   });
 
   it("keeps the first set whole when the same tab visits again", () => {

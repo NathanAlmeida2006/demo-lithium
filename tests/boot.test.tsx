@@ -28,9 +28,9 @@ it("saves the UTMs before the first render, so the paywall links carry them", as
     src: "meta",
     sck: "ad1",
   });
-  // O método fica no código da demo: o link não sai dela, e o checkout dele lê as mesmas UTMs da sessão.
-  expect(dialog.getByRole("link", { name: /Conhecer mais/ }).getAttribute("href")).toBe(
-    "/metodo.html",
+  // A landing recebe a mesma campanha, sem os campos da Hotmart: o checkout dela os preenche.
+  expect(getUrl(/Conhecer mais/).href).toBe(
+    "https://lithium.app.br/?utm_source=meta&utm_campaign=launch&utm_content=ad1",
   );
   root.remove();
 }, 15000);

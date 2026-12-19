@@ -254,7 +254,7 @@ describe("paywall content and events", () => {
     expect(checkout.getAttribute("href")).toBe(
       "https://pay.hotmart.com/Y108171272A?checkoutMode=10",
     );
-    expect(landing.getAttribute("href")).toBe("/metodo.html");
+    expect(landing.getAttribute("href")).toBe("https://lithium.app.br/");
     expect(member.getAttribute("href")).toBe("https://app.lithium.app.br");
     expect(dialog.queryAllByRole("textbox")).toEqual([]);
     expect(screen.getByRole("dialog").querySelector("input, form")).toBeNull();
